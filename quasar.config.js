@@ -13,7 +13,10 @@ export default defineConfig((ctx) => {
       // rawEsbuildEslintOptions: {},
       // rawWebpackEslintPluginOptions: {},
       warnings: true,
-      errors: true
+      errors: true,
+      "vue/multi-word-component-names": ["error", {
+        "ignores": []
+      }]
     },
 
     // https://v2.quasar.dev/quasar-cli-webpack/prefetch-feature

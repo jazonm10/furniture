@@ -1,10 +1,11 @@
 const routes = [
   {
     path: '/',
-    component: () => import('layouts/MainLayout.vue'),
-    children: [
-      { path: '', component: () => import('pages/IndexPage.vue') }
-    ]
+    component: () => import('src/layouts/LoginPage.vue')
+  },
+  {
+    path: '/dashboard',
+    component: () => import('src/layouts/MainPage.vue')
   },
 
   // Always leave this as last one,
