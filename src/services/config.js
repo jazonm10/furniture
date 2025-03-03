@@ -1,9 +1,9 @@
 
 export default {
-  api: 'https://boiler-template.test/api/', // Production
-  static: 'https://boiler-template.test/document/',
-  domain: 'https://boiler-template.test',
-  url: 'https://boiler-template.test',
+  api: 'http://backend.test/api/', // Production
+  static: 'http://backend.test/document/',
+  domain: 'http://backend.test',
+  url: 'http://backend.test',
   weather_api: '264a466e63dc4b15b1651013211707',
   // socket: 'https://test-socket.btcpowercebu.net',
   // socket: 'https://socket.btcpowercebu.net', // online

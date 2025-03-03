@@ -12,15 +12,26 @@ export const useSettingStore = defineStore('setting', {
     }
   }),
   getters: {
-    getSetting () {
-      return this.settings
+    getSetting (state) {
+      // state.settings.is_dark = false
+      return state.settings
     }
   },
   actions: {
-    setSetting (state, data) {
-      state.settings = data
+    setSetting (data) {
+      console.log('setSetting', data)
+      this.settings = {
+        name: data.name,
+        address: data.address,
+        contact: data.contact,
+        tin_number: data.tin_number,
+        license_key: data.license_key,
+        logo_link: data.logo_link
+      }
+      // state.settings = data
     }
-  }
+  },
+  persist: true
 })
 
 if (import.meta.hot) {

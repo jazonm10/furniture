@@ -78,6 +78,20 @@
             <q-item-label caption>@QuasarFramework</q-item-label>
           </q-item-section>
         </q-item>
+        <q-item clickable target="_blank" rel="noopener" href="https://facebook.quasar.dev">
+          <q-item-section avatar>
+            <q-icon name="public" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>Dark Mode</q-item-label>
+            <q-item-label>
+              <q-toggle
+                v-model="value"
+                label="On Right"
+              />
+            </q-item-label>
+          </q-item-section>
+        </q-item>
       </q-list>
     </q-drawer>
 
@@ -88,6 +102,7 @@
 </template>
 
 <script>
+import { useSettingStore } from 'src/stores/settings'
 import { ref } from 'vue'
 
 export default {
@@ -100,9 +115,12 @@ export default {
       leftDrawerOpen.value = !leftDrawerOpen.value
     }
 
+    const setting = useSettingStore()
+
     return {
       leftDrawerOpen,
-      toggleLeftDrawer
+      toggleLeftDrawer,
+      setting
     }
   }
 }

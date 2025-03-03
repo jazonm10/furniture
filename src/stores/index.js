@@ -1,6 +1,8 @@
 import { defineStore } from '#q-app/wrappers'
 import { createPinia } from 'pinia'
 
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
+
 // import { useSettingStore } from 'src/stores/settings'
 
 /*
@@ -19,6 +21,8 @@ export default defineStore((/* { ssrContext } */) => {
       console.log(`Mutation: ${mutation.type}`, state)
     })
   })
+  
+  pinia.use(piniaPluginPersistedstate)
 
   // You can add Pinia plugins here
   // pinia.use(useSettingStore)
