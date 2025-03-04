@@ -4,6 +4,10 @@ const routes = [
     component: () => import('src/layouts/LoginPage.vue')
   },
   {
+    path: '/register',
+    component: () => import('src/layouts/RegisterPage.vue')
+  },
+  {
     path: '/dashboard',
     component: () => import('src/layouts/MainPage.vue')
   },

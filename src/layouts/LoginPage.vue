@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div class="row flex" style="height: 100vh;">
+    <div class="row" style="height: 100vh;">
       <div class="col-md-8">
-        <div class="row flex flex-center" style="height: 100vh;">
+        <div class="row flex flex-center">
           <div class="col-4 text-h5">
             <pre>
               settings {{ getSettings }}
@@ -10,7 +10,7 @@
           </div>
         </div>
       </div>
-      <div class="col-md-4 text-center shadow-5 bg-red" style="min-height: 50vh; border-radius: 20px; padding: 10px;">
+      <div class="col-md-4 text-center shadow-5 bg-red" style="height: 60vh; border-radius: 20px; padding: 10px;">
         <div class="row" style="padding: 30px; margin: 10px;">
           <div class="col-12 text-h4">
             Login Page
@@ -60,7 +60,9 @@
 import User from 'src/services/user/index'
 import Setting from 'src/services/setting/index'
 import { useSettingStore } from 'src/stores/settings'
+import { useAuthStore } from 'src/stores/auth'
 const settingStore = useSettingStore()
+const authStore = useAuthStore()
 export default {
   name: 'LoginPage',
   data () {
@@ -108,7 +110,9 @@ export default {
     async auth () {
       User.auth(this.login)
         .then((res) => {
-          console.log('auth', res)
+          console.log('auth', res.data.token)
+          console.log('auth', res.data.user)
+          authStore.setToken(res.data.token)
         })
     },
     async setting () {

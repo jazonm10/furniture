@@ -1,7 +1,16 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
 export const useMyStore = defineStore('myStore', {
-  state: () => ({}),
+  state: () => ({
+    settings: {
+      name: '',
+      address: '',
+      contact: '',
+      tin_number: '',
+      license_key: '',
+      logo_link: ''
+    }
+  }),
   getters: {},
   actions: {}
 })
