@@ -1,22 +1,19 @@
 <template>
-  <div>
-    <div class="row" style="height: 100vh;">
-      <div class="col-md-8">
+  <div style="">
+    <div class="row flex flex-center" style="height: 100vh;">
+      <!-- <div class="col-md-8">
         <div class="row flex flex-center">
           <div class="col-4 text-h5">
-            <pre>
-              settings {{ getSettings }}
-            </pre>
           </div>
         </div>
-      </div>
-      <div class="col-md-4 text-center shadow-5 bg-red" style="height: 60vh; border-radius: 20px; padding: 10px;">
-        <div class="row" style="padding: 30px; margin: 10px;">
-          <div class="col-12 text-h4">
-            Login Page
+      </div> -->
+      <div class="col-md-6 text-center shadow-5" style="border-radius: 20px; padding: 10px;">
+        <div class="row flex flex-center" style="padding: 30px; margin: 10px;">
+          <div class="col-12 text-h4 text-bold">
+            Production Management System
           </div>
           <div class="col-12" style="padding-top: 70px;">
-            <q-input v-model="login.email" label="Email Address" >
+            <q-input outlined v-model="login.email" label="Email Address" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')">
               <template v-slot:prepend>
                 <q-icon name="email" />
               </template>
@@ -27,7 +24,7 @@
             </q-input>
           </div>
           <div class="col-12" style="padding-top: 10px;">
-            <q-input type="password" v-model="login.password" label="Password" >
+            <q-input type="password" outlined v-model="login.password" label="Password" :class="error.password ? 'error-border' : ''" @update:model-value="clearError('password')">
               <template v-slot:prepend>
                 <q-icon name="vpn_key" />
               </template>
@@ -40,14 +37,19 @@
               </template>
             </q-input>
           </div>
-          <div class="col-12" style="padding-top: 70px;">
-            <div class="row flex flex-center">
+          <div class="col-12" style="padding-top: 20px;">
+            <div class="row">
               <div class="col-12">
                 <q-btn class="full-width shadow-5" style="border-radius: 20px;" size="lg" color="primary" label="Login" @click="auth()" />
               </div>
-              <div class="col-12">
-                <q-btn class="full-width shadow-5" style="border-radius: 20px;" size="lg" color="primary" label="GET_SETTING" @click="get_setting()" />
+              <div class="col-12" style="padding-top: 10px;">
+                <div class="text-primary cursor-pointer text-h6" @click="register" style="text-decoration: underline;">
+                Don't have an account? Sign up
+                </div>
               </div>
+              <!-- <div class="col-12">
+                <q-btn class="full-width shadow-5" style="border-radius: 20px;" size="lg" color="primary" label="GET_SETTING" @click="get_setting()" />
+              </div> -->
             </div>
           </div>
         </div>
@@ -57,6 +59,7 @@
 </template>
 
 <script>
+import Helper from 'src/helper/index'
 import User from 'src/services/user/index'
 import Setting from 'src/services/setting/index'
 import { useSettingStore } from 'src/stores/settings'
@@ -71,48 +74,30 @@ export default {
         email: '',
         password: ''
       },
-      columns: [
-        {
-          name: 'name',
-          required: true,
-          label: 'Dessert (100g serving)',
-          align: 'left',
-          field: row => row.name,
-          format: val => `${val}`,
-          sortable: true
-        },
-        { name: 'calories', align: 'center', label: 'Calories', field: 'calories', sortable: true },
-        { name: 'fat', label: 'Fat (g)', field: 'fat', sortable: true },
-        { name: 'carbs', label: 'Carbs (g)', field: 'carbs' },
-        { name: 'protein', label: 'Protein (g)', field: 'protein' },
-        { name: 'sodium', label: 'Sodium (mg)', field: 'sodium' },
-        { name: 'calcium', label: 'Calcium (%)', field: 'calcium', sortable: true, sort: (a, b) => parseInt(a, 10) - parseInt(b, 10) },
-        { name: 'iron', label: 'Iron (%)', field: 'iron', sortable: true, sort: (a, b) => parseInt(a, 10) - parseInt(b, 10) }
-      ],
-      data: [
-        {
-          name: 'Frozen Yogurt',
-          calories: 159,
-          fat: 6.0,
-          carbs: 24,
-          protein: 4.0,
-          sodium: 87,
-          calcium: '14%',
-          iron: '1%'
-        }
-      ]
+      error: {}
     }
   },
   created () {
     this.setting()
   },
   methods: {
+    register () {
+      this.$router.replace('/register')
+    },
     async auth () {
       User.auth(this.login)
         .then((res) => {
           console.log('auth', res.data.token)
           console.log('auth', res.data.user)
           authStore.setToken(res.data.token)
+        })
+        .catch((err) => {
+          console.log('err', err.response.data.errors)
+          console.log('status', err.response.status)
+          if (err.response.status === 422) {
+            this.error = err.response.data.errors
+            Helper.errrMessage('Some field is required.')
+          }
         })
     },
     async setting () {
@@ -124,6 +109,13 @@ export default {
     },
     get_setting () {
       console.log('setting', settingStore.settings)
+    },
+    clearError (index = '') {
+      if (index) {
+        delete this.error[index]
+      } else {
+        this.error = {}
+      }
     }
   },
   computed: {
