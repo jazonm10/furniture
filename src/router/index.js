@@ -1,6 +1,7 @@
 import { defineRouter } from '#q-app/wrappers'
 import { createRouter, createMemoryHistory, createWebHistory, createWebHashHistory } from 'vue-router'
 import routes from './routes.js'
+import Helper from 'src/helper/index'
 
 /*
  * If not building with SSR mode, you can
@@ -24,6 +25,28 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
     history: createHistory(process.env.VUE_ROUTER_BASE)
+  })
+
+  Router.beforeEach((to, from, next) => {
+    console.log('to', to)
+    var r = Helper.drawer_menu(to)
+    if (!r) {
+      if (to.path !== '/') {
+        console.log('hellow')
+        if (to.path === '/about') {
+          next()
+        } else if (to.path === '/other') {
+          next()
+        } else {
+          next('/dashboard')
+          Helper.errrMessage('You have no access in this route, please contact administrator ..!', 'negative', 'report_problem')
+        }
+      } else {
+        next()
+      }
+    } else {
+      next()
+    }
   })
 
   return Router

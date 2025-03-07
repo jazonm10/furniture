@@ -1,7 +1,13 @@
+import Helper from 'src/helper/index'
 const routes = [
   {
     path: '/',
-    component: () => import('src/layouts/LoginPage.vue')
+    component: () => import('src/layouts/LoginPage.vue'),
+    beforeEnter: function (to, from, next) {
+      const token = Helper.checkAuth()
+      if (token) next('/dashboard')
+      else next()
+    }
   },
   {
     path: '/register',
@@ -9,7 +15,15 @@ const routes = [
   },
   {
     path: '/dashboard',
-    component: () => import('src/layouts/MainPage.vue')
+    component: () => import('src/layouts/MainPage.vue'),
+    beforeEnter: function (to, from, next) {
+      console.log('next', next)
+      const token = Helper.checkAuth()
+      console.log('token', token)
+      if (!token) {
+        next('/')
+      } else next()
+    }
   },
 
   // Always leave this as last one,

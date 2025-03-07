@@ -16,11 +16,11 @@ import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
 export default defineStore((/* { ssrContext } */) => {
   const pinia = createPinia()
-  pinia.use(({ store }) => {
-    store.$subscribe((mutation, state) => {
-      console.log(`Mutation: ${mutation.type}`, state)
-    })
-  })
+  // pinia.use(({ store }) => {
+  //   store.$subscribe((mutation, state) => {
+  //     console.log(`Mutation: ${mutation.type}`, state)
+  //   })
+  // })
   
   pinia.use(piniaPluginPersistedstate)
 

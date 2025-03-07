@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf" class="bg-grey-9 text-white">
-    <q-header elevated class="bg-grey-6">
+    <q-header elevated :style="darkTheme ? '' : 'background: rgb(0, 40, 85);'" :class="darkTheme ? 'bg-grey-6' : 'text-white'">
       <q-toolbar>
         <q-btn
           flat
@@ -12,7 +12,7 @@
         />
 
         <q-toolbar-title>
-          Quasar App
+          {{ getSettings.name }}
         </q-toolbar-title>
       </q-toolbar>
     </q-header>
@@ -20,78 +20,76 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
-      class="bg-grey-8"
+      :style="darkTheme ? '' : 'background: rgb(0, 40, 85);'"
+      :class="darkTheme ? 'bg-grey-8' : 'text-white'"
     >
-      <q-list dark>
-        <q-item-label header>Essential Links</q-item-label>
-        <q-item clickable target="_blank" rel="noopener" href="https://quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="school" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>Docs</q-item-label>
-            <q-item-label caption>https://quasar.dev</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item clickable target="_blank" rel="noopener" href="https://github.quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="code" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>GitHub</q-item-label>
-            <q-item-label caption>github.com/quasarframework</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item clickable target="_blank" rel="noopener" href="http://chat.quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="chat" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>Discord Chat Channel</q-item-label>
-            <q-item-label caption>https://chat.quasar.dev</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item clickable target="_blank" rel="noopener" href="https://forum.quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="record_voice_over" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>Forum</q-item-label>
-            <q-item-label caption>https://forum.quasar.dev</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item clickable target="_blank" rel="noopener" href="https://twitter.quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="rss_feed" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>Twitter</q-item-label>
-            <q-item-label caption>@quasarframework</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item clickable target="_blank" rel="noopener" href="https://facebook.quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="public" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>Facebook</q-item-label>
-            <q-item-label caption>@QuasarFramework</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item clickable target="_blank" rel="noopener" href="https://facebook.quasar.dev">
-          <q-item-section avatar>
-            <q-icon name="public" />
-          </q-item-section>
-          <q-item-section>
-            <q-item-label>Dark Mode</q-item-label>
-            <q-item-label>
-              <q-toggle
-                v-model="value"
-                label="On Right"
-              />
-            </q-item-label>
-          </q-item-section>
-        </q-item>
+    <q-list
+      :class="darkTheme ? 'text-grey-4' : 'text-grey-8'"
+      style="padding-top: 0px;"
+      class="">
+      <pre>{{ menu }}</pre>
+        <div
+          v-for="(link, index) in menu.filter(col => col.name !== 'Dashboard')" :key="index"
+        >
+          <!-- index {{ index }} -->
+          <q-expansion-item v-if="link.item.length > 0"
+            ref="expandTools"
+            :icon="link.props.icon"
+            :label="link.name"
+            :expand-icon-class="'text-white '"
+            :caption="link.caption"
+            :active-class="darkTheme ? 'my-menu-link' : 'text-green bg-white shadow-10'"
+            :exact-active-class="'text-primary bg-primary'"
+            expand-separator
+            v-model="expandModel[link.name]"
+            >
+            <div style="padding-top: 5px; padding-bottom: 5px;">
+              <template v-for="(child, k) in link.item">
+                <!-- k {{ k }} -->
+                <q-separator v-if="child.separator" :dark="true" :key="k"/>
+                <q-item v-if="child.can" :to="child.link" :key="'item-' + k"
+                :active-class="darkTheme ? 'my-menu-link' : 'text-green bg-white _menu-item shadow-10'"
+                style="border-radius: 5px;">
+                  <q-item-section avatar>
+                    <q-icon :name="child.icon" />
+                  </q-item-section>
+                  <q-item-section class="text-thin">
+                    <q-item-label>{{ child.name }}</q-item-label>
+                    <q-item-label style="font-size:12px; font-weight:normal;" v-if="child.description">{{ child.description }}</q-item-label>
+                  </q-item-section>
+                </q-item>
+              </template>
+            </div>
+          </q-expansion-item>
+          <q-item v-else-if="!link.item.length > 0"
+            v-ripple
+            clickable
+            :to="link.props.link"
+            :active-class="darkTheme ? 'my-menu-link' : 'text-green bg-white shadow-5 _menu-item'">
+            <q-item-section avatar>
+              <q-icon :name="link.props.icon" />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label>{{ link.name }}</q-item-label>
+              <q-item-label caption v-if="link.description">{{ link.name }}</q-item-label>
+            </q-item-section>
+          </q-item>
+          <q-item clickable v-ripple @click="logout">
+            <q-item-section avatar>
+              <q-avatar
+              :style="darkTheme ? 'background: rgba(255, 255, 255, 0.2)' : buttonTheme"
+              :text-color="darkTheme ? 'grey-4' : 'white'" icon="exit_to_app">
+              </q-avatar>
+            </q-item-section>
+            <q-item-section>
+              <q-item-label overline
+              style="font-size: 15px;"
+              :class="darkTheme ? 'text-grey-4' : 'text-grey-8'">
+                Logout
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </div>
       </q-list>
     </q-drawer>
 
@@ -102,8 +100,12 @@
 </template>
 
 <script>
+import DrawerMenu from 'src/helper/drawer-menu'
+import { useAuthStore } from 'src/stores/auth'
 import { useSettingStore } from 'src/stores/settings'
 import { ref } from 'vue'
+const settingStore = useSettingStore()
+const authStore = useAuthStore()
 
 export default {
   name: 'MainPage',
@@ -122,6 +124,123 @@ export default {
       toggleLeftDrawer,
       setting
     }
+  },
+  data () {
+    return {
+      dark: false,
+      expandModel: {}
+    }
+  },
+  methods: {
+    logout () {
+      this.$q.dialog({
+        title: 'Confirmation',
+        message: 'Are you sure you want to logout?',
+        persistent: true,
+        cancel: true
+      }).onOk(() => {
+        this.$q.loading.show({
+          message: 'Clearing ....!'
+        })
+        authStore.setClear()
+        setTimeout(() => {
+          this.$q.loading.hide()
+          setTimeout(() => {
+            this.$router.replace('/')
+          }, 1000)
+        }, 1000)
+      }).onCancel(() => {
+        // console.log('Cancel')
+      }).onDismiss(() => {
+        // console.log('I am triggered on both OK and Cancel')
+      })
+    }
+  },
+  watch: {
+    dark (params) {
+      authStore.setIsDark(params)
+    }
+  },
+  computed: {
+    menu () {
+      return DrawerMenu.drawer_menu()
+    },
+    getSettings () {
+      return settingStore.getSetting
+    },
+    darkTheme () {
+      return authStore.settings.is_dark
+    },
+    headerTheme () {
+      return authStore.settings.theme_header
+    },
+    menuTheme () {
+      return authStore.settings.theme_menu
+    },
+    buttonTheme () {
+      return authStore.settings.theme_button
+    },
   }
 }
 </script>
+
+<style scoped>
+._profile {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  filter: blur(4px);
+  height: 100%;
+}
+._body {
+  background-color: rgba(0,0,0, 0.2); /* Black w/opacity/see-through */
+  color: white;
+  font-weight: bold;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  width: 100%;
+  padding: 20px;
+  text-align: center;
+  border-radius: 10px;
+}
+._menu-item {
+  margin: 10px;
+  font-size: 18px;
+  color: #002855 !important;
+}
+</style>
+
+<style lang="sass">
+.my-menu-link
+  color: white
+  background: rgba(0, 0, 0, 0.3)
+
+.GNL
+  &__toolbar
+    height: 64px
+  &__toolbar-input
+    width: 55%
+  &__drawer-item
+    line-height: 24px
+    border-radius: 0 24px 24px 0
+    margin-right: 12px
+    .q-item__section--avatar
+      .q-icon
+        color: #5f6368
+    .q-item__label
+      color: #3c4043
+      letter-spacing: .01785714em
+      font-size: .875rem
+      font-weight: 500
+      line-height: 1.25rem
+  &__drawer-footer-link
+    color: inherit
+    text-decoration: none
+    font-weight: 500
+    font-size: .75rem
+    &:hover
+      color: #000
+</style>

@@ -90,10 +90,10 @@ export default {
           console.log('auth', res.data.token)
           console.log('auth', res.data.user)
           authStore.setToken(res.data.token)
+          authStore.setUser(res.data.user)
+          this.$router.replace('/dashboard')
         })
         .catch((err) => {
-          console.log('err', err.response.data.errors)
-          console.log('status', err.response.status)
           if (err.response.status === 422) {
             this.error = err.response.data.errors
             Helper.errrMessage('Some field is required.')
