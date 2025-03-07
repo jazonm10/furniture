@@ -14,8 +14,13 @@ const routes = [
     component: () => import('src/layouts/RegisterPage.vue')
   },
   {
-    path: '/dashboard',
+    path: '/',
     component: () => import('src/layouts/MainPage.vue'),
+    children: [
+      { path: 'dashboard', name: 'dashboard', component: () => import('pages/index.vue') },
+      { path: 'appointment', name: 'appointment', component: () => import('pages/appointment/index.vue') },
+      { path: 'user', name: 'user', component: () => import('pages/user/index.vue') }
+    ],
     beforeEnter: function (to, from, next) {
       console.log('next', next)
       const token = Helper.checkAuth()

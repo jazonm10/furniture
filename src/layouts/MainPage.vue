@@ -27,29 +27,27 @@
       :class="darkTheme ? 'text-grey-4' : 'text-grey-8'"
       style="padding-top: 0px;"
       class="">
-      <pre>{{ menu }}</pre>
         <div
           v-for="(link, index) in menu.filter(col => col.name !== 'Dashboard')" :key="index"
         >
-          <!-- index {{ index }} -->
           <q-expansion-item v-if="link.item.length > 0"
             ref="expandTools"
             :icon="link.props.icon"
             :label="link.name"
+            :class="isDark(darkTheme).darkModeMenuButtonClass + ( expandModel[link.name] ? ' shadow-10' : '')"
+            :style="isDark(darkTheme).darkModeMenuButtonStyle + ( expandModel[link.name] ? ' border-radius: 10px;' + (darkTheme ? ' border: 2px black solid' : ' border: 2px white solid') : '')"
             :expand-icon-class="'text-white '"
             :caption="link.caption"
-            :active-class="darkTheme ? 'my-menu-link' : 'text-green bg-white shadow-10'"
+            :active-class="darkTheme ? 'my-menu-link' : 'text-white bg-white shadow-10'"
             :exact-active-class="'text-primary bg-primary'"
             expand-separator
             v-model="expandModel[link.name]"
             >
             <div style="padding-top: 5px; padding-bottom: 5px;">
               <template v-for="(child, k) in link.item">
-                <!-- k {{ k }} -->
-                <q-separator v-if="child.separator" :dark="true" :key="k"/>
                 <q-item v-if="child.can" :to="child.link" :key="'item-' + k"
                 :active-class="darkTheme ? 'my-menu-link' : 'text-green bg-white _menu-item shadow-10'"
-                style="border-radius: 5px;">
+                style="border-radius: 5px;" class="text-white">
                   <q-item-section avatar>
                     <q-icon :name="child.icon" />
                   </q-item-section>
@@ -62,10 +60,12 @@
             </div>
           </q-expansion-item>
           <q-item v-else-if="!link.item.length > 0"
+            :class="isDark(darkTheme).darkModeMenuButtonClass + ( expandModel[link.name] ? ' shadow-10' : '')"
+            :style="isDark(darkTheme).darkModeMenuButtonStyle + ( expandModel[link.name] ? ' border-radius: 10px;' + (darkTheme ? ' border: 2px black solid' : ' border: 2px white solid') : '')"
             v-ripple
             clickable
             :to="link.props.link"
-            :active-class="darkTheme ? 'my-menu-link' : 'text-green bg-white shadow-5 _menu-item'">
+            :active-class="darkTheme ? 'my-menu-link' : 'text-white bg-white shadow-5 _menu-item'">
             <q-item-section avatar>
               <q-icon :name="link.props.icon" />
             </q-item-section>
@@ -74,22 +74,19 @@
               <q-item-label caption v-if="link.description">{{ link.name }}</q-item-label>
             </q-item-section>
           </q-item>
-          <q-item clickable v-ripple @click="logout">
-            <q-item-section avatar>
-              <q-avatar
-              :style="darkTheme ? 'background: rgba(255, 255, 255, 0.2)' : buttonTheme"
-              :text-color="darkTheme ? 'grey-4' : 'white'" icon="exit_to_app">
-              </q-avatar>
-            </q-item-section>
-            <q-item-section>
-              <q-item-label overline
-              style="font-size: 15px;"
-              :class="darkTheme ? 'text-grey-4' : 'text-grey-8'">
-                Logout
-              </q-item-label>
-            </q-item-section>
-          </q-item>
         </div>
+        <q-item class="text-bold" @click="logout"
+          v-ripple
+          clickable
+          :class="isDark(darkTheme).darkModeMenuButtonClass"
+          :style="isDark(darkTheme).darkModeMenuButtonStyle">
+          <q-item-section avatar>
+            <q-icon name="exit_to_app" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>Logout</q-item-label>
+          </q-item-section>
+        </q-item>
       </q-list>
     </q-drawer>
 
@@ -104,6 +101,7 @@ import DrawerMenu from 'src/helper/drawer-menu'
 import { useAuthStore } from 'src/stores/auth'
 import { useSettingStore } from 'src/stores/settings'
 import { ref } from 'vue'
+import Helper from 'src/helper/index'
 const settingStore = useSettingStore()
 const authStore = useAuthStore()
 
@@ -154,6 +152,9 @@ export default {
       }).onDismiss(() => {
         // console.log('I am triggered on both OK and Cancel')
       })
+    },
+    isDark (params) {
+      return Helper.isDarkMode(params)
     }
   },
   watch: {
@@ -179,7 +180,7 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
-    },
+    }
   }
 }
 </script>

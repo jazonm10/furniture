@@ -16,7 +16,8 @@ export default {
     })
   },
   has_permission (params) {
-    var list = useAuthStore.permission
+    const authStore = useAuthStore()
+    var list = authStore.permission
     var temp = []
     _.each(params, (v) => {
       var f = _.filter(list, { name: v.name })
@@ -47,5 +48,47 @@ export default {
       }
     })
     return check
+  },
+  isDarkMode (mode) {
+    if (mode) {
+      return {
+        darkModeHeaderStyle: 'border-bottom: solid grey 1px; background: #242526;',
+        darkModeDrawerStyle: 'border-right: solid grey 1px; background: #242526;',
+        darkModeRightDrawerStyle: 'border-left: solid grey 1px; background: #242526;',
+        darkModeMenuButtonStyle: 'border-radius: 10px; margin: 10px; background: rgba(255, 255, 255, 0.2);',
+        darkModeMenuInnerButtonStyle: 'border-radius: 10px; margin: 10px; background: rgba(255, 255, 255, 0.1);',
+        darkModeMenuButtonClass: 'shadow-1 overflow-hidden',
+        darkModeContainerStyle: 'background: #18191a;',
+        darkModeProfileStyle: 'background: #18191a; border: grey solid 1px; border-radius: 10px;',
+        darkModeButtonStyle: 'border-radius: 7px; background: rgba(225, 225, 225, 0.2);',
+        darkModeTableStyle: 'border-radius: 10px; color: white; border: grey solid 1px;',
+        darkModeGridTableStyle: 'border-radius: 10px; color: white;',
+        darkModeGridContainerStyle: 'background: #18191a; border: grey solid 1px;',
+        darkModePreferrence: 'background: #242526; border: grey solid 1px;',
+        primary: 'background: #18191a;',
+        secondary: 'background: #242526; border: grey solid 1px;',
+        darkModeFormHeader: 'background: #242526; border-bottom: grey solid 1px;',
+        darkModeFormInput: 'grey-4'
+      }
+    } else {
+      return {
+        darkModeHeaderStyle: '',
+        darkModeDrawerStyle: 'background: rgba(8,64,101,1);',
+        darkModeMenuButtonStyle: 'border-radius: 5px; margin: 10px; background: rgba(255, 255, 255, 0);',
+        darkModeMenuInnerButtonStyle: 'border-radius: 10px; margin: 10px;',
+        darkModeMenuButtonClass: 'text-white',
+        darkModeContainerStyle: 'background: #fafafa;',
+        darkModeProfileStyle: 'border-radius: 10px; border: #fafafa solid 3px; background: #fafafa;',
+        darkModeButtonStyle: 'border-radius: 7px; background: #fafafa',
+        darkModeTableStyle: 'border-radius: 10px; background: #fafafa;',
+        darkModeGridTableStyle: 'border-radius: 10px; background: #fafafa;',
+        darkModeGridContainerStyle: 'border-radius: 10px; background: #fafafa;',
+        darkModePreferrence: '',
+        primary: '',
+        secondary: '',
+        darkModeFormHeader: '',
+        darkModeFormInput: ''
+      }
+    }
   }
 }
