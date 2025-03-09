@@ -6,6 +6,7 @@
       @paginate="paginate"
       @action="action"
       :loading="loading"
+      :pagination="pagination"
     />
   </div>
 </template>
@@ -25,7 +26,14 @@ export default {
       filter: '',
       loading: false,
       mode: 'create',
-      dialog: false
+      dialog: false,
+      pagination: {
+        page: 1,
+        rowsPerPage: 7,
+        rowsNumber: 100,
+        descending: false,
+        sortBy: null
+      }
     }
   },
   methods: {

@@ -2,25 +2,35 @@
   <div style="padding: 10px;">
     <q-table
       :dark="darkTheme"
-      title="Treats"
       :rows="data.rows"
       :columns="data.columns"
       :loading="loading"
-      v-model:pagination="pagination"
-      row-key="name"
+      :filter="filter"
+      v-model:pagination="serverPagination"
+      row-key="id"
+      binary-state-sort
+      @request="onRequest"
     >
       <template v-slot:top>
         <div class="row full-width">
           <div class="col-md-3 col-sm-12 col-xs-12">
             <q-btn :style="buttonTheme" icon="add" class="full-width text-white" :label="title" @click="action('create', [])" />
           </div>
+          <div class="col-md-6 col-sm-12 col-xs-12">
+          </div>
+          <div class="col-md-3 col-sm-12 col-xs-12">
+            <q-input outlined dense debounce="300" :dark="darkTheme" v-model="filter">
+              <template v-slot:append>
+                <q-icon name="search" />
+              </template>
+              <template v-slot:prepend>
+              </template>
+            </q-input>
+          </div>
         </div>
       </template>
       <template v-slot:body="props">
         <q-tr :props="props" :key="`m_${props.row.index}`">
-          <!-- <q-td auto-width>
-            <q-toggle v-model="props.expand" checked-icon="add" unchecked-icon="remove" :label="`Index: ${props.row.index}`" />
-          </q-td> -->
           <q-td
             v-for="col in props.cols.filter(col => col.name !== 'action')"
             :key="col.name"
@@ -75,23 +85,24 @@ export default {
   name: 'mainTableComponent',
   data () {
     return {
-      pagination: {
-        sortBy: 'desc',
-        descending: false,
-        page: 1,
-        rowsPerPage: 7
-      }
+      filter: ''
     }
   },
-  props: ['title', 'data', 'loading'],
+  props: ['title', 'data', 'loading', 'pagination'],
   watch: {
-    pagination (value) {
-      this.$emit('paginate', {
-        pagination: value
-      })
-    }
   },
   computed: {
+    serverPagination: {
+      get: function () {
+        return this.pagination
+      },
+      set: function (value) {
+        this.$emit('paginate', {
+          pagination: value
+        })
+        console.log('<<<<<<<<', value)
+      }
+    },
     darkTheme () {
       return authStore.settings.is_dark
     },
@@ -111,6 +122,10 @@ export default {
         action: a,
         data: b
       })
+    },
+    onRequest (p) {
+      console.log('onRequest =====> ', p)
+      this.$emit('paginate', p)
     }
   }
 }

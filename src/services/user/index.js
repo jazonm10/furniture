@@ -17,12 +17,12 @@ export default {
       data
     })
   },
-  get (data) {
-    console.log('data', data)
+  get (params) {
+    console.log('data dsadsa', params)
     return axios.request({
       url: config.api + 'user',
       method: 'GET',
-      data
+      params
     })
   }
 }
