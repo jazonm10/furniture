@@ -71,8 +71,8 @@ export default {
   data () {
     return {
       login: {
-        email: '',
-        password: ''
+        email: 'super_admin@btcpower.com',
+        password: 'password'
       },
       error: {}
     }

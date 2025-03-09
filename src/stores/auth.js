@@ -9,7 +9,7 @@ export const useAuthStore = defineStore('auth', {
       theme_header: '',
       theme_menu: '',
       theme_button: '',
-      is_dark: 0
+      is_dark: false
     }
   }),
   getters: {
@@ -35,11 +35,12 @@ export const useAuthStore = defineStore('auth', {
       console.log('user', data)
       this.user = data
       this.permission = data.permissions
+      data.settings.is_dark = data.settings.is_dark === 1
       this.settings = data.settings
     },
     setIsDark (data) {
       console.log('setIsDark', data)
-      this.settings.is_dark = data
+      this.settings.is_dark = data === 1
     },
     setClear () {
       this.user = ''
@@ -49,7 +50,7 @@ export const useAuthStore = defineStore('auth', {
         theme_header: null,
         theme_menu: null,
         theme_button: null,
-        is_dark: 0
+        is_dark: false
       }
     }
   },

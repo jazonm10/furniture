@@ -12,13 +12,26 @@ export default {
     }]
 
     if (Helper.has_permission([
-      { name: 'menu user' }
+      { name: 'menu appointment' }
     ])) {
       d.push({
         name: 'Appointment',
         props: {
-          icon: 'people',
+          icon: 'calendar_month',
           link: '/appointment'
+        },
+        item: []
+      })
+    }
+    
+    if (Helper.has_permission([
+      { name: 'menu patient' }
+    ])) {
+      d.push({
+        name: 'Patient',
+        props: {
+          icon: 'people',
+          link: '/patient'
         },
         item: []
       })

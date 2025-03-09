@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf" class="bg-grey-9 text-white">
-    <q-header elevated :style="getIsDark ? '' : 'background: rgb(0, 40, 85);'" :class="getIsDark ? 'bg-grey-6' : 'text-white'">
+    <q-header elevated :style="getIsDark ? '' : 'background: rgb(255, 255, 255);'" :class="getIsDark ? 'bg-grey-6' : 'text-white'">
       <q-toolbar>
         <q-btn
           flat
@@ -20,7 +20,7 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
-      :style="getIsDark ? '' : 'background: rgb(0, 40, 85);'"
+      :style="getIsDark ? '' : menuTheme"
       :class="getIsDark ? 'bg-grey-8' : 'text-white'"
     >
       <q-list :dark="getIsDark" class="text-white">

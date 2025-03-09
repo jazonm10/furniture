@@ -1,0 +1,117 @@
+<template>
+  <div style="padding: 10px;">
+    <q-table
+      :dark="darkTheme"
+      title="Treats"
+      :rows="data.rows"
+      :columns="data.columns"
+      :loading="loading"
+      v-model:pagination="pagination"
+      row-key="name"
+    >
+      <template v-slot:top>
+        <div class="row full-width">
+          <div class="col-md-3 col-sm-12 col-xs-12">
+            <q-btn :style="buttonTheme" icon="add" class="full-width text-white" :label="title" @click="action('create', [])" />
+          </div>
+        </div>
+      </template>
+      <template v-slot:body="props">
+        <q-tr :props="props" :key="`m_${props.row.index}`">
+          <!-- <q-td auto-width>
+            <q-toggle v-model="props.expand" checked-icon="add" unchecked-icon="remove" :label="`Index: ${props.row.index}`" />
+          </q-td> -->
+          <q-td
+            v-for="col in props.cols.filter(col => col.name !== 'action')"
+            :key="col.name"
+            :props="props"
+          >
+            {{ col.value }}
+          </q-td>
+          <q-td auto-width
+          style="text-align: center;"
+          v-if="props.row.button_mode"
+          >
+            <q-btn
+            v-if="props.row.button_mode === 2"
+            style="border-radius: 7px;"
+            :style="buttonTheme"
+            class="text-white" :label="''" icon="settings" size="md">
+              <q-menu :offset="[0, 5]">
+                <div class="row">
+                  <div class="" style="width: 250px;">
+                    <q-list separator :dark="darkTheme" flat style="width: 250px;">
+                      <q-item
+                      :class="darkTheme ? 'text-grey-4' : 'text-grey-8'"
+                      v-for="(data, index) in props.row.button"
+                      :key="index"
+                      clickable v-close-popup @click="action(data.action, props.row)">
+                        <q-item-section avatar>
+                          <q-avatar size="40px" rounded
+                          :color="darkTheme ? '' : data.color"
+                          :style="darkTheme ? 'background: rgba(255, 255, 255, 0.2); border-radius: 5px;' : ''"
+                          :text-color="darkTheme ? 'grey-4' : 'white'" :icon="data.icon"/>
+                        </q-item-section>
+                        <q-item-section style="font-size: 15px;" class="">
+                          {{ data.label }}
+                        </q-item-section>
+                      </q-item>
+                    </q-list>
+                  </div>
+                </div>
+              </q-menu>
+            </q-btn>
+          </q-td>
+        </q-tr>
+      </template>
+    </q-table>
+  </div>
+</template>
+
+<script>
+import { useAuthStore } from 'src/stores/auth'
+const authStore = useAuthStore()
+export default {
+  name: 'mainTableComponent',
+  data () {
+    return {
+      pagination: {
+        sortBy: 'desc',
+        descending: false,
+        page: 1,
+        rowsPerPage: 7
+      }
+    }
+  },
+  props: ['title', 'data', 'loading'],
+  watch: {
+    pagination (value) {
+      this.$emit('paginate', {
+        pagination: value
+      })
+    }
+  },
+  computed: {
+    darkTheme () {
+      return authStore.settings.is_dark
+    },
+    headerTheme () {
+      return authStore.settings.theme_header
+    },
+    menuTheme () {
+      return authStore.settings.theme_menu
+    },
+    buttonTheme () {
+      return authStore.settings.theme_button
+    }
+  },
+  methods: {
+    action (a, b) {
+      this.$emit('action', {
+        action: a,
+        data: b
+      })
+    }
+  }
+}
+</script>

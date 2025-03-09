@@ -16,5 +16,13 @@ export default {
       method: 'POST',
       data
     })
+  },
+  get (data) {
+    console.log('data', data)
+    return axios.request({
+      url: config.api + 'user',
+      method: 'GET',
+      data
+    })
   }
 }

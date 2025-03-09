@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf" class="bg-grey-9 text-white">
-    <q-header elevated :style="darkTheme ? '' : 'background: rgb(0, 40, 85);'" :class="darkTheme ? 'bg-grey-6' : 'text-white'">
+    <q-header elevated :style="darkTheme ? '' : 'background: rgb(255, 255, 255);'" :class="darkTheme ? 'bg-grey-6' : 'text-white'">
       <q-toolbar>
         <q-btn
           flat
@@ -9,9 +9,10 @@
           @click="toggleLeftDrawer"
           aria-label="Menu"
           icon="menu"
+          :style="darkTheme ? '' : 'color: rgb(0, 40, 85);'"
         />
 
-        <q-toolbar-title>
+        <q-toolbar-title :style="'color: rgb(0, 40, 85);'">
           {{ getSettings.name }}
         </q-toolbar-title>
       </q-toolbar>
@@ -20,7 +21,7 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
-      :style="darkTheme ? '' : 'background: rgb(0, 40, 85);'"
+      :style="darkTheme ? '' : menuTheme"
       :class="darkTheme ? 'bg-grey-8' : 'text-white'"
     >
     <q-list
