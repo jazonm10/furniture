@@ -2,7 +2,6 @@ import axios from 'axios'
 import config from 'src/services/config'
 export default {
   auth (data) {
-    console.log('data', data)
     return axios.request({
       url: config.api + 'login',
       method: 'POST',
@@ -10,7 +9,6 @@ export default {
     })
   },
   register (data) {
-    console.log('data', data)
     return axios.request({
       url: config.api + 'register',
       method: 'POST',
@@ -18,11 +16,24 @@ export default {
     })
   },
   get (params) {
-    console.log('data dsadsa', params)
     return axios.request({
       url: config.api + 'user',
       method: 'GET',
       params
+    })
+  },
+  create (data) {
+    return axios.request({
+      url: config.api + 'user',
+      method: 'POST',
+      data
+    })
+  },
+  update (data, id) {
+    return axios.request({
+      url: config.api + 'user/' + id,
+      method: 'PUT',
+      data
     })
   }
 }

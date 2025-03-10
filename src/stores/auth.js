@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', {
       theme_header: '',
       theme_menu: '',
       theme_button: '',
+      theme_input: '',
       is_dark: false
     }
   }),
@@ -50,6 +51,7 @@ export const useAuthStore = defineStore('auth', {
         theme_header: null,
         theme_menu: null,
         theme_button: null,
+        theme_input: null,
         is_dark: false
       }
     }

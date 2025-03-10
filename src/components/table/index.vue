@@ -13,12 +13,12 @@
     >
       <template v-slot:top>
         <div class="row full-width">
-          <div class="col-md-3 col-sm-12 col-xs-12">
+          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <q-btn :style="buttonTheme" icon="add" class="full-width text-white" :label="title" @click="action('create', [])" />
           </div>
-          <div class="col-md-6 col-sm-12 col-xs-12">
+          <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;" >
           </div>
-          <div class="col-md-3 col-sm-12 col-xs-12">
+          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <q-input outlined dense debounce="300" :dark="darkTheme" v-model="filter">
               <template v-slot:append>
                 <q-icon name="search" />
@@ -100,7 +100,6 @@ export default {
         this.$emit('paginate', {
           pagination: value
         })
-        console.log('<<<<<<<<', value)
       }
     },
     darkTheme () {

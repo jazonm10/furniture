@@ -22,9 +22,7 @@ const routes = [
       { path: 'user', name: 'user', component: () => import('pages/user/index.vue') }
     ],
     beforeEnter: function (to, from, next) {
-      console.log('next', next)
       const token = Helper.checkAuth()
-      console.log('token', token)
       if (!token) {
         next('/')
       } else next()

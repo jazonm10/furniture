@@ -124,6 +124,12 @@ export default {
       setting
     }
   },
+  created () {
+    Helper.setInputThemeColor(this.inputTheme)
+    this.$socket.on('message', (msg) => {
+      console.log('socket on', msg)
+    })
+  },
   data () {
     return {
       dark: false,
@@ -161,6 +167,9 @@ export default {
   watch: {
     dark (params) {
       authStore.setIsDark(params)
+    },
+    inputTheme (params) {
+      Helper.setInputThemeColor(params)
     }
   },
   computed: {
@@ -181,6 +190,9 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
+    },
+    inputTheme () {
+      return authStore.settings.theme_input
     }
   }
 }

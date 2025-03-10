@@ -28,18 +28,16 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   })
 
   Router.beforeEach((to, from, next) => {
-    console.log('to', to)
     var r = Helper.drawer_menu(to)
+    var except = ['/register']
     if (!r) {
       if (to.path !== '/') {
         console.log('hellow')
-        if (to.path === '/about') {
-          next()
-        } else if (to.path === '/other') {
+        if (except.includes(to.path)) {
           next()
         } else {
           next('/dashboard')
-          Helper.errrMessage('You have no access in this route, please contact administrator ..!', 'negative', 'report_problem')
+          Helper.errMessage('You have no access in this route, please contact administrator ..!', 'negative', 'report_problem')
         }
       } else {
         next()

@@ -4,6 +4,9 @@ import Helper from 'src/helper'
 export default {
   columns: [
     { name: 'email', label: 'Email', field: 'email', align: 'left' },
+    { name: 'full_name', label: 'Name', field: 'full_name', align: 'left' },
+    { name: 'address', label: 'Address', field: 'address', align: 'left' },
+    { name: 'conctact', label: 'Conctact', field: 'conctact', align: 'left' },
     // { name: 'status', label: 'Status', field: 'status', align: 'center' },
     { name: 'action', label: 'Action', field: 'action', align: 'center' }
   ],
@@ -12,17 +15,11 @@ export default {
       .then((respond) => {
         return respond
       })
-      .catch((err) => {
-        return err
-      })
   },
   async print (data) {
     return API.print(data)
       .then((respond) => {
         return respond
-      })
-      .catch((err) => {
-        return err
       })
   },
   async update (data, id) {
@@ -30,20 +27,29 @@ export default {
       .then((respond) => {
         return respond
       })
-      .catch((err) => {
-        return err
-      })
   },
   async get (page, row, filter) {
     var { data: res } = await API.get({ page: page, per_row: row, filter: filter })
     var temp = []
     _.each(res.data, (v) => {
+      var profile = v.profile
+      if (profile) {
+        v.first_name = profile.first_name
+        v.middle_name = profile.middle_name
+        v.last_name = profile.last_name
+        v.gender = profile.gender
+        v.birth_date = profile.birth_date
+        v.contact_number = profile.contact_number
+        v.permanent_address = profile.permanent_address
+        v.present_address = profile.present_address
+        v.full_name = profile.first_name + ' ' + profile.last_name
+      }
       v.button_mode = 2
       var button = []
       if (Helper.has_permission([{ name: 'view user' }])) {
         button.push({
           label: 'View',
-          action: 'view',
+          action: 'edit',
           icon: 'visibility',
           color: 'primary'
         })
@@ -70,9 +76,20 @@ export default {
       }
     }
   },
-  format_user (props) {
+  formatUser (props) {
     var a = props
     var p = a.profile
     return p.first_name + ' ' + p.last_name
-  }
+  },
+  randomPassword (length) {
+    let result = ''
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+    const charactersLength = characters.length
+    let counter = 0
+    while (counter < length) {
+      result += characters.charAt(Math.floor(Math.random() * charactersLength))
+      counter += 1
+    }
+    return result
+}
 }

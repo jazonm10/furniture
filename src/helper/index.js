@@ -1,5 +1,5 @@
 
-import { Notify } from 'quasar'
+import { Notify, setCssVar } from 'quasar'
 import { useAuthStore } from 'src/stores/auth'
 import DrawerMenu from 'src/helper/drawer-menu'
 import _ from 'lodash'
@@ -8,9 +8,16 @@ export default {
     const authStore = useAuthStore()
     return authStore.token
   },
-  errrMessage (message) {
+  errMessage (message) {
     Notify.create({
       type: 'negative',
+      message,
+      position: 'bottom-left'
+    })
+  },
+  succMessage (message) {
+    Notify.create({
+      type: 'positive',
       message,
       position: 'bottom-left'
     })
@@ -90,5 +97,8 @@ export default {
         darkModeFormInput: ''
       }
     }
+  },
+  setInputThemeColor (params) {
+    setCssVar('primary', params)
   }
 }

@@ -225,7 +225,7 @@ export default {
           console.log('status', err.response.status)
           if (err.response.status === 422) {
             this.error = err.response.data.errors
-            Helper.errrMessage('Some field is required.')
+            Helper.errMessage('Some field is required.')
           }
         })
     },

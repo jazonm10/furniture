@@ -27,7 +27,8 @@ export default defineConfig((ctx) => {
     // https://v2.quasar.dev/quasar-cli-webpack/boot-files
     boot: [
       'i18n',
-      'axios'
+      'axios',
+      'socket'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css

@@ -96,7 +96,7 @@ export default {
         .catch((err) => {
           if (err.response.status === 422) {
             this.error = err.response.data.errors
-            Helper.errrMessage('Some field is required.')
+            Helper.errMessage('Some field is required.')
           }
         })
     },
