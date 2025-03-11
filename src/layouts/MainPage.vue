@@ -147,12 +147,10 @@ export default {
         this.$q.loading.show({
           message: 'Clearing ....!'
         })
-        authStore.setClear()
         setTimeout(() => {
           this.$q.loading.hide()
-          setTimeout(() => {
-            this.$router.replace('/')
-          }, 1000)
+          authStore.setClear()
+          this.$router.replace('/')
         }, 1000)
       }).onCancel(() => {
         // console.log('Cancel')

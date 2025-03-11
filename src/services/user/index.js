@@ -35,5 +35,26 @@ export default {
       method: 'PUT',
       data
     })
+  },
+  role (params) {
+    return axios.request({
+      url: config.api + 'user-role',
+      method: 'GET',
+      params
+    })
+  },
+  updatePermission (data, id) {
+    return axios.request({
+      url: config.api + 'user-permission/' + id,
+      method: 'PUT',
+      data
+    })
+  },
+  updatePassword (data, id) {
+    return axios.request({
+      url: config.api + 'user-password/' + id,
+      method: 'PUT',
+      data
+    })
   }
 }

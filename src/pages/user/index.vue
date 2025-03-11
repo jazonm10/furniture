@@ -102,6 +102,10 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <div v-show="false">
+      <PermissionComponent ref="permissions" />
+      <PasswordComponent ref="password" />
+    </div>
   </div>
 </template>
 
@@ -109,6 +113,9 @@
 import DataTable from 'src/components/table/index.vue'
 import API from 'src/pages/user/data'
 import Helper from 'src/helper/index'
+
+import PermissionComponent from 'src/pages/user/components/permission'
+import PasswordComponent from 'src/pages/user/components/password'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
@@ -159,10 +166,10 @@ export default {
         filter: this.filter
       })
     },
-    async paginate (p) {
+    async paginate (params) {
       this.loading = true
-      var page = p.pagination
-      var data = await API.get(page.page, page.rowsPerPage, p.filter)
+      var page = params.pagination
+      var data = await API.get(page.page, page.rowsPerPage, params.filter)
       this.pagination = {
         page: data.pagination.current_page,
         rowsPerPage: data.pagination.per_page,
@@ -170,7 +177,7 @@ export default {
         descending: false,
         sortBy: null
       }
-      this.filter = p.filter
+      this.filter = params.filter
       this.data.rows = data.data
       this.loading = false
     },
@@ -183,6 +190,10 @@ export default {
       } else if (a.action === 'edit') {
         this.clear()
         this.view(a.data)
+      } else if (a.action === 'manage_permission') {
+        this.$refs.permissions.show(a.data)
+      } else if (a.action === 'manage_password') {
+        this.$refs.password.show(a.data)
       }
     },
     view (params) {
@@ -223,7 +234,7 @@ export default {
             this.loading = false
             this.clear()
             this.dialog = false
-            Helper.succMessage('Successfully added!')
+            Helper.successMessage('Successfully added!')
           }, 2000)
         })
         .catch((err) => {
@@ -241,17 +252,20 @@ export default {
       var d = this.b
       API.update(d, d.id)
         .then((r) => {
-          console.log('tag 300', r)
-          if (r.status === 400) {
-            this.loading = false
-            this.error = r.data
-            return r.data
-          }
           setTimeout(() => {
             this.refresh(r)
             this.loading = false
-            Helper.successNotify('Success')
+            Helper.successMessage('Successfully updated!')
           }, 2000)
+        })
+        .catch((err) => {
+          console.log('err', err.response.data.errors)
+          console.log('status', err.response.status)
+          if (err.response.status === 422) {
+            this.error = err.response.data.errors
+            this.loading = false
+            Helper.errMessage('Some field is required.')
+          }
         })
     },
     clear () {
@@ -277,7 +291,7 @@ export default {
     }
   },
   components: {
-    DataTable
+    DataTable, PermissionComponent, PasswordComponent
   },
   computed: {
     darkTheme () {

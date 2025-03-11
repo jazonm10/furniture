@@ -53,9 +53,19 @@ export default {
           icon: 'visibility',
           color: 'primary'
         })
+      }
+      if (Helper.has_permission([{ name: 'manage user password' }])) {
+        button.push({
+          label: 'Password',
+          action: 'manage_password',
+          icon: 'vpn_key',
+          color: 'primary'
+        })
+      }
+      if (Helper.has_permission([{ name: 'manage user permission' }])) {
         button.push({
           label: 'Permission',
-          action: 'view',
+          action: 'manage_permission',
           icon: 'settings',
           color: 'primary'
         })
@@ -91,5 +101,29 @@ export default {
       counter += 1
     }
     return result
-}
+  },
+  async role (params) {
+    var r = await API.role(params)
+    var temp = []
+    _.each(r.data, (v) => {
+      temp.push({
+        label: v.name,
+        value: v.id,
+        data: v
+      })
+    })
+    return temp
+  },
+  async updatePermission (data, id) {
+    return API.updatePermission(data, id)
+      .then((respond) => {
+        return respond
+      })
+  },
+  async updatePassword (data, id) {
+    return API.updatePassword(data, id)
+      .then((respond) => {
+        return respond
+      })
+  }
 }

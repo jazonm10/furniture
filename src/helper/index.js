@@ -15,7 +15,7 @@ export default {
       position: 'bottom-left'
     })
   },
-  succMessage (message) {
+  successMessage (message) {
     Notify.create({
       type: 'positive',
       message,
@@ -99,6 +99,9 @@ export default {
     }
   },
   setInputThemeColor (params) {
-    setCssVar('primary', params)
+    setCssVar('primary', '#1976D2')
+    if (params) {
+      setCssVar('primary', params)
+    }
   }
 }

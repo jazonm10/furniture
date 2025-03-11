@@ -1,0 +1,153 @@
+
+import _ from 'lodash'
+export default {
+  permission_list () {
+    var p = {}
+    p.user = ['menu user', 'create user', 'edit user', 'view user', 'manage user password', 'manage user permission']
+    p.appointment = ['menu appointment', 'create appointment', 'edit appointment', 'view appointment']
+    p.patient = ['menu patient', 'create patient', 'edit patient', 'view patient']
+    p.setting = ['menu setting', 'create setting', 'edit setting', 'view setting']
+    return p
+  },
+  format (b, permission) {
+    var d = {}
+    var p = this.permission_list()
+    d.User = this.has_permission(p.user, permission, b)
+    d.Appointment = this.has_permission(p.appointment, permission, b)
+    d.Patient = this.has_permission(p.patient, permission, b)
+    d.Setting = this.has_permission(p.setting, permission, b)
+
+    var format = {}
+    _.each(d, (v, index) => {
+      if (!_.isEmpty(v)) {
+        // console.log('ssssssssssssss', v)
+        format[index] = {
+          data: v
+        }
+      }
+    })
+    return format
+  },
+  current_permission (permission) {
+    var d = this.permission_list()
+    var curr = (current, permissions) => {
+      var temp = {}
+      _.each(current, (value, index) => {
+        var t = []
+        _.each(value, (v) => {
+          var result = _.filter(permissions, (p) => {
+            return v === p.name
+          })
+          if (!_.isEmpty(result)) {
+            t.push(v)
+          }
+        })
+        temp[index] = t
+      })
+      return temp
+    }
+    var clean = (permissions) => {
+      var temp = {}
+      _.each(permissions, (value, index) => {
+        if (!_.isEmpty(value)) {
+          temp[index] = value
+        }
+      })
+      return temp
+    }
+
+    var formatcurrent = curr(d, permission)
+    return clean(formatcurrent)
+  },
+  populate_permission (permission) {
+    var temp = []
+    _.each(permission, (v) => {
+      temp.push(v.name)
+    })
+    return temp
+  },
+  update_permission_give_permission (current, update) {
+    var temp = {
+      give: [],
+      revoke: []
+    }
+    _.each(update, (value) => {
+      var result = _.filter(current, (permission) => {
+        return value === permission
+      })
+      if (!_.isEmpty(result)) {
+        temp.give.push(result[0])
+      } else {
+        temp.revoke.push(value)
+      }
+    })
+    return temp
+  },
+  header_permission_select (current, update) {
+    var temp = {}
+    _.each(current, (value, index) => {
+      temp[index] = true
+      _.each(value, (v) => {
+        var result = _.filter(update, (permission) => {
+          return v === permission.name
+        })
+        if (_.isEmpty(result)) {
+          temp[index] = false
+        }
+      })
+    })
+    return temp
+  },
+  select_header_permission_select (current, update) {
+    var temp = true
+    _.each(current, (value) => {
+      var result = _.filter(update, (permission) => {
+        return value === permission
+      })
+      if (_.isEmpty(result)) {
+        temp = false
+      }
+    })
+    return temp
+  },
+  permssion_format (b) {
+    var temp = []
+    _.each(b, (v) => {
+      temp.push(v.name)
+    })
+    return temp
+  },
+  permssion_check_box_format (b) {
+    var temp = []
+    _.each(b.permissions, (v) => {
+      temp.push(v.id)
+    })
+    return temp
+  },
+  has_permission (params, permission, b) {
+    var f = (a, b) => {
+      var c = []
+      _.each(a, (v) => {
+        var d = _.filter(b, { name: v })
+        if (!_.isEmpty(d)) {
+          c.push(d[0])
+        }
+      })
+      return c
+    }
+    var data = []
+    _.each(f(params, permission), (v) => {
+      var f = _.filter(b, { name: v.name })
+      var s = {}
+      if (!_.isEmpty(f)) {
+        s = f[0]
+        s.value = true
+      } else {
+        s.name = v.name
+        s.value = false
+      }
+      data.push(s)
+    })
+    return data
+  }
+}
