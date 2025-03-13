@@ -47,13 +47,13 @@
                     ref="myFiles"/>
                   </div>
                 </div>
-                <div class="col-12 flex flex-center" style="padding-top: 15px; padding-bottom: 15px;">
+                <div class="col-12 flex flex-center" style="padding-top: 25px; padding-bottom: 25px;">
                   <q-btn-group class="text-white">
-                    <q-btn style="width: 70px;" icon="camera"
-                    :style="buttonTheme"
+                    <q-btn label="Camera" icon="camera"
+                    :style="darkTheme ? darkMode.button : buttonTheme"
                     @click="open_camera({ type: 'ticket' })"/>
-                    <q-btn style="width: 70px;" icon="attach_file"
-                    :style="buttonTheme"
+                    <q-btn label="Attach File" icon="attach_file"
+                    :style="darkTheme ? darkMode.button : buttonTheme"
                     @click="file_picker"/>
                   </q-btn-group>
                 </div>
@@ -79,10 +79,10 @@
               <div class="col-12">
                 <div class="row">
                   <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-select outlined v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
+                    <q-select outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
                   </div>
                   <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-input outlined v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
+                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
                       <template v-slot:append>
                         <q-icon name="event" class="cursor-pointer">
                           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
@@ -116,8 +116,8 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn push class="full-width text-white"
-              :style="darkTheme ? '' : buttonTheme"
+              <q-btn class="full-width text-white"
+              :style="darkTheme ? darkMode.button : buttonTheme"
               :loading="loading"
               label="Save" @click="validate()">
                 <template v-slot:loading>
@@ -133,6 +133,7 @@
     <div v-show="false">
       <PermissionComponent ref="permissions" />
       <PasswordComponent ref="password" />
+      <WebCam ref="webcam" @capture="capture" />
     </div>
   </div>
 </template>
@@ -144,6 +145,7 @@ import Helper from 'src/helper/index'
 
 import PermissionComponent from 'src/pages/user/components/permission'
 import PasswordComponent from 'src/pages/user/components/password'
+import WebCam from 'src/components/web-cam/index'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
@@ -240,6 +242,8 @@ export default {
         this.form.permanent_address = profile.permanent_address
         this.form.present_address = profile.present_address
       }
+      this.form.id = params.id
+      this.url = params.format_url.url
       this.dialog = true
     },
     validate () {
@@ -255,6 +259,7 @@ export default {
       this.loading = true
       var d = this.form
       d.name = d.first_name.toLowerCase() + '_' + d.last_name.toLowerCase()
+      d.file = this.file
       var password = API.randomPassword(8)
       d.password = password
       d.password_confirmation = password
@@ -280,7 +285,8 @@ export default {
     },
     async update () {
       this.loading = true
-      var d = this.b
+      var d = this.form
+      d.file = this.file
       API.update(d, d.id)
         .then((r) => {
           setTimeout(() => {
@@ -301,17 +307,21 @@ export default {
     },
     clear () {
       this.form = {
-        email: '',
-        name: '',
-        first_name: '',
+        email: 'jazonm10@gmail.com',
+        name: 'jason_escoton',
+        first_name: 'Jason',
         middle_name: '',
-        last_name: '',
-        gender: '',
-        birth_date: '',
-        contact_number: '',
-        permanent_address: '',
-        present_address: ''
+        last_name: 'Escoton',
+        gender: 'Male',
+        birth_date: '2025/01/22',
+        contact_number: '09215128051',
+        permanent_address: 'R. Quano, 6014 Mandaue City, Cebu',
+        present_address: 'R. Quano, 6014 Mandaue City, Cebu'
       }
+      this.url = ''
+      this.error = {}
+      this.file = null
+      this.pictureType = ''
     },
     clearError (index = '') {
       if (index) {
@@ -320,12 +330,17 @@ export default {
         this.error = {}
       }
     },
+    open_camera (props) {
+      this.$refs.webcam.startCamera(props)
+    },
     capture (props) {
       console.log(props)
-      var convertFile = Helper.data_uri_to_file(props.file)
+      var convertFile = Helper.dataURLtoFile(props, 'captured-image.png')
       var u = URL.createObjectURL(convertFile)
+      console.log(u)
       this.url = u
-      this.file = props.file
+      this.file = convertFile
+      console.log(convertFile)
       this.pictureType = 'camera'
     },
     pickFile (event) {
@@ -350,7 +365,7 @@ export default {
     },
   },
   components: {
-    DataTable, PermissionComponent, PasswordComponent
+    DataTable, PermissionComponent, PasswordComponent, WebCam
   },
   computed: {
     darkTheme () {
@@ -364,6 +379,9 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
+    },
+    darkMode () {
+      return Helper.darkMode()
     }
   }
 }
@@ -374,26 +392,26 @@ export default {
   border: 3px red solid;
 }
 @media screen and (max-width: 600px) {
-    /* For tablets: */
-    .profile {
-      height: 220px; width: 220px;
-      margin: 0px;
-    }
+  /* For tablets: */
+  .profile {
+    height: 220px; width: 220px;
+    margin: 0px;
+  }
 
-    .pick-button {
-      display: none;
-    }
+  .pick-button {
+    display: none;
+  }
 }
 @media screen and (max-width: 500px) {
-    /* For tablets: */
-    .profile {
-      height: 220px; width: 220px;
-      margin: 0px;
-    }
+  /* For tablets: */
+  .profile {
+    height: 220px; width: 220px;
+    margin: 0px;
+  }
 
-    .pick-button {
-      display: none;
-    }
+  .pick-button {
+    display: none;
+  }
 }
 .profile {
   height: 300px; width: 300px;

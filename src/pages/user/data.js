@@ -1,6 +1,9 @@
 import API from 'src/services/user'
 import _ from 'lodash'
 import Helper from 'src/helper'
+
+import config from 'src/services/config'
+var url = config.domain + '/drive/profile/'
 export default {
   columns: [
     { name: 'email', label: 'Email', field: 'email', align: 'left' },
@@ -43,6 +46,21 @@ export default {
         v.permanent_address = profile.permanent_address
         v.present_address = profile.present_address
         v.full_name = profile.first_name + ' ' + profile.last_name
+        v.format_url = {
+          url: '',
+          id: 0,
+          file_id: 0,
+          data: {}
+        }
+        if (!_.isEmpty(profile.media)) {
+          var m = profile.media[0]
+          v.format_url = {
+            url: url + m.id + '/' + m.file_name,
+            id: profile.id,
+            file_id: m.id,
+            data: m
+          }
+        }
       }
       v.button_mode = 2
       var button = []

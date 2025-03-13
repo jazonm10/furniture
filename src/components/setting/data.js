@@ -1,0 +1,128 @@
+import API from 'src/services/user'
+import Theme from 'src/services/theme'
+import _ from 'lodash'
+import Helper from 'src/helper'
+
+import config from 'src/services/config'
+var url = config.domain + '/drive/profile/'
+export default {
+  columns: [
+    { name: 'email', label: 'Email', field: 'email', align: 'left' },
+    { name: 'full_name', label: 'Name', field: 'full_name', align: 'left' },
+    { name: 'address', label: 'Address', field: 'address', align: 'left' },
+    { name: 'conctact', label: 'Conctact', field: 'conctact', align: 'left' },
+    // { name: 'status', label: 'Status', field: 'status', align: 'center' },
+    { name: 'action', label: 'Action', field: 'action', align: 'center' }
+  ],
+  async create (data) {
+    return API.create(data)
+      .then((respond) => {
+        return respond
+      })
+  },
+  async print (data) {
+    return API.print(data)
+      .then((respond) => {
+        return respond
+      })
+  },
+  async update (data, id) {
+    return API.update(data, id)
+      .then((respond) => {
+        return respond
+      })
+  },
+  async get (page, row, filter) {
+    var { data: res } = await API.get({ page: page, per_row: row, filter: filter })
+    var temp = []
+    _.each(res.data, (v) => {
+      var profile = v.profile
+      if (profile) {
+        v.first_name = profile.first_name
+        v.middle_name = profile.middle_name
+        v.last_name = profile.last_name
+        v.gender = profile.gender
+        v.birth_date = profile.birth_date
+        v.contact_number = profile.contact_number
+        v.permanent_address = profile.permanent_address
+        v.present_address = profile.present_address
+        v.full_name = profile.first_name + ' ' + profile.last_name
+        v.format_url = {
+          url: '',
+          id: 0,
+          file_id: 0,
+          data: {}
+        }
+        if (!_.isEmpty(profile.media)) {
+          var m = profile.media[0]
+          v.format_url = {
+            url: url + m.id + '/' + m.file_name,
+            id: profile.id,
+            file_id: m.id,
+            data: m
+          }
+        }
+      }
+      v.button_mode = 2
+      var button = []
+      if (Helper.has_permission([{ name: 'view user' }])) {
+        button.push({
+          label: 'View',
+          action: 'edit',
+          icon: 'visibility',
+          color: 'primary'
+        })
+      }
+      if (Helper.has_permission([{ name: 'manage user password' }])) {
+        button.push({
+          label: 'Password',
+          action: 'manage_password',
+          icon: 'vpn_key',
+          color: 'primary'
+        })
+      }
+      if (Helper.has_permission([{ name: 'manage user permission' }])) {
+        button.push({
+          label: 'Permission',
+          action: 'manage_permission',
+          icon: 'settings',
+          color: 'primary'
+        })
+      }
+      v.button = button
+      v.more = {
+        name: 'user',
+        data: []
+      }
+      temp.push(v)
+    })
+    return {
+      data: temp,
+      pagination: {
+        current_page: res.current_page,
+        per_page: res.per_page,
+        total: res.total
+      }
+    }
+  },
+  async search_theme (params) {
+    var r = await Theme.get(params)
+    var temp = []
+    _.each(r.data, (v) => {
+      v.label = v.properties
+      v.value = v.id
+      temp.push(v)
+    })
+    return temp
+  },
+  async search_color (params) {
+    var r = await Theme.get(params)
+    var temp = []
+    _.each(r.data, (v) => {
+      v.label = v.color
+      v.value = v.id
+      temp.push(v)
+    })
+    return temp
+  }
+}

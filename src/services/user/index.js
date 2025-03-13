@@ -23,17 +23,43 @@ export default {
     })
   },
   create (data) {
+    const formData = new FormData()
+    formData.append('file', data.file)
+    formData.append('name', data.name)
+    formData.append('email', data.email)
+    formData.append('password', data.password)
+    formData.append('password_confirmation', data.password_confirmation)
+    formData.append('first_name', data.first_name)
+    formData.append('middle_name', data.middle_name)
+    formData.append('last_name', data.last_name)
+    formData.append('gender', data.gender)
+    formData.append('birth_date', data.birth_date)
+    formData.append('contact_number', data.contact_number)
+    formData.append('permanent_address', data.permanent_address)
+    formData.append('present_address', data.present_address)
     return axios.request({
       url: config.api + 'user',
       method: 'POST',
-      data
+      headers: { "Content-Type": "multipart/form-data" },
+      data: formData
     })
   },
   update (data, id) {
+    const formData = new FormData()
+    formData.append('file', data.file)
+    formData.append('first_name', data.first_name)
+    formData.append('middle_name', data.middle_name)
+    formData.append('last_name', data.last_name)
+    formData.append('gender', data.gender)
+    formData.append('birth_date', data.birth_date)
+    formData.append('contact_number', data.contact_number)
+    formData.append('permanent_address', data.permanent_address)
+    formData.append('present_address', data.present_address)
     return axios.request({
       url: config.api + 'user/' + id,
-      method: 'PUT',
-      data
+      method: 'POST',
+      headers: { "Content-Type": "multipart/form-data" },
+      data: formData
     })
   },
   role (params) {

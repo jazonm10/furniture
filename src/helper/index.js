@@ -1,8 +1,9 @@
 
-import { Notify, setCssVar } from 'quasar'
+import { Notify, setCssVar, Dialog } from 'quasar'
 import { useAuthStore } from 'src/stores/auth'
 import DrawerMenu from 'src/helper/drawer-menu'
 import _ from 'lodash'
+import Router from 'src/router/index'
 export default {
   checkAuth () {
     const authStore = useAuthStore()
@@ -114,5 +115,53 @@ export default {
     }
     var blob = new Blob([ia], { type: mimeString })
     return this.blob_to_file(blob)
+  },
+  dataURLtoFile (dataUrl, filename) {
+    const arr = dataUrl.split(','),
+      mime = arr[0].match(/:(.*?);/)[1],
+      bstr = atob(arr[1]),
+      n = bstr.length,
+      u8arr = new Uint8Array(n)
+  
+    for (let i = 0; i < n; i++) {
+      u8arr[i] = bstr.charCodeAt(i)
+    }
+  
+    return new File([u8arr], filename, { type: mime })
+  },
+  base64ToFile (base64, filename, mimeType) {
+    const arr = base64.split(',')
+    const byteString = atob(arr[1]) // Decode base64
+    const mime = arr[0].match(/:(.*?);/)[1] || mimeType
+    const uint8Array = new Uint8Array(byteString.length)
+
+    for (let i = 0; i < byteString.length; i++) {
+        uint8Array[i] = byteString.charCodeAt(i)
+    }
+
+    return new File([uint8Array], filename, { type: mime })
+  },
+  sessionExpire () {
+    Dialog.create({
+      title: 'Session Expire!',
+      message: 'Would you like to login?',
+      cancel: false,
+      persistent: true
+    }).onOk(() => {
+      const authStore = useAuthStore()
+      authStore.setClear()
+      setTimeout(() => {
+        Router().replace('/')
+        setTimeout(() => {
+          window.location.reload()
+        }, 100)
+      }, 500)
+    })
+  },
+  darkMode () {
+    return {
+      button: 'background: rgba(255, 255, 255, 0.2);',
+      itemList: 'background: #242526; border: grey solid 1px;',
+    }
   }
 }

@@ -39,8 +39,8 @@
         <q-card-section class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn push class="full-width text-white"
-              :style="darkTheme ? '' : buttonTheme"
+              <q-btn class="full-width text-white"
+              :style="darkTheme ? darkMode.button : buttonTheme"
               :loading="loading"
               label="Update" @click="update()">
                 <template v-slot:loading>
@@ -129,6 +129,9 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
+    },
+    darkMode () {
+      return Helper.darkMode()
     }
   }
 }

@@ -27,7 +27,7 @@
         <q-separator :dark="darkTheme"/>
         <q-card-section>
           <q-scroll-area
-          color="primary"
+          :color="darkTHeme ? 'grey-4' : 'primary'"
           style="height: 70vh;"
           :thumb-style="{
             right: '4px',
@@ -48,9 +48,8 @@
 
                   <div class="row">
                     <div class="col-12">
-                      <q-checkbox
+                      <q-checkbox :color="darkTheme ? 'black' : 'primary'" :dark="darkTheme" 
                         style="padding: 10px;"
-                        keep-color
                         v-model="selectAllPermission[index]"
                         label="Select All"
                         @update:model-value="managePermissions(selectAllPermission[index], p, index)"
@@ -62,7 +61,7 @@
                     <div class="col-12"></div>
                     <div class="col-xs-5 col-md-3 col-sm-3"
                     style="margin: 10px;" v-for="(v, i) in p" :key="i">
-                      <q-checkbox
+                      <q-checkbox :color="darkTheme ? 'black' : 'primary'" :dark="darkTheme" 
                         v-model="selectPermission"
                         :val="v"
                         :label="v"
@@ -81,8 +80,8 @@
         <q-card-section class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn push class="full-width text-white"
-              :style="darkTheme ? '' : buttonTheme"
+              <q-btn class="full-width text-white"
+              :style="darkTheme ? darkMode.button : buttonTheme"
               :loading="loading"
               label="Update" @click="updatePermission()">
                 <template v-slot:loading>
@@ -239,6 +238,9 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
+    },
+    darkMode () {
+      return Helper.darkMode()
     }
   }
 }

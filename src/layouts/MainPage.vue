@@ -1,6 +1,6 @@
 <template>
-  <q-layout view="lHh Lpr lFf" class="bg-grey-9 text-white">
-    <q-header elevated :style="darkTheme ? '' : 'background: rgb(255, 255, 255);'" :class="darkTheme ? 'bg-grey-6' : 'text-white'">
+  <q-layout view="lHh Lpr lFf" :style="darkTheme? 'background: #242526;' : backgroundTheme">
+    <q-header elevated :style="darkTheme ? 'border-bottom: solid grey 1px; background: #242526;' : 'background: rgb(255, 255, 255);'" :class="darkTheme ? 'text-white' : 'text-white'">
       <q-toolbar>
         <q-btn
           flat
@@ -12,7 +12,7 @@
           :style="darkTheme ? '' : 'color: rgb(0, 40, 85);'"
         />
 
-        <q-toolbar-title :style="'color: rgb(0, 40, 85);'">
+        <q-toolbar-title :style="darkTheme ? 'color: white;' : 'color: rgb(0, 40, 85);'">
           {{ getSettings.name }}
         </q-toolbar-title>
       </q-toolbar>
@@ -21,8 +21,8 @@
     <q-drawer
       v-model="leftDrawerOpen"
       show-if-above
-      :style="darkTheme ? '' : menuTheme"
-      :class="darkTheme ? 'bg-grey-8' : 'text-white'"
+      :style="darkTheme ? 'border-right: solid grey 1px; background: #242526;' : menuTheme"
+      :class="darkTheme ? '' : 'text-white'"
     >
     <q-list
       :class="darkTheme ? 'text-grey-4' : 'text-grey-8'"
@@ -94,6 +94,9 @@
     <q-page-container>
       <router-view />
     </q-page-container>
+    <div v-show="false">
+      <Setting ref="settings" />
+    </div>
   </q-layout>
 </template>
 
@@ -102,10 +105,11 @@ import DrawerMenu from 'src/helper/drawer-menu'
 import { useAuthStore } from 'src/stores/auth'
 import { useSettingStore } from 'src/stores/settings'
 import { ref } from 'vue'
+import Setting from 'src/components/setting/index'
+
 import Helper from 'src/helper/index'
 const settingStore = useSettingStore()
 const authStore = useAuthStore()
-
 export default {
   name: 'MainPage',
 
@@ -162,6 +166,9 @@ export default {
       return Helper.isDarkMode(params)
     }
   },
+  components: {
+    Setting
+  },
   watch: {
     dark (params) {
       authStore.setIsDark(params)
@@ -191,7 +198,18 @@ export default {
     },
     inputTheme () {
       return authStore.settings.theme_input
+    },
+    backgroundTheme () {
+      return authStore.settings.theme_background
     }
+  },
+  mounted () {
+    const self = this
+    window.addEventListener('keydown', function (ev) {
+      if (ev.ctrlKey === true && ev.keyCode === 66) {
+        self.$refs.settings.show() // ctrl + b
+      }
+    })
   }
 }
 </script>

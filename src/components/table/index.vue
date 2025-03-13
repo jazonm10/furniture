@@ -14,7 +14,7 @@
       <template v-slot:top>
         <div class="row full-width">
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
-            <q-btn :style="buttonTheme" icon="add" class="full-width text-white" :label="title" @click="action('create', [])" />
+            <q-btn :style="darkTheme ? darkMode.button : buttonTheme" icon="add" class="full-width text-white" :label="title" @click="action('create', [])" />
           </div>
           <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;" >
           </div>
@@ -45,12 +45,12 @@
             <q-btn
             v-if="props.row.button_mode === 2"
             style="border-radius: 7px;"
-            :style="buttonTheme"
+            :style="darkTheme ? darkMode.button : buttonTheme"
             class="text-white" :label="''" icon="settings" size="md">
-              <q-menu :offset="[0, 5]">
+              <q-menu :offset="[0, 5]" :style="darkTheme ? darkMode.itemList : ''">
                 <div class="row">
                   <div class="" style="width: 250px;">
-                    <q-list separator :dark="darkTheme" flat style="width: 250px;">
+                    <q-list separator :dark="darkTheme" flat style="width: 250px;" >
                       <q-item
                       :class="darkTheme ? 'text-grey-4' : 'text-grey-8'"
                       v-for="(data, index) in props.row.button"
@@ -59,7 +59,7 @@
                         <q-item-section avatar>
                           <q-avatar size="40px" rounded
                           :color="darkTheme ? '' : data.color"
-                          :style="darkTheme ? 'background: rgba(255, 255, 255, 0.2); border-radius: 5px;' : ''"
+                          :style="darkTheme ? darkMode.button : ''"
                           :text-color="darkTheme ? 'grey-4' : 'white'" :icon="data.icon"/>
                         </q-item-section>
                         <q-item-section style="font-size: 15px;" class="">
@@ -80,6 +80,7 @@
 
 <script>
 import { useAuthStore } from 'src/stores/auth'
+import Helper from 'src/helper/index'
 const authStore = useAuthStore()
 export default {
   name: 'mainTableComponent',
@@ -113,6 +114,9 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
+    },
+    darkMode () {
+      return Helper.darkMode()
     }
   },
   methods: {

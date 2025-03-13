@@ -9,9 +9,21 @@ axios.interceptors.request.use((config) => {
     }
     return config;
   }, (error) => {
+    console.log('err', error)
     return Promise.reject(error)
   }
 )
+
+axios.interceptors.response.use((response) => {
+  console.log('axios response ====> ', response)
+  return response
+}, function (error) {
+  console.log('axios error ====> ', error.status)
+  if (error.status === 401) {
+    Helper.sessionExpire()
+  }
+  return Promise.reject(error)
+})
 
 // Be careful when using SSR for cross-request state pollution
 // due to creating a Singleton instance here;
