@@ -1,119 +1,92 @@
 <template>
-  <div>
-    <DataTable
-      :title="'User'"
-      :data="data"
-      @paginate="paginate"
-      @action="action"
-      :loading="loading"
-      :pagination="pagination"
-    />
-    <q-dialog
-      v-model="dialog"
-      persistent
-      :maximized="maximizedToggle"
-      transition-show="slide-up"
-      transition-hide="slide-down"
-    >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
-      :dark="darkTheme"
-      >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
-          <q-toolbar-title class="text-bold text-h5">
-            User
-          </q-toolbar-title>
-          <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
-            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
-          </q-btn>
-          <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
-            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
-          </q-btn>
-          <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
-          </q-btn>
-        </q-toolbar>
-        <q-separator :dark="darkTheme"/>
-        <q-card-section>
-          <div class="row">
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
-                </div>
-                <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
-                </div>
-                <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-select outlined v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
-                    <template v-slot:append>
-                      <q-icon name="event" class="cursor-pointer">
-                        <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                          <q-date v-model="form.birth_date">
-                            <div class="row items-center justify-end">
-                              <q-btn v-close-popup label="Select" color="primary" @click="clearError('birth_date')"/>
-                            </div>
-                          </q-date>
-                        </q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
-                </div>
-              </div>
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
-            </div>
-          </div>
-        </q-card-section>
+  <div class="subcontent">
+    <!-- <navigation-bar @today="onToday" @prev="onPrev" @next="onNext" /> -->
 
-        <q-card-section class="q-pt-none text-left">
-          <div class="row">
-            <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn push class="full-width text-white"
-              :style="darkTheme ? '' : buttonTheme"
-              :loading="loading"
-              label="Save" @click="validate()">
-                <template v-slot:loading>
-                  <q-spinner-hourglass class="on-left"/>
-                  Loading...
-                </template>
-              </q-btn>
-            </div>
-          </div>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
+    <div class="q-ma-sm row justify-center q-gutter-sm bg-red">
+      <q-select
+        v-model="dateAlign"
+        label="date-align"
+        outlined
+        dense
+        options-dense
+        :options="['center', 'left', 'right']"
+        style="min-width: 160px"
+      />
+
+      <q-select
+        v-model="weekdayAlign"
+        label="weekday-align"
+        outlined
+        dense
+        options-dense
+        :options="['center', 'left', 'right']"
+        style="min-width: 160px"
+      />
+    </div>
+
+    <div class="row justify-center bg-blue">
+      <div style="display: flex; max-width: 800px; width: 100%; height: 600px;">
+        <q-calendar-month
+          ref="calendar"
+          v-model="selectedDate"
+          animated
+          bordered
+          focusable
+          hoverable
+          no-active-date
+          :day-min-height="60"
+          :day-height="0"
+          @change="onChange"
+          @moved="onMoved"
+          @click-date="onClickDate"
+          @click-day="onClickDay"
+          @click-workweek="onClickWorkweek"
+          @click-head-workweek="onClickHeadWorkweek"
+          @click-head-day="onClickHeadDay"
+          >
+          <template #day="{ scope: { timestamp } }">
+            <pre>{{ timestamp }}</pre>
+            <!-- <template v-for="event in eventsMap[timestamp.date]" :key="event.id">
+              <div
+                :class="badgeClasses(event, 'day')"
+                :style="badgeStyles(event, 'day')"
+                class="row justify-start items-center no-wrap my-event"
+              >
+                <q-icon v-if="event?.icon" :name="event.icon" class="q-mr-xs"></q-icon>
+                <div class="title q-calendar__ellipsis">
+                  {{ event.title + (event.time ? ' - ' + event.time : '') }}
+                  <q-tooltip>{{ event.details }}</q-tooltip>
+                </div>
+              </div>
+            </template> -->
+          </template>
+        </q-calendar-month>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-import DataTable from 'src/components/table/index.vue'
 import API from 'src/pages/user/data'
 import Helper from 'src/helper/index'
 
+import {
+  QCalendarMonth
+} from '@quasar/quasar-ui-qcalendar'
+import '@quasar/quasar-ui-qcalendar/index.css'
+
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
+
+import moment from 'moment'
+
+function getCurrentDay (day) {
+  console.log('day', day)
+  return moment().date(day).format('YYYY-MM-DD')
+}
+// const calendar = new QCalendarMonth
 export default {
-  name: 'userPage',
+  name: 'appointmentPage',
   created () {
   },
   data () {
@@ -146,10 +119,161 @@ export default {
         descending: false,
         sortBy: null
       },
-      error: {}
+      error: {},
+      selectedDate: null,
+      dateAlign: null,
+      weekdayAlign: null,
+      event: [
+        {
+          id: 1,
+          title: '1st of the Month',
+          details: 'Everything is funny as long as it is happening to someone else',
+          date: getCurrentDay(1),
+          bgcolor: 'orange',
+        },
+        {
+          id: 2,
+          title: 'Sisters Birthday',
+          details: 'Buy a nice present',
+          date: getCurrentDay(4),
+          bgcolor: 'green',
+          icon: 'fas fa-birthday-cake',
+        },
+        {
+          id: 3,
+          title: 'Meeting',
+          details: 'Time to pitch my idea to the company',
+          date: getCurrentDay(10),
+          time: '10:00',
+          duration: 120,
+          bgcolor: 'red',
+          icon: 'fas fa-handshake',
+        },
+        {
+          id: 4,
+          title: 'Lunch',
+          details: 'Company is paying!',
+          date: getCurrentDay(10),
+          time: '11:30',
+          duration: 90,
+          bgcolor: 'teal',
+          icon: 'fas fa-hamburger',
+        },
+        {
+          id: 5,
+          title: 'Visit mom',
+          details: 'Always a nice chat with mom',
+          date: getCurrentDay(20),
+          time: '17:00',
+          duration: 90,
+          bgcolor: 'grey',
+          icon: 'fas fa-car',
+        },
+        {
+          id: 6,
+          title: 'Conference',
+          details: 'Teaching Javascript 101',
+          date: getCurrentDay(22),
+          time: '08:00',
+          duration: 540,
+          bgcolor: 'blue',
+          icon: 'fas fa-chalkboard-teacher',
+        },
+        {
+          id: 7,
+          title: 'Girlfriend',
+          details: 'Meet GF for dinner at Swanky Restaurant',
+          date: getCurrentDay(22),
+          time: '19:00',
+          duration: 180,
+          bgcolor: 'teal',
+          icon: 'fas fa-utensils',
+        },
+        {
+          id: 8,
+          title: 'Rowing',
+          details: 'Stay in shape!',
+          date: getCurrentDay(27),
+          bgcolor: 'purple',
+          icon: 'rowing',
+          days: 2,
+        },
+        {
+          id: 9,
+          title: 'Fishing',
+          details: 'Time for some weekend R&R',
+          date: getCurrentDay(27),
+          bgcolor: 'purple',
+          icon: 'fas fa-fish',
+          days: 2,
+        },
+        {
+          id: 10,
+          title: 'Vacation',
+          details: "Trails and hikes, going camping! Don't forget to bring bear spray!",
+          date: getCurrentDay(29),
+          bgcolor: 'purple',
+          icon: 'fas fa-plane',
+          days: 5,
+        }
+      ]
     }
   },
   methods: {
+    badgeClasses (event) {
+      // console.info('event', event)
+      return {
+        'text-white': true,
+        [`bg-${event.bgcolor}`]: true,
+        'q-calendar__ellipsis': true,
+      }
+    },
+    badgeStyles (_event, _type) {
+      const s = {}
+      console.log('_event', _event)
+      console.log('_type', _type)
+      // s.left = day.weekday === 0 ? 0 : (day.weekday * this.parsedCellWidth) + '%'
+      // s.top = 0
+      // s.bottom = 0
+      // s.width = (event.days * this.parsedCellWidth) + '%'
+      return s
+    },
+    onToday () {
+      if (this.$refs.calendar.value) {
+        this.$refs.calendar.value.moveToToday()
+      }
+    },
+    onPrev () {
+      if (this.$refs.calendar.value) {
+        this.$refs.calendar.value.prev()
+      }
+    },
+    onNext () {
+      if (this.$refs.calendar.value) {
+        this.$refs.calendar.value.next()
+      }
+    },
+    onMoved (data) {
+      console.info('onMoved', data)
+    },
+    onChange (data) {
+      console.info('onChange', data)
+    },
+    onClickDate (data) {
+      console.info('onClickDate', data)
+    },
+    onClickDay (data) {
+      console.info('onClickDay', data)
+    },
+    onClickWorkweek (data) {
+      console.info('onClickWorkweek', data)
+    },
+    onClickHeadDay (data) {
+      console.info('onClickHeadDay', data)
+    },
+    onClickHeadWorkweek (data) {
+      console.info('onClickHeadWorkweek', data)
+    },
     submit () {
       this.$socket.emit('message', 'hello world')
     },
@@ -263,7 +387,7 @@ export default {
     }
   },
   components: {
-    DataTable
+    QCalendarMonth
   },
   computed: {
     darkTheme () {
@@ -285,5 +409,66 @@ export default {
 <style lang="css">
 .error-border.q-field--outlined .q-field__control:before {
   border: 3px red solid;
+}
+</style>
+
+<style lang="scss" scoped>
+.my-event {
+  position: relative;
+  font-size: 12px;
+  width: 100%;
+  max-width: 100%;
+  margin: 1px 0 0 0;
+  padding: 0 2px;
+  justify-content: start;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.title {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  max-width: 100%;
+}
+
+.text-white {
+  color: white;
+}
+
+.bg-blue {
+  background: blue;
+}
+
+.bg-green {
+  background: green;
+}
+
+.bg-orange {
+  background: orange;
+}
+
+.bg-red {
+  background: red;
+}
+
+.bg-teal {
+  background: teal;
+}
+
+.bg-grey {
+  background: grey;
+}
+
+.bg-purple {
+  background: purple;
+}
+
+.rounded-border {
+  border-radius: 2px;
 }
 </style>

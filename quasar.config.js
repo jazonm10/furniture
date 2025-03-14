@@ -28,12 +28,14 @@ export default defineConfig((ctx) => {
     boot: [
       'i18n',
       'axios',
-      'socket'
+      'socket',
+      'calendar'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css
     css: [
-      'app.css'
+      'app.css',
+      '~@quasar/quasar-ui-qcalendar/src/css/calendar-day.scss'
     ],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
@@ -56,6 +58,10 @@ export default defineConfig((ctx) => {
       vueRouterMode: 'hash', // available values: 'hash', 'history'
 
       // webpackTranspile: false,
+      webpackTranspile: true,
+      webpackTranspileDependencies: [
+        /quasar-ui-qcalendar[\\/]src/
+      ],
 
       // Add dependencies for transpiling with Babel (Array of string/regex)
       // (from node_modules, which are by default not transpiled).
