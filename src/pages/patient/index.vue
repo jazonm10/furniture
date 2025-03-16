@@ -1,7 +1,7 @@
 <template>
   <div>
     <DataTable
-      :title="'User'"
+      :title="'Patient'"
       :data="data"
       @paginate="paginate"
       @action="action"
@@ -20,7 +20,7 @@
       >
         <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
           <q-toolbar-title class="text-bold text-h5">
-            User
+            Patient
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -54,10 +54,10 @@
             <div class="col-12">
               <div class="row">
                 <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-select outlined v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
+                  <q-select outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
                 </div>
                 <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
+                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
                     <template v-slot:append>
                       <q-icon name="event" class="cursor-pointer">
                         <q-popup-proxy cover transition-show="scale" transition-hide="scale">
@@ -87,9 +87,11 @@
 
         <q-card-section class="q-pt-none text-left">
           <div class="row">
-            <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn push class="full-width text-white"
-              :style="darkTheme ? '' : buttonTheme"
+            <div class="col-xs-12 col-md-9 col-sm-12">
+            </div>
+            <div class="col-xs-12 col-md-3 col-sm-4">
+              <q-btn class="full-width text-white"
+              :style="darkTheme ? darkMode.button : buttonTheme"
               :loading="loading"
               label="Save" @click="validate()">
                 <template v-slot:loading>
@@ -102,6 +104,9 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <div>
+      <PatientCreate ref="patient_create" />
+    </div>
   </div>
 </template>
 
@@ -112,8 +117,10 @@ import Helper from 'src/helper/index'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
+
+import PatientCreate from 'src/pages/patient/components/create.vue'
 export default {
-  name: 'userPage',
+  name: 'patientPage',
   created () {
   },
   data () {
@@ -178,8 +185,7 @@ export default {
       console.log('branch action', a)
       this.mode = a.action
       if (a.action === 'create') {
-        this.clear()
-        this.dialog = true
+        this.$refs.patient_create.open()
       } else if (a.action === 'edit') {
         this.clear()
         this.form = a.data
@@ -263,7 +269,7 @@ export default {
     }
   },
   components: {
-    DataTable
+    DataTable, PatientCreate
   },
   computed: {
     darkTheme () {
@@ -277,6 +283,9 @@ export default {
     },
     buttonTheme () {
       return authStore.settings.theme_button
+    },
+    darkMode () {
+      return Helper.darkMode()
     }
   }
 }
