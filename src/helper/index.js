@@ -163,5 +163,20 @@ export default {
       button: 'background: rgba(255, 255, 255, 0.2);',
       itemList: 'background: #242526; border: grey solid 1px;',
     }
+  },
+  checkFields (fields, required) {
+    var err = {}
+    _.each(fields, (value, index) => {
+      if (required.includes(index)) {
+        if (!value) {
+          err[index] = 'Require Fields'
+        }
+      }
+      console.log('index', index, 'value', value)
+    })
+    return {
+      err,
+      is_err: !_.isEmpty(err)
+    }
   }
 }

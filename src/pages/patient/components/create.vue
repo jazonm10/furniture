@@ -7,12 +7,12 @@
       transition-show="slide-up"
       transition-hide="slide-down"
     >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
+      <q-card style="margin: 0px; border-radius: 0px; min-width: 70vw;"
       :dark="darkTheme"
       >
         <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
           <q-toolbar-title class="text-bold text-h5">
-            Patient
+            Patient Data Sheet
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -40,64 +40,89 @@
               :done="step > 1"
             >
               <div class="row">
-                <div class="col-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
-                </div>
-                <div class="col-12">
+                <div class="col-md-4 col-sm-12 col-xs-12">
                   <div class="row">
-                    <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                      <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
+                    <div class="col-12 flex flex-center">
+                      <div class="profile cursor-pointer shadow-7" style="border-radius: 50%;" @click="file_picker" :style="url !== '' ? 'background-image: url(' + url + '); ' : 'background-color: grey;'">
+                      <input
+                        accept="image/*"
+                        @change="pickFile"
+                        class="file-picker"
+                        type="file"
+                        ref="myFiles"/>
+                      </div>
                     </div>
-                    <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                      <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
-                    </div>
-                    <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                      <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
+                    <div class="col-12 flex flex-center" style="padding-top: 25px; padding-bottom: 25px;">
+                      <q-btn-group class="text-white">
+                        <q-btn label="Camera" icon="camera"
+                        :style="darkTheme ? darkMode.button : buttonTheme"
+                        @click="open_camera({ type: 'ticket' })"/>
+                        <q-btn label="Attach File" icon="attach_file"
+                        :style="darkTheme ? darkMode.button : buttonTheme"
+                        @click="file_picker"/>
+                      </q-btn-group>
                     </div>
                   </div>
                 </div>
-                <div class="col-12">
-                  <div class="row">
-                    <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                      <q-select outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
-                    </div>
-                    <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                      <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
-                        <template v-slot:append>
-                          <q-icon name="event" class="cursor-pointer">
-                            <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                              <q-date v-model="form.birth_date">
-                                <div class="row items-center justify-end">
-                                  <q-btn v-close-popup label="Select" color="primary" @click="clearError('birth_date')"/>
-                                </div>
-                              </q-date>
-                            </q-popup-proxy>
-                          </q-icon>
-                        </template>
-                      </q-input>
+                <div class="col-md-8 col-sm-12 col-xs-12">
+                  <div class="col-12" style="padding: 3px;">
+                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.nickname" label="Nickname" :class="error.nickname ? 'error-border' : ''" @update:model-value="clearError('nickname')" />
+                  </div>
+                  <div class="col-12">
+                    <div class="row">
+                      <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
+                        <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
+                      </div>
+                      <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
+                        <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
+                      </div>
+                      <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
+                        <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div class="col-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
-                </div>
-                <div class="col-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
-                </div>
-                <div class="col-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
+                  <div class="col-12">
+                    <div class="row">
+                      <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                        <q-select outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
+                      </div>
+                      <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                        <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.date_of_birth" mask="date" label="Date of Birth" :class="error.date_of_birth ? 'error-border' : ''" @update:model-value="clearError('date_of_birth')">
+                          <template v-slot:append>
+                            <q-icon name="event" class="cursor-pointer">
+                              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                                <q-date v-model="form.date_of_birth">
+                                  <div class="row items-center justify-end">
+                                    <q-btn v-close-popup label="Select" color="primary" @click="clearError('date_of_birth')"/>
+                                  </div>
+                                </q-date>
+                              </q-popup-proxy>
+                            </q-icon>
+                          </template>
+                        </q-input>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12" style="padding: 3px;">
+                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.place_of_birth" label="Place of Birth" :class="error.place_of_birth ? 'error-border' : ''" @update:model-value="clearError('place_of_birth')" />
+                  </div>
+                  <div class="col-12" style="padding: 3px;">
+                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
+                  </div>
+                  <div class="col-12" style="padding: 3px;">
+                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.address" label="Address" :class="error.address ? 'error-border' : ''" @update:model-value="clearError('address')" />
+                  </div>
                 </div>
               </div>
             </q-step>
 
             <q-step
               :name="2"
-              title="Create an ad group"
-              caption="Optional"
-              icon="create_new_folder"
+              title="Guardian"
+              icon="person"
               :done="step > 2"
             >
-              An ad group contains one or more ads which target a shared set of keywords.
+              <Guardian ref="guardian" />
             </q-step>
 
             <q-step
@@ -121,8 +146,12 @@
 
             <template v-slot:navigation>
               <q-stepper-navigation>
-                <q-btn @click="$refs.stepper.next()" color="primary" :label="step === 4 ? 'Finish' : 'Continue'" />
-                <q-btn v-if="step > 1" flat color="primary" @click="$refs.stepper.previous()" label="Back" class="q-ml-sm" />
+                <div class="row text-right">
+                  <div class="col-12">
+                    <q-btn @click="nextStep()" color="primary" :label="step === 4 ? 'Finish' : 'Continue'" />
+                    <q-btn v-if="step > 1" flat color="primary" @click="$refs.stepper.previous()" label="Back" class="q-ml-sm" />
+                  </div>
+                </div>
               </q-stepper-navigation>
             </template>
           </q-stepper>
@@ -147,12 +176,19 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <div v-show="false">
+      <WebCam ref="webcam" @capture="capture" />
+    </div>
   </div>
 </template>
 
 <script>
 import API from 'src/pages/user/data'
 import Helper from 'src/helper/index'
+
+import Guardian from 'src/pages/patient/components/guardian.vue'
+
+import WebCam from 'src/components/web-cam/index'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
@@ -170,16 +206,15 @@ export default {
         columns: API.columns
       },
       form: {
-        email: '',
-        name: '',
+        nickname: '',
         first_name: '',
         middle_name: '',
         last_name: '',
         gender: '',
-        birth_date: '',
+        place_of_birth: '',
+        date_of_birth: '',
         contact_number: '',
-        permanent_address: '',
-        present_address: ''
+        address: ''
       },
       filter: '',
       loading: false,
@@ -191,11 +226,13 @@ export default {
         descending: false,
         sortBy: null
       },
-      error: {}
+      error: {},
+      url: ''
     }
   },
   methods: {
     open () {
+      this.clear()
       this.dialog = true
     },
     submit () {
@@ -290,16 +327,15 @@ export default {
     },
     clear () {
       this.form = {
-        email: '',
-        name: '',
+        nickname: '',
         first_name: '',
         middle_name: '',
         last_name: '',
         gender: '',
-        birth_date: '',
+        place_of_birth: '',
+        date_of_birth: '',
         contact_number: '',
-        permanent_address: '',
-        present_address: ''
+        address: ''
       }
     },
     clearError (index = '') {
@@ -308,9 +344,61 @@ export default {
       } else {
         this.error = {}
       }
+    },
+    open_camera (props) {
+      this.$refs.webcam.startCamera(props)
+    },
+    capture (props) {
+      console.log(props)
+      var convertFile = Helper.dataURLtoFile(props, 'captured-image.png')
+      var u = URL.createObjectURL(convertFile)
+      console.log(u)
+      this.url = u
+      this.file = convertFile
+      console.log(convertFile)
+      this.pictureType = 'camera'
+    },
+    pickFile (event) {
+      const s = event.target.files[0].size
+      const mb = 1000000 // 1 MB = 1,000,000 Bytes
+      const sizeAllowed = mb * 10
+      if (s > sizeAllowed) {
+        this.$q.notify({
+          type: 'negative',
+          message: '10MB Max File Upload'
+        })
+      } else {
+        var u = URL.createObjectURL(event.target.files[0])
+        console.log('url', u)
+        this.url = u
+        this.file = event.target.files[0]
+        this.pictureType = 'file'
+      }
+    },
+    file_picker () {
+      this.$refs.myFiles.click()
+    },
+    nextStep () {
+      if (this.step === 1) {
+        if (!this.checkFields()) {
+          this.$refs.stepper.next()
+        } else {
+          Helper.errMessage('Some field is required.')
+        }
+      } else {
+        this.$refs.stepper.next()
+      }
+    },
+    checkFields () {
+      var required = ['first_name', 'last_name', 'gender', 'date_of_birth']
+      var err = Helper.checkFields(this.form, required)
+      console.log('err', err)
+      this.error = err.err
+      return err.is_err
     }
   },
   components: {
+    Guardian, WebCam
   },
   computed: {
     darkTheme () {
@@ -335,5 +423,48 @@ export default {
 <style lang="css">
 .error-border.q-field--outlined .q-field__control:before {
   border: 3px red solid;
+}
+</style>
+
+<style lang="css">
+.error-border.q-field--outlined .q-field__control:before {
+  border: 3px red solid;
+}
+@media screen and (max-width: 600px) {
+  /* For tablets: */
+  .profile {
+    height: 220px; width: 220px;
+    margin: 0px;
+  }
+
+  .pick-button {
+    display: none;
+  }
+}
+@media screen and (max-width: 500px) {
+  /* For tablets: */
+  .profile {
+    height: 220px; width: 220px;
+    margin: 0px;
+  }
+
+  .pick-button {
+    display: none;
+  }
+}
+.profile {
+  height: 300px; width: 300px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.pick-button {
+  padding: 10px 15px 0px 0px;
+}
+
+.file-picker {
+  visibility:hidden;
+  width:0;
+  height:0;
 }
 </style>
