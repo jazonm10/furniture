@@ -68,6 +68,12 @@ export default {
             can: Helper.has_permission([{ name: 'menu user' }])
           },
           {
+            name: 'Service',
+            icon: 'person',
+            link: '/service',
+            can: Helper.has_permission([{ name: 'menu service' }])
+          },
+          {
             name: 'Themes',
             icon: 'laptop',
             link: '/preference',

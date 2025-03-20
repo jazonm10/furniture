@@ -6,6 +6,7 @@ export default {
     p.user = ['menu user', 'create user', 'edit user', 'view user', 'manage user password', 'manage user permission']
     p.appointment = ['menu appointment', 'create appointment', 'edit appointment', 'view appointment']
     p.patient = ['menu patient', 'create patient', 'edit patient', 'view patient']
+    p.service = ['menu service', 'create service', 'edit service', 'view service']
     p.setting = ['menu setting', 'create setting', 'edit setting', 'view setting']
     return p
   },
@@ -14,6 +15,7 @@ export default {
     var p = this.permission_list()
     d.User = this.has_permission(p.user, permission, b)
     d.Appointment = this.has_permission(p.appointment, permission, b)
+    d.Service = this.has_permission(p.service, permission, b)
     d.Patient = this.has_permission(p.patient, permission, b)
     d.Setting = this.has_permission(p.setting, permission, b)
 

@@ -20,7 +20,8 @@ const routes = [
       { path: 'dashboard', name: 'dashboard', component: () => import('pages/index.vue') },
       { path: 'appointment', name: 'appointment', component: () => import('pages/appointment/index.vue') },
       { path: 'user', name: 'user', component: () => import('pages/user/index.vue') },
-      { path: 'patient', name: 'patient', component: () => import('pages/patient/index.vue') }
+      { path: 'patient', name: 'patient', component: () => import('pages/patient/index.vue') },
+      { path: 'service', name: 'service', component: () => import('pages/service/index.vue') }
     ],
     beforeEnter: function (to, from, next) {
       const token = Helper.checkAuth()
