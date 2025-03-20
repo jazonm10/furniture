@@ -1,12 +1,24 @@
 import axios from 'axios'
 import config from 'src/services/config'
 export default {
-  get (data) {
-    console.log('data', data)
+  get () {
     return axios.request({
-      url: config.api + 'patient',
-      method: 'GET',
-      data
+      url: config.api + 'branch',
+      method: 'GET'
+    })
+  },
+  create (data) {
+    return axios.request({
+      url: config.api + 'branch',
+      method: 'POST',
+      data: data
+    })
+  },
+  update (data, id) {
+    return axios.request({
+      url: config.api + 'branch/' + id,
+      method: 'PUT',
+      data: data
     })
   }
 }

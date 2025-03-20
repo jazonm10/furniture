@@ -1,6 +1,6 @@
 <template>
   <div>
-    <DataTable
+    <server-table
       :title="'Patient'"
       :data="data"
       @paginate="paginate"
@@ -108,7 +108,6 @@
 </template>
 
 <script>
-import DataTable from 'src/components/table/index.vue'
 import API from 'src/pages/user/data'
 import Helper from 'src/helper/index'
 
@@ -264,9 +263,7 @@ export default {
       }
     }
   },
-  components: {
-    DataTable
-  },
+  components: {},
   computed: {
     darkTheme () {
       return authStore.settings.is_dark

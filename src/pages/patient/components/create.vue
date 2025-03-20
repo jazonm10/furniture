@@ -177,18 +177,16 @@
       </q-card>
     </q-dialog>
     <div v-show="false">
-      <WebCam ref="webcam" @capture="capture" />
+      <web-cam ref="webcam" @capture="capture" />
     </div>
   </div>
 </template>
 
 <script>
-import API from 'src/pages/user/data'
+import API from 'src/components/patient/data'
 import Helper from 'src/helper/index'
 
-import Guardian from 'src/pages/patient/components/guardian.vue'
-
-import WebCam from 'src/components/web-cam/index'
+import Guardian from 'src/components/patient/guardian.vue'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
@@ -398,7 +396,7 @@ export default {
     }
   },
   components: {
-    Guardian, WebCam
+    Guardian
   },
   computed: {
     darkTheme () {

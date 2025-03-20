@@ -1,0 +1,15 @@
+import { defineBoot } from '#q-app/wrappers'
+
+export default defineBoot(async ({ app }) => {
+  // Manually list the components you want to auto-import
+  const components = {
+    ServerTable: () => import('src/components/table/index.vue'),
+    PatientCreate: () => import('src/components/patient/create.vue'),
+    WebCam: () => import('src/components/web-cam/index.vue')
+  }
+
+  for (const [name, componentImporter] of Object.entries(components)) {
+    const component = await componentImporter()
+    app.component(name, component.default)
+  }
+})

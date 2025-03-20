@@ -29,7 +29,11 @@ export default defineConfig((ctx) => {
       'i18n',
       'axios',
       'socket',
-      'calendar'
+      'calendar',
+      'component',
+      'composables',
+      'calendar',
+      'apexchart'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css
