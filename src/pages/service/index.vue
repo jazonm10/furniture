@@ -2,12 +2,16 @@
   <div>
     <server-table
       :title="'Service'"
-      :data="data"
-      @paginate="paginate"
-      @action="action"
+      :data="{
+        rows: tableData.rows,
+        columns: tableData.columns
+      }"
+      @paginate="paginateTable"
+      @action="actionTable"
       :loading="loading"
       :pagination="pagination"
     />
+
     <q-dialog
       v-model="dialog"
       persistent
@@ -52,7 +56,7 @@
               <q-btn class="full-width text-white"
               :style="darkTheme ? darkMode.button : buttonTheme"
               :loading="loading"
-              label="Save" @click="validate()">
+              label="Save" @click="validateAndSave()">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
@@ -63,197 +67,63 @@
         </q-card-section>
       </q-card>
     </q-dialog>
-    <div>
-      <patient-create ref="patient_create" />
-    </div>
   </div>
 </template>
 
-<script>
-import API from 'src/pages/user/data'
-import Helper from 'src/helper/index'
-import { ref } from 'vue'
+<script setup>
+// import API from 'src/pages/service/data'
+// import Helper from 'src/helper/index'
 
-import { useAuthStore } from 'src/stores/auth'
-const authStore = useAuthStore()
-export default {
-  name: 'patientPage',
-  setup () {
-    const loading = ref(false)
-    const dialog = ref(false)
-    const form = ref({
-      name: '',
-      description: ''
-    })
-    const mode = ref('create')
-    const pagination = ref({
-      page: 1,
-      rowsPerPage: 7,
-      rowsNumber: 100,
-      descending: false,
-      sortBy: null
-    })
-    const filter = ref('')
+import { useVariable } from 'src/composables/variables'
+const {
+  model,
+  form,
+  dialog,
+  maximizedToggle,
+  actionTable,
+  validateAndSave,
+  pagination,
+  paginateTable,
+  tableData,
+  tableButton,
+  loading,
+  error,
+  clearError,
+  darkTheme,
+  headerTheme,
+  buttonTheme,
+  darkMode
+} = useVariable('services')
 
-    const tableData = ref({
-      rows: [],
-      columns: API.columns
-    })
-
-
-    const paginate = async (params) => {
-      loading.value = true
-      var page = params.pagination
-      var data = await $crud.get({
-        page: page.page,
-        per_row: page.rowsPerPage,
-        filter: params.filter
-      }, 'service')
-      pagination.value = {
-        page: data.pagination.current_page,
-        rowsPerPage: data.pagination.per_page,
-        rowsNumber: data.pagination.total,
-        descending: false,
-        sortBy: null
-      }
-      filter.value = params.filter
-      tableData.value.rows = data.data
-      loading.value = false
-    }
-
-    const clear = () => {
-      form.value = {
-        name: '',
-        description: ''
-      }
-    }
-
-    const action = (a) => {
-      console.log('branch action', a)
-      mode.value = a.action
-      if (a.action === 'create') {
-        dialog.value = true
-      } else if (a.action === 'edit') {
-        clear()
-        form.value = a.data
-        dialog.value = true
-      }
-    }
-    
-    return {
-      paginate,
-      pagination,
-      dialog,
-      mode,
-      action
-    }
-  },
-  created () {
-    console.log('ref', this.$crud)
-  },
-  data () {
-    return {
-      maximizedToggle: false,
-      data: {
-        rows: [],
-        columns: API.columns
-      },
-      filter: '',
-      loading: false,
-      error: {}
-    }
-  },
-  methods: {
-    submit () {
-      this.$socket.emit('message', 'hello world')
-    },
-    refresh () {
-      this.paginate({
-        pagination: this.pagination,
-        filter: this.filter
-      })
-    },
-    validate () {
-      var m = this.mode
-      console.log('mode', m)
-      if (m === 'create') {
-        this.save()
-      } else if (m === 'edit') {
-        this.update()
-      }
-    },
-    async save () {
-      this.loading = true
-      var d = this.form
-      d.name = d.first_name.toLowerCase() + '_' + d.last_name.toLowerCase()
-      var password = API.randomPassword(8)
-      d.password = password
-      d.password_confirmation = password
-      API.create(d)
-        .then((r) => {
-          setTimeout(() => {
-            this.refresh(r)
-            this.loading = false
-            this.clear()
-            this.dialog = false
-            Helper.succMessage('Successfully added!')
-          }, 2000)
-        })
-        .catch((err) => {
-          console.log('err', err.response.data.errors)
-          console.log('status', err.response.status)
-          if (err.response.status === 422) {
-            this.error = err.response.data.errors
-            this.loading = false
-            Helper.errMessage('Some field is required.')
-          }
-        })
-    },
-    async update () {
-      this.loading = true
-      var d = this.b
-      API.update(d, d.id)
-        .then((r) => {
-          console.log('tag 300', r)
-          if (r.status === 400) {
-            this.loading = false
-            this.error = r.data
-            return r.data
-          }
-          setTimeout(() => {
-            this.refresh(r)
-            this.loading = false
-            Helper.successNotify('Success')
-          }, 2000)
-        })
-    },
-    clearError (index = '') {
-      if (index) {
-        delete this.error[index]
-      } else {
-        this.error = {}
-      }
-    }
-  },
-  components: {},
-  computed: {
-    darkTheme () {
-      return authStore.settings.is_dark
-    },
-    headerTheme () {
-      return authStore.settings.theme_header
-    },
-    menuTheme () {
-      return authStore.settings.theme_menu
-    },
-    buttonTheme () {
-      return authStore.settings.theme_button
-    },
-    darkMode () {
-      return Helper.darkMode()
-    }
-  }
+model.value = {
+  name: '',
+  description: ''
 }
+
+tableData.value.columns = [
+  { name: 'name', label: 'Name', field: 'name', align: 'left' },
+  { name: 'action', label: 'Action', field: 'action', align: 'center' }
+]
+
+tableButton.value = [
+  {
+    has_permission: true,
+    permission: 'view service',
+    label: 'View',
+    action: 'edit',
+    icon: 'visibility',
+    color: 'primary'
+  },
+  {
+    has_permission: false,
+    permission: 'view service',
+    label: 'View',
+    action: 'edit',
+    icon: 'visibility',
+    color: 'primary'
+  }
+]
+
 </script>
 
 <style lang="css">

@@ -4,21 +4,21 @@ import config from 'src/services/config'
 
 import _ from 'lodash'
 
-export function useCRUD() {
-  const url = config.api
+export function useCRUD(module) {
+  const url = config.api + module
   const $q = useQuasar()
 
   // Create or Update
-  const saved = async (data, module) => {
+  const saved = async (data) => {
     if (data.id) {
       // Update
       return axios.request({
-        url: url + module + '/' + data.id,
+        url: url + '/' + data.id,
         method: 'PUT',
         data
       })
       .then((res) => {
-        $q.notify({ type: 'positive', message: 'Successfully Saved!' })
+        $q.notify({ type: 'positive', message: 'Successfully Updated!' })
         return res
       })
       .catch((err) => {
@@ -35,12 +35,12 @@ export function useCRUD() {
     } else {
       // Create
       return axios.request({
-        url: url + module,
+        url: url,
         method: 'POST',
         data
       })
       .then((res) => {
-        $q.notify({ type: 'positive', message: 'Successfully Updated!' })
+        $q.notify({ type: 'positive', message: 'Successfully Saved!' })
         return res
       })
       .catch((err) => {
@@ -59,12 +59,12 @@ export function useCRUD() {
 
   const get = async (params) => {
     return axios.request({
-      url: config.api + 'branch',
+      url,
       method: 'GET',
       params
     })
     .then((res) => {
-      return res
+      return res.data
     })
     .catch((err) => {
       return err

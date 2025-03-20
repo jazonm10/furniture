@@ -183,10 +183,10 @@
 </template>
 
 <script>
-import API from 'src/pages/user/data'
+import API from 'src/components/patient/data'
 import Helper from 'src/helper/index'
 
-import Guardian from 'src/pages/patient/components/guardian.vue'
+import Guardian from 'src/components/patient/guardian.vue'
 
 import WebCam from 'src/components/web-cam/index'
 

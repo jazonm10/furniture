@@ -1,9 +1,9 @@
-import API from 'src/services/user'
+import API from 'src/services/service'
 import _ from 'lodash'
 import Helper from 'src/helper'
 export default {
   columns: [
-    { name: 'email', label: 'Email', field: 'email', align: 'left' },
+    { name: 'name', label: 'Name', field: 'name', align: 'left' },
     // { name: 'status', label: 'Status', field: 'status', align: 'center' },
     { name: 'action', label: 'Action', field: 'action', align: 'center' }
   ],
