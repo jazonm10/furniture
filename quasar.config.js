@@ -33,12 +33,14 @@ export default defineConfig((ctx) => {
       'component',
       'composables',
       'calendar',
-      'apexchart'
+      'apexchart',
+      'themes'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css
     css: [
       'app.css',
+      'app.scss',
       '~@quasar/quasar-ui-qcalendar/src/css/calendar-day.scss'
     ],
 

@@ -1,0 +1,39 @@
+/* app global scss */
+:root {
+  --button-theme: rgba(255, 255, 255, 0.2);
+  --header-theme: #242526;
+  --input-theme: #242526;
+  --menu-theme: #242526;
+  --background-theme: #242526;
+  --color-theme: #ffffff;
+}
+
+.button-theme {
+  background-color: var(--button-theme);
+  color: var(--color-theme);
+}
+
+.item-list-theme {
+  background-color: var(--background-theme);
+  border: white 2px solid;
+}
+
+.header-theme {
+  background-color: var(--header-theme);
+  border-bottom: solid grey 1px;
+  color: var(--color-theme);
+}
+
+.input-theme {
+  background-color: var(--input-theme);
+}
+
+.menu-theme {
+  background-color: var(--menu-theme);
+  border-right: solid grey 1px;
+  color: var(--color-theme);
+}
+
+.background-theme {
+  background-color: var(--background-theme);
+}

@@ -105,6 +105,12 @@ export default {
       setCssVar('primary', params)
     }
   },
+  setDarkThemeColor (params) {
+    setCssVar('button-theme', '#1976D2')
+    if (params) {
+      setCssVar('button-theme', params)
+    }
+  },
   data_uri_to_file (data) {
     const splitDataURI = data.split(',')
     const byteString = splitDataURI[0].indexOf('base64') >= 0 ? atob(splitDataURI[1]) : decodeURI(splitDataURI[1])

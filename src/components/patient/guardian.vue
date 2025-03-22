@@ -2,8 +2,7 @@
   <div>
     <div class="row">
       <div class="col-12" style="margin-bottom: 10px;">
-        <q-btn class="text-white"
-        :style="darkTheme ? darkMode.button : buttonTheme"
+        <q-btn class="button-theme"
         label="Guadian" icon="add" @click="createNew()" />
       </div>
       <div class="col-12">
@@ -43,7 +42,7 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
       :dark="darkTheme"
       >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Patient
           </q-toolbar-title>
@@ -112,8 +111,7 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn class="full-width text-white"
-              :style="darkTheme ? darkMode.button : buttonTheme"
+              <q-btn class="full-width button-theme"
               label="Add" @click="addGuardian()" />
             </div>
           </div>

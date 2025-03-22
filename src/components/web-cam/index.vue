@@ -8,9 +8,9 @@
       transition-hide="slide-down"
     >
       <q-card style="margin: 0px; border-radius: 0px;"
-      :dark="darkTheme"
+      :dark="dark"
       >
-        <q-toolbar :style="headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Capture
           </q-toolbar-title>
@@ -24,22 +24,17 @@
             <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
-        <q-separator :dark="darkTheme"/>
+        <q-separator :dark="dark"/>
         <div class="camera-container">
           <video ref="video" autoplay></video>
           <canvas ref="canvas" style="display: none;"></canvas>
 
           <div class="buttons">
-            <q-btn-group class="text-white">
-              <!-- <q-btn
-              :style="buttonTheme" color="positive" label="Start Camera"
-              @click="startCamera"/> -->
-              <q-btn
-              :style="buttonTheme" color="positive" label="Capture"
-              @click="captureImage"/>
-              <q-btn
-              :style="buttonTheme" color="negative" label="Stop Camera"
-              @click="stopCamera"/>
+            <q-btn-group class="button-theme">
+              <q-btn label="Capture"
+              @click="captureImage" />
+              <q-btn label="Stop Camera"
+              @click="stopCamera" />
             </q-btn-group>
           </div>
         </div>
@@ -53,8 +48,19 @@
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
+
+import { useTheme } from 'src/composables/themes'
+
 export default {
   name: 'webCamera',
+  setup () {
+    const {
+      dark
+    } = useTheme()
+    return {
+      dark
+    }
+  },
   components: {
   },
   data () {
@@ -103,9 +109,6 @@ export default {
     this.stopCamera()
   },
   computed: {
-    darkTheme () {
-      return authStore.settings.is_dark
-    },
     headerTheme () {
       return authStore.settings.theme_header
     },

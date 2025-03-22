@@ -8,9 +8,9 @@
       transition-hide="slide-down"
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
-      :dark="darkTheme"
+      :dark="dark"
       >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Permissions
           </q-toolbar-title>
@@ -24,10 +24,10 @@
             <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
-        <q-separator :dark="darkTheme"/>
+        <q-separator :dark="dark"/>
         <q-card-section>
           <q-scroll-area
-          :color="darkTHeme ? 'grey-4' : 'primary'"
+          :color="dark ? 'grey-4' : 'primary'"
           style="height: 70vh;"
           :thumb-style="{
             right: '4px',
@@ -48,7 +48,7 @@
 
                   <div class="row">
                     <div class="col-12">
-                      <q-checkbox :color="darkTheme ? 'black' : 'primary'" :dark="darkTheme" 
+                      <q-checkbox :color="dark ? 'black' : 'primary'" :dark="dark" 
                         style="padding: 10px;"
                         v-model="selectAllPermission[index]"
                         label="Select All"
@@ -61,7 +61,7 @@
                     <div class="col-12"></div>
                     <div class="col-xs-5 col-md-3 col-sm-3"
                     style="margin: 10px;" v-for="(v, i) in p" :key="i">
-                      <q-checkbox :color="darkTheme ? 'black' : 'primary'" :dark="darkTheme" 
+                      <q-checkbox :color="dark ? 'black' : 'primary'" :dark="dark" 
                         v-model="selectPermission"
                         :val="v"
                         :label="v"
@@ -70,7 +70,7 @@
                     </div>
                   </div>
 
-                  <q-separator class="q-my-sm" :dark="darkTheme" />
+                  <q-separator class="q-my-sm" :dark="dark" />
                 </div>
               </q-item-section>
             </q-item>
@@ -80,8 +80,7 @@
         <q-card-section class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn class="full-width text-white"
-              :style="darkTheme ? darkMode.button : buttonTheme"
+              <q-btn class="full-width button-theme"
               :loading="loading"
               label="Update" @click="updatePermission()">
                 <template v-slot:loading>
@@ -106,8 +105,19 @@ import _ from 'lodash'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
+
+import { useTheme } from 'src/composables/themes'
+
 export default {
   name: 'userPage',
+  setup () {
+    const {
+      dark
+    } = useTheme()
+    return {
+      dark
+    }
+  },
   created () {
   },
   data () {
@@ -227,9 +237,6 @@ export default {
   components: {
   },
   computed: {
-    darkTheme () {
-      return authStore.settings.is_dark
-    },
     headerTheme () {
       return authStore.settings.theme_header
     },

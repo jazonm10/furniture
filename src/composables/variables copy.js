@@ -1,11 +1,8 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 
 import _ from 'lodash'
 
 import Helper from 'src/helper/index'
-
-import { useAuthStore } from 'src/stores/auth'
-const authStore = useAuthStore()
 
 import { useCRUD } from 'src/composables/crud'
 
@@ -104,11 +101,11 @@ export function useVariable(SERVICES) {
     form.value = model.value
   }
 
-  const validateAndSave = () => {
+  const save = () => {
     saved(form.value)
       .then((res) => {
         console.log(res)
-        paginateTable({
+        tablePaginate({
           pagination: pagination.value,
           filter: filter.value
         })
@@ -117,7 +114,7 @@ export function useVariable(SERVICES) {
       })
   }
 
-  const paginateTable = async (params) => {
+  const tablePaginate = async (params) => {
     var page = params.pagination
     return get({
       page: page.page,
@@ -139,22 +136,6 @@ export function useVariable(SERVICES) {
       })
   }
 
-  const darkTheme = computed(() => {
-    return authStore.settings.is_dark
-  })
-  
-  const headerTheme = computed(() => {
-    return authStore.settings.theme_header
-  })
-  
-  const buttonTheme = computed(() => {
-    return authStore.settings.theme_button
-  })
-  
-  const darkMode = computed(() => {
-    return Helper.darkMode()
-  })
-
   return {
     model,
     form,
@@ -163,18 +144,14 @@ export function useVariable(SERVICES) {
     mode,
     pagination,
     actionTable,
-    validateAndSave,
-    paginateTable,
+    save,
+    tablePaginate,
     tableData,
     tableButton,
     tableDataFormat,
     filter,
     loading,
     error,
-    clearError,
-    darkTheme,
-    headerTheme,
-    buttonTheme,
-    darkMode
+    clearError
   }
 }

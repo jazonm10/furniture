@@ -2,9 +2,12 @@
   <div>
     <server-table
       :title="'Patient'"
-      :data="data"
-      @paginate="paginate"
-      @action="action"
+      :data="{
+        rows: tableData.rows,
+        columns: tableData.columns
+      }"
+      @paginate="tablePaginate"
+      @action="patientAction"
       :loading="loading"
       :pagination="pagination"
     />
@@ -16,9 +19,9 @@
       transition-hide="slide-down"
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
-      :dark="darkTheme"
+      :dark="dark"
       >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Patient
           </q-toolbar-title>
@@ -32,32 +35,32 @@
             <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
-        <q-separator :dark="darkTheme"/>
+        <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
             </div>
             <div class="col-12">
               <div class="row">
                 <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
                 </div>
                 <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
                 </div>
                 <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
                 </div>
               </div>
             </div>
             <div class="col-12">
               <div class="row">
                 <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-select outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
+                  <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
                 </div>
                 <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
                     <template v-slot:append>
                       <q-icon name="event" class="cursor-pointer">
                         <q-popup-proxy cover transition-show="scale" transition-hide="scale">
@@ -74,13 +77,13 @@
               </div>
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
             </div>
           </div>
         </q-card-section>
@@ -91,9 +94,9 @@
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
               <q-btn class="full-width text-white"
-              :style="darkTheme ? darkMode.button : buttonTheme"
+              :style="dark ? darkMode.button : buttonTheme"
               :loading="loading"
-              label="Save" @click="validate()">
+              label="Save" @click="save()">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
@@ -105,185 +108,101 @@
       </q-card>
     </q-dialog>
     <div>
-      <patient-create ref="patient_create" />
+      <patient-create ref="patientCreateRef" />
     </div>
   </div>
 </template>
 
-<script>
-import API from 'src/pages/user/data'
-import Helper from 'src/helper/index'
+<script setup>
+import { useFunction } from 'src/composables/functions'
+import { useTheme } from 'src/composables/themes'
 
-import { useAuthStore } from 'src/stores/auth'
-const authStore = useAuthStore()
-export default {
-  name: 'patientPage',
-  created () {
+import { ref, onMounted } from 'vue'
+
+const {
+  model,
+  form,
+  dialog,
+  maximizedToggle,
+  pagination,
+  tableData,
+  tableButton,
+  loading,
+  error,
+  save,
+  tablePaginate,
+  clearError
+} = useFunction('patient')
+
+const {
+  dark
+} = useTheme()
+
+model.value = {
+  email: '',
+  name: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  gender: '',
+  birth_date: '',
+  contact_number: '',
+  permanent_address: '',
+  present_address: ''
+}
+
+form.value = {
+  email: '',
+  name: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  gender: '',
+  birth_date: '',
+  contact_number: '',
+  permanent_address: '',
+  present_address: ''
+}
+
+tableData.value.columns = [
+  { name: 'name', label: 'Name', field: 'name', align: 'left' },
+  { name: 'action', label: 'Action', field: 'action', align: 'center' }
+]
+
+tableButton.value = [
+  {
+    has_permission: true,
+    permission: 'view service',
+    label: 'View',
+    action: 'edit',
+    icon: 'visibility',
+    color: 'primary'
   },
-  data () {
-    return {
-      dialog: false,
-      maximizedToggle: false,
-      data: {
-        rows: [],
-        columns: API.columns
-      },
-      form: {
-        email: '',
-        name: '',
-        first_name: '',
-        middle_name: '',
-        last_name: '',
-        gender: '',
-        birth_date: '',
-        contact_number: '',
-        permanent_address: '',
-        present_address: ''
-      },
-      filter: '',
-      loading: false,
-      mode: 'create',
-      pagination: {
-        page: 1,
-        rowsPerPage: 7,
-        rowsNumber: 100,
-        descending: false,
-        sortBy: null
-      },
-      error: {}
-    }
-  },
-  methods: {
-    submit () {
-      this.$socket.emit('message', 'hello world')
-    },
-    refresh () {
-      this.paginate({
-        pagination: this.pagination,
-        filter: this.filter
-      })
-    },
-    async paginate (p) {
-      this.loading = true
-      var page = p.pagination
-      var data = await API.get(page.page, page.rowsPerPage, p.filter)
-      this.pagination = {
-        page: data.pagination.current_page,
-        rowsPerPage: data.pagination.per_page,
-        rowsNumber: data.pagination.total,
-        descending: false,
-        sortBy: null
-      }
-      this.filter = p.filter
-      this.data.rows = data.data
-      this.loading = false
-    },
-    action (a) {
-      console.log('branch action', a)
-      this.mode = a.action
-      if (a.action === 'create') {
-        this.$refs.patient_create.open()
-      } else if (a.action === 'edit') {
-        this.clear()
-        this.form = a.data
-        this.dialog = true
-      }
-    },
-    validate () {
-      var m = this.mode
-      console.log('mode', m)
-      if (m === 'create') {
-        this.save()
-      } else if (m === 'edit') {
-        this.update()
-      }
-    },
-    async save () {
-      this.loading = true
-      var d = this.form
-      d.name = d.first_name.toLowerCase() + '_' + d.last_name.toLowerCase()
-      var password = API.randomPassword(8)
-      d.password = password
-      d.password_confirmation = password
-      API.create(d)
-        .then((r) => {
-          setTimeout(() => {
-            this.refresh(r)
-            this.loading = false
-            this.clear()
-            this.dialog = false
-            Helper.succMessage('Successfully added!')
-          }, 2000)
-        })
-        .catch((err) => {
-          console.log('err', err.response.data.errors)
-          console.log('status', err.response.status)
-          if (err.response.status === 422) {
-            this.error = err.response.data.errors
-            this.loading = false
-            Helper.errMessage('Some field is required.')
-          }
-        })
-    },
-    async update () {
-      this.loading = true
-      var d = this.b
-      API.update(d, d.id)
-        .then((r) => {
-          console.log('tag 300', r)
-          if (r.status === 400) {
-            this.loading = false
-            this.error = r.data
-            return r.data
-          }
-          setTimeout(() => {
-            this.refresh(r)
-            this.loading = false
-            Helper.successNotify('Success')
-          }, 2000)
-        })
-    },
-    clear () {
-      this.form = {
-        email: '',
-        name: '',
-        first_name: '',
-        middle_name: '',
-        last_name: '',
-        gender: '',
-        birth_date: '',
-        contact_number: '',
-        permanent_address: '',
-        present_address: ''
-      }
-    },
-    clearError (index = '') {
-      if (index) {
-        delete this.error[index]
-      } else {
-        this.error = {}
-      }
-    }
-  },
-  components: {},
-  computed: {
-    darkTheme () {
-      return authStore.settings.is_dark
-    },
-    headerTheme () {
-      return authStore.settings.theme_header
-    },
-    menuTheme () {
-      return authStore.settings.theme_menu
-    },
-    buttonTheme () {
-      return authStore.settings.theme_button
-    },
-    darkMode () {
-      return Helper.darkMode()
+  {
+    has_permission: false,
+    permission: 'view service',
+    label: 'View',
+    action: 'edit',
+    icon: 'visibility',
+    color: 'primary'
+  }
+]
+
+const patientCreateRef = ref(null)
+
+const patientAction = (params) => {
+  console.log('branch action', params)
+  if (params.action === 'create') {
+    console.log('patientCreateRef', patientCreateRef.value)
+    if (patientCreateRef.value) {
+      patientCreateRef.value.openCreate()
     }
   }
 }
+
+onMounted(() => {
+  console.log('Exposed Methods:', Object.keys(patientCreateRef.value || {}))
+})
 </script>
 
 <style lang="css">

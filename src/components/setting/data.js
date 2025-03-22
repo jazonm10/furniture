@@ -32,6 +32,12 @@ export default {
         return respond
       })
   },
+  async updateTheme (data, id) {
+    return Theme.update(data, id)
+      .then((respond) => {
+        return respond
+      })
+  },
   async get (page, row, filter) {
     var { data: res } = await API.get({ page: page, per_row: row, filter: filter })
     var temp = []
@@ -119,7 +125,7 @@ export default {
     var r = await Theme.get(params)
     var temp = []
     _.each(r.data, (v) => {
-      v.label = v.color
+      v.label = v.properties
       v.value = v.id
       temp.push(v)
     })

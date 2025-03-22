@@ -10,6 +10,7 @@ export function useCRUD(module) {
 
   // Create or Update
   const saved = async (data) => {
+    console.log('saved', data)
     if (data.id) {
       // Update
       return axios.request({

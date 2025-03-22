@@ -1,7 +1,7 @@
 <template>
   <div>
     <q-dialog
-      v-model="dialog"
+      v-model="dialogTheme"
       persistent
       :maximized="maximizedToggle"
       transition-show="slide-left"
@@ -9,10 +9,9 @@
       :backdrop-filter="backdropFilter"
       :position="position"
     >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 30vw;"
-      :dark="darkTheme"
+      <q-card style="margin: 0px; border-radius: 0px; min-width: 30vw;" :dark="dark"
       >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Appearance
           </q-toolbar-title>
@@ -30,7 +29,7 @@
         <q-card-section>
           <div class="row">
             <div class="col-12" style="padding: 3px;" >
-              <q-select
+              <q-select :readonly="select.is_dark"
                 :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme"
                 use-input
                 hide-selected
@@ -39,7 +38,7 @@
                 v-model="select.theme_header"
                 :options="themeList"
                 @filter="themeFilter"
-                @update:model-value="selectHeader(select.theme_header), clearError('theme_id')"
+                @update:model-value="selectTheme('theme_header', select.theme_header), clearError('theme_header')"
                 label="Header"
                 outlined
               >
@@ -55,7 +54,7 @@
                     v-bind="scope.itemProps"
                   >
                     <q-item-section avatar>
-                      <q-avatar :style="scope.opt.properties" />
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
                       <q-item-label style="">{{ scope.opt.label }}</q-item-label>
@@ -65,7 +64,7 @@
               </q-select>
             </div>
             <div class="col-12" style="padding: 3px;" >
-              <q-select
+              <q-select :readonly="select.is_dark"
                 :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme"
                 use-input
                 hide-selected
@@ -74,7 +73,7 @@
                 v-model="select.theme_background"
                 :options="themeList"
                 @filter="themeFilter"
-                @update:model-value="selectBackground(select.theme_background), clearError('theme_id')"
+                @update:model-value="selectTheme('theme_background', select.theme_background), clearError('theme_background')"
                 label="Background"
                 outlined
               >
@@ -90,7 +89,7 @@
                     v-bind="scope.itemProps"
                   >
                     <q-item-section avatar>
-                      <q-avatar :style="scope.opt.properties" />
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
                       <q-item-label style="">{{ scope.opt.label }}</q-item-label>
@@ -100,7 +99,7 @@
               </q-select>
             </div>
             <div class="col-12" style="padding: 3px;" >
-              <q-select
+              <q-select :readonly="select.is_dark"
                 :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme"
                 use-input
                 hide-selected
@@ -109,7 +108,7 @@
                 v-model="select.theme_button"
                 :options="themeList"
                 @filter="themeFilter"
-                @update:model-value="selectButton(select.theme_button), clearError('theme_id')"
+                @update:model-value="selectTheme('theme_button', select.theme_button), clearError('theme_button')"
                 label="Button"
                 outlined
               >
@@ -125,7 +124,7 @@
                     v-bind="scope.itemProps"
                   >
                     <q-item-section avatar>
-                      <q-avatar :style="scope.opt.properties" />
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
                       <q-item-label style="">{{ scope.opt.label }}</q-item-label>
@@ -135,7 +134,7 @@
               </q-select>
             </div>
             <div class="col-12" style="padding: 3px;" >
-              <q-select
+              <q-select :readonly="select.is_dark"
                 :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme"
                 use-input
                 hide-selected
@@ -144,8 +143,8 @@
                 v-model="select.theme_menu"
                 :options="themeList"
                 @filter="themeFilter"
-                @update:model-value="selectDrawerMenu(select.theme_menu), clearError('theme_id')"
-                label="Drawer Menu"
+                @update:model-value="selectTheme('theme_menu', select.theme_menu), clearError('theme_menu')"
+                label="Menu"
                 outlined
               >
                 <template v-slot:no-option>
@@ -160,7 +159,7 @@
                     v-bind="scope.itemProps"
                   >
                     <q-item-section avatar>
-                      <q-avatar :style="scope.opt.properties" />
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
                       <q-item-label style="">{{ scope.opt.label }}</q-item-label>
@@ -170,7 +169,7 @@
               </q-select>
             </div>
             <div class="col-12" style="padding: 3px;" >
-              <q-select
+              <q-select :readonly="select.is_dark"
                 :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme"
                 use-input
                 hide-selected
@@ -179,7 +178,7 @@
                 v-model="select.theme_input"
                 :options="themeColorList"
                 @filter="themeColorFilter"
-                @update:model-value="selectInput(select.theme_input), clearError('theme_id')"
+                @update:model-value="selectTheme('theme_input', select.theme_input), clearError('theme_input')"
                 label="Input"
                 outlined
               >
@@ -195,7 +194,42 @@
                     v-bind="scope.itemProps"
                   >
                     <q-item-section avatar>
-                      <q-avatar :style="'background: ' + scope.opt.color" />
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_color"
+                :options="themeColorList"
+                @filter="themeColorFilter"
+                @update:model-value="selectTheme('theme_color', select.theme_color), clearError('theme_color')"
+                label="Color"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
                       <q-item-label style="">{{ scope.opt.label }}</q-item-label>
@@ -207,7 +241,7 @@
             <div class="col-12" style="padding: 3px;">
               <q-toggle :color="darkTheme ? 'white' : 'primary'" :dark="darkTheme"
               v-model="select.is_dark"
-              @update:model-value="selectDarkMode(select.is_dark)"
+              @update:model-value="selectDarkMode(select.is_dark), clearError('is_dark')"
               label="Dark Mode"
               />
             </div>
@@ -217,10 +251,9 @@
         <q-card-section class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn class="full-width text-white"
-              :style="darkTheme ? darkMode.button : buttonTheme"
+              <q-btn class="full-width text-white button-theme"
               :loading="loading"
-              label="Update" @click="update()">
+              label="Update" @click="saveNoDialog()">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
@@ -240,14 +273,78 @@ import Helper from 'src/helper/index'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
+import { useTheme } from 'src/composables/themes'
+
+import { useFunction } from 'src/composables/functions'
+import { ref } from 'vue'
 export default {
   name: 'userPage',
+  setup () {
+    const {
+      setThemeColor,
+      dark
+    } = useTheme()
+
+    const {
+      model,
+      saveNoDialog
+    } = useFunction('user-setting')
+
+    const dialogTheme = ref(false)
+
+    const select = ref({
+      theme_background: authStore.settings.theme_background,
+      theme_header: authStore.settings.theme_header,
+      theme_button: authStore.settings.theme_button,
+      theme_menu: authStore.settings.theme_menu,
+      theme_input: authStore.settings.theme_input,
+      theme_color: authStore.settings.theme_color,
+      is_dark: authStore.settings.is_dark
+    })
+
+    model.value = {
+      id: authStore.settings.id,
+      theme_background: authStore.settings.theme_background,
+      theme_header: authStore.settings.theme_header,
+      theme_button: authStore.settings.theme_button,
+      theme_menu: authStore.settings.theme_menu,
+      theme_input: authStore.settings.theme_input,
+      theme_color: authStore.settings.theme_color,
+      is_dark: authStore.settings.is_dark
+    }
+
+    const show = () => {
+      dialogTheme.value = !dialogTheme.value
+    }
+
+    const selectDarkMode = (params) => {
+      model.value.is_dark = params
+      authStore.settings.is_dark = params
+      setThemeColor(params, model.value)
+    }
+
+    const selectTheme = (index, params) => {
+      model.value[index] = params.properties
+      authStore.settings[index] = params.properties
+      setThemeColor(false, model.value)
+    }
+
+    return {
+      dialogTheme,
+      select,
+      dark,
+      model,
+      selectDarkMode,
+      selectTheme,
+      saveNoDialog,
+      show
+    }
+  },
   created () {
   },
   data () {
     return {
       loading: false,
-      dialog: false,
       maximizedToggle: false,
       form: {
         id: null,
@@ -255,14 +352,8 @@ export default {
         theme_header: '',
         theme_button: '',
         theme_menu: '',
-        theme_input: ''
-      },
-      select: {
-        is_dark: false,
-        theme_header: '',
-        theme_button: '',
-        theme_menu: '',
-        theme_input: ''
+        theme_input: '',
+        theme_background: ''
       },
       error: {},
       backdropFilter: 'blur(4px) saturate(150%)',
@@ -273,17 +364,6 @@ export default {
     }
   },
   methods: {
-    show () {
-      this.select = {
-        theme_background: authStore.settings.theme_background,
-        theme_header: authStore.settings.theme_header,
-        theme_button: authStore.settings.theme_button,
-        theme_menu: authStore.settings.theme_menu,
-        theme_input: authStore.settings.theme_input,
-        is_dark: authStore.settings.is_dark
-      }
-      this.dialog = !this.dialog
-    },
     async themeFilter (val, update) {
       if (!val) {
         API.search_theme('')
@@ -329,31 +409,30 @@ export default {
     },
     selectHeader (params) {
       authStore.settings.theme_header = params.properties
+      this.form.theme_header = params.properties
     },
     selectButton (params) {
       console.log('selectButton', params)
       authStore.settings.theme_button = params.properties
+      this.form.theme_button = params.properties
     },
     selectDrawerMenu (params) {
       authStore.settings.theme_menu = params.properties
+      this.form.theme_menu = params.properties
     },
     selectInput (params) {
       authStore.settings.theme_input = params.color
       Helper.setInputThemeColor(params.color)
+      this.form.theme_input = params.properties
     },
     selectBackground (params) {
       authStore.settings.theme_background = params.properties
-    },
-    selectDarkMode (params) {
-      authStore.settings.is_dark = params
+      this.form.theme_background = params.properties
     },
     async update () {
       this.loading = true
       var d = this.form
-      API.updatePassword({
-        password: d.password,
-        password_confirmation: d.password_confirmation
-      }, d.id)
+      API.updateTheme(d, this.themeId)
         .then(() => {
           setTimeout(() => {
             this.loading = false
@@ -361,13 +440,12 @@ export default {
           }, 2000)
         })
         .catch((err) => {
-          console.log('err', err.response.data.errors)
-          console.log('status', err.response.status)
-          if (err.response.status === 422) {
-            this.error = err.response.data.errors
-            this.loading = false
-            Helper.errMessage('Some field is required.')
-          }
+          console.log('err', err)
+          // if (err.response.status === 422) {
+          //   this.error = err.response.data.errors
+          //   this.loading = false
+          //   Helper.errMessage('Some field is required.')
+          // }
         })
     },
     clearError (index = '') {
@@ -381,6 +459,9 @@ export default {
   components: {
   },
   computed: {
+    themeId () {
+      return authStore.settings.id
+    },
     darkTheme () {
       return authStore.settings.is_dark
     },

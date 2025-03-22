@@ -6,12 +6,11 @@
         rows: tableData.rows,
         columns: tableData.columns
       }"
-      @paginate="paginateTable"
-      @action="actionTable"
+      @paginate="tablePaginate"
+      @action="tableAction"
       :loading="loading"
       :pagination="pagination"
     />
-
     <q-dialog
       v-model="dialog"
       persistent
@@ -20,9 +19,9 @@
       transition-hide="slide-down"
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
-      :dark="darkTheme"
+      :dark="dark"
       >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Service
           </q-toolbar-title>
@@ -36,14 +35,14 @@
             <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
-        <q-separator :dark="darkTheme"/>
+        <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.name" label="name" :class="error.name ? 'error-border' : ''" @update:model-value="clearError('name')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.name" label="Name" :class="error.name ? 'error-border' : ''" @update:model-value="clearError('name')" />
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.description" label="description" :class="error.description ? 'error-border' : ''" @update:model-value="clearError('description')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.description" label="Description" :class="error.description ? 'error-border' : ''" @update:model-value="clearError('description')" />
             </div>
           </div>
         </q-card-section>
@@ -53,10 +52,19 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn class="full-width text-white"
-              :style="darkTheme ? darkMode.button : buttonTheme"
+              <!-- <q-btn class="full-width text-white"
+              :style="dark ? '' : themes.button"
+              :class="dark ? 'dark-button' : ''"
               :loading="loading"
-              label="Save" @click="validateAndSave()">
+              label="Save" @click="save()">
+                <template v-slot:loading>
+                  <q-spinner-hourglass class="on-left"/>
+                  Loading...
+                </template>
+              </q-btn> -->
+              <q-btn class="full-width button-theme"
+              :loading="loading"
+              label="Save" @click="save()">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
@@ -74,28 +82,35 @@
 // import API from 'src/pages/service/data'
 // import Helper from 'src/helper/index'
 
-import { useVariable } from 'src/composables/variables'
+import { useFunction } from 'src/composables/functions'
+import { useTheme } from 'src/composables/themes'
+
 const {
   model,
   form,
   dialog,
   maximizedToggle,
-  actionTable,
-  validateAndSave,
   pagination,
-  paginateTable,
   tableData,
   tableButton,
   loading,
   error,
-  clearError,
-  darkTheme,
-  headerTheme,
-  buttonTheme,
-  darkMode
-} = useVariable('services')
+  save,
+  tableAction,
+  tablePaginate,
+  clearError
+} = useFunction('services')
+
+const {
+  dark
+} = useTheme()
 
 model.value = {
+  name: '',
+  description: ''
+}
+
+form.value = {
   name: '',
   description: ''
 }

@@ -16,9 +16,9 @@
       transition-hide="slide-down"
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 70vw;"
-      :dark="darkTheme"
+      :dark="dark"
       >
-        <q-toolbar :style="darkTheme ? '' : headerTheme" :class="darkTheme ? 'text-grey-4' : 'text-white'" class="text-white">
+        <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
             User
           </q-toolbar-title>
@@ -32,7 +32,7 @@
             <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
-        <q-separator :dark="darkTheme"/>
+        <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
             <div class="col-md-4 col-sm-12 col-xs-12">
@@ -48,12 +48,12 @@
                   </div>
                 </div>
                 <div class="col-12 flex flex-center" style="padding-top: 25px; padding-bottom: 25px;">
-                  <q-btn-group class="text-white">
+                  <q-btn-group class="button-theme">
                     <q-btn label="Camera" icon="camera"
-                    :style="darkTheme ? darkMode.button : buttonTheme"
+                    :style="dark ? darkMode.button : buttonTheme"
                     @click="open_camera({ type: 'ticket' })"/>
                     <q-btn label="Attach File" icon="attach_file"
-                    :style="darkTheme ? darkMode.button : buttonTheme"
+                    :style="dark ? darkMode.button : buttonTheme"
                     @click="file_picker"/>
                   </q-btn-group>
                 </div>
@@ -61,28 +61,28 @@
             </div>
             <div class="col-md-8 col-sm-12 col-xs-12">
               <div class="col-12" style="padding: 3px;">
-                <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
+                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
               </div>
               <div class="col-12">
                 <div class="row">
                   <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
+                    <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
                   </div>
                   <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
+                    <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
                   </div>
                   <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
+                    <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
                   </div>
                 </div>
               </div>
               <div class="col-12">
                 <div class="row">
                   <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-select outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
+                    <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
                   </div>
                   <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                    <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
+                    <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
                       <template v-slot:append>
                         <q-icon name="event" class="cursor-pointer">
                           <q-popup-proxy cover transition-show="scale" transition-hide="scale">
@@ -99,13 +99,13 @@
                 </div>
               </div>
               <div class="col-12" style="padding: 3px;">
-                <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
+                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
               </div>
               <div class="col-12" style="padding: 3px;">
-                <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
+                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
               </div>
               <div class="col-12" style="padding: 3px;">
-                <q-input outlined :color="darkTheme ? 'grey-4' : 'primary'" :dark="darkTheme" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
+                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
               </div>
             </div>
           </div>
@@ -116,8 +116,7 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn class="full-width text-white"
-              :style="darkTheme ? darkMode.button : buttonTheme"
+              <q-btn class="full-width button-theme"
               :loading="loading"
               label="Save" @click="validate()">
                 <template v-slot:loading>
@@ -148,8 +147,19 @@ import WebCam from 'src/components/web-cam/index'
 
 import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
+
+import { useTheme } from 'src/composables/themes'
+
 export default {
   name: 'userPage',
+  setup () {
+    const {
+      dark
+    } = useTheme()
+    return {
+      dark
+    }
+  },
   created () {
   },
   data () {
@@ -367,9 +377,6 @@ export default {
     PermissionComponent, PasswordComponent, WebCam
   },
   computed: {
-    darkTheme () {
-      return authStore.settings.is_dark
-    },
     headerTheme () {
       return authStore.settings.theme_header
     },
