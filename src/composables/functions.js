@@ -161,6 +161,9 @@ export function useFunction(SERVICES) {
           dialog.value = false
         }
       })
+      .catch((err) => {
+        return err
+      })
   }
 
   const saveNoDialog = async () => {
