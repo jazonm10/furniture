@@ -9,13 +9,14 @@ export function useCRUD(module) {
   const $q = useQuasar()
 
   // Create or Update
-  const saved = async (data) => {
+  const saved = async (data, header = {}) => {
     console.log('saved', data)
     if (data.id) {
       // Update
       return axios.request({
         url: url + '/' + data.id,
         method: 'PUT',
+        header,
         data
       })
       .then((res) => {
@@ -72,8 +73,23 @@ export function useCRUD(module) {
     })
   }
 
+  const getCustom = async (params, custom) => {
+    return axios.request({
+      url: config.api + custom,
+      method: 'GET',
+      params
+    })
+    .then((res) => {
+      return res.data
+    })
+    .catch((err) => {
+      return err
+    })
+  }
+
   return {
     saved,
-    get
+    get,
+    getCustom
   }
 }

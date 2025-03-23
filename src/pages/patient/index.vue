@@ -126,6 +126,7 @@ const {
   maximizedToggle,
   pagination,
   tableData,
+  tableDataCustom,
   tableButton,
   loading,
   error,
@@ -139,35 +140,62 @@ const {
 } = useTheme()
 
 model.value = {
-  email: '',
-  name: '',
+  nickname: '',
   first_name: '',
   middle_name: '',
   last_name: '',
   gender: '',
-  birth_date: '',
+  place_of_birth: '',
+  date_of_birth: '',
   contact_number: '',
-  permanent_address: '',
-  present_address: ''
+  address: '',
+  guardians: []
 }
 
 form.value = {
-  email: '',
-  name: '',
+  nickname: '',
   first_name: '',
   middle_name: '',
   last_name: '',
   gender: '',
-  birth_date: '',
+  place_of_birth: '',
+  date_of_birth: '',
   contact_number: '',
-  permanent_address: '',
-  present_address: ''
+  address: '',
+  guardians: []
+}
+
+tableDataCustom.value = {
+  format_name: {
+    is: true,
+    name: 'full_name',
+    index: [
+      'first_name',
+      'last_name'
+    ]
+  },
+  format_date: {
+    is: true,
+    name: 'format_date_of_birth',
+    index: [
+      'date_of_birth'
+    ]
+  }
 }
 
 tableData.value.columns = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left' },
+  { name: 'full_name', label: 'Full Name', field: 'full_name', align: 'left' },
+  { name: 'format_date_of_birth', label: 'Date of Birth', field: 'format_date_of_birth', align: 'left' },
+  { name: 'gender', label: 'Gender', field: 'gender', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
+
+tableData.value.rows = []
+// tableDataFormatter = (params) => {
+//   params.full_name = params.first_name + ' ' + params.middle_name + ' ' + params.last_name
+//   params.age = params.date_of_birth
+//   return params
+// }
 
 tableButton.value = [
   {
@@ -191,9 +219,7 @@ tableButton.value = [
 const patientCreateRef = ref(null)
 
 const patientAction = (params) => {
-  console.log('branch action', params)
   if (params.action === 'create') {
-    console.log('patientCreateRef', patientCreateRef.value)
     if (patientCreateRef.value) {
       patientCreateRef.value.openCreate()
     }
@@ -201,7 +227,6 @@ const patientAction = (params) => {
 }
 
 onMounted(() => {
-  console.log('Exposed Methods:', Object.keys(patientCreateRef.value || {}))
 })
 </script>
 

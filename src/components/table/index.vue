@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, ref, computed } from 'vue'
+import { ref, computed } from 'vue'
 
 const emit = defineEmits(['paginate', 'action'])
 
@@ -95,7 +95,6 @@ const {
 const serverPagination = computed({
   get: () => pagination,
   set: (value) => {
-    console.log('serverPagination', value)
     emit('paginate', {
       pagination: value
     })

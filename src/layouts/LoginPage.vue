@@ -66,8 +66,21 @@ import { useSettingStore } from 'src/stores/settings'
 import { useAuthStore } from 'src/stores/auth'
 const settingStore = useSettingStore()
 const authStore = useAuthStore()
+
+import { useTheme } from 'src/composables/themes'
+const {
+  defaultThemeColor
+} = useTheme()
+
 export default {
   name: 'LoginPage',
+  setup () {
+    return {
+      settingStore,
+      authStore,
+      defaultThemeColor
+    }
+  },
   data () {
     return {
       login: {
@@ -78,6 +91,7 @@ export default {
     }
   },
   created () {
+    this.defaultThemeColor()
     this.setting()
   },
   methods: {

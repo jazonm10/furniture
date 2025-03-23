@@ -64,12 +64,12 @@ export function useTheme() {
     if (theme.is_dark) {
       setDarkThemeColor()
     } else {
-      document.documentElement.style.setProperty('--button-theme', theme.theme_button)
-      document.documentElement.style.setProperty('--header-theme', theme.theme_header)
-      document.documentElement.style.setProperty('--input-theme', theme.theme_input)
-      document.documentElement.style.setProperty('--menu-theme', theme.theme_menu)
-      document.documentElement.style.setProperty('--background-theme', theme.theme_background)
-      document.documentElement.style.setProperty('--color-theme', theme.theme_color)
+      document.documentElement.style.setProperty('--button-theme', theme.theme_button ? theme.theme_button : '#002855')
+      document.documentElement.style.setProperty('--header-theme', theme.theme_header ? theme.theme_header : '#002855')
+      document.documentElement.style.setProperty('--input-theme', theme.theme_input ? theme.theme_input : '#002855')
+      document.documentElement.style.setProperty('--menu-theme', theme.theme_menu ? theme.theme_menu : '#002855')
+      document.documentElement.style.setProperty('--background-theme', theme.theme_background ? theme.theme_background : '#ffffff')
+      document.documentElement.style.setProperty('--color-theme', theme.theme_color ? theme.theme_color : '#002855')
     }
   }
 

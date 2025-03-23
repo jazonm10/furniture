@@ -26,7 +26,8 @@
         </q-toolbar>
         <q-separator :dark="dark"/>
         <q-card-section>
-        
+          <pre>{{ form }}</pre>
+          <pre>{{ form }}</pre>
           <q-stepper
             v-model="step"
             ref="stepper"
@@ -189,7 +190,7 @@ import Guardian from 'src/components/patient/guardian.vue'
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
-import { ref, defineExpose } from 'vue'
+import { ref } from 'vue'
 
 const $q = useQuasar()
 
@@ -203,6 +204,7 @@ const {
   loading,
   error,
   save,
+  saveWithFile,
   clearError
 } = useFunction('patient')
 
@@ -219,7 +221,8 @@ model.value = {
   place_of_birth: '',
   date_of_birth: '',
   contact_number: '',
-  address: ''
+  address: '',
+  guardians: []
 }
 
 form.value = {
@@ -231,7 +234,8 @@ form.value = {
   place_of_birth: '',
   date_of_birth: '',
   contact_number: '',
-  address: ''
+  address: '',
+  guardians: []
 }
 
 tableData.value.columns = [
@@ -300,6 +304,7 @@ const filePicker = () => {
 }
 
 const stepper = ref(null)
+const guardian = ref(null)
 
 const nextStep = () => {
   if (step.value === 1) {
@@ -308,14 +313,26 @@ const nextStep = () => {
     } else {
       Helper.errMessage('Some field is required.')
     }
+  } else if (step.value === 2) {
+    savePatient()
   } else {
     stepper.value.next()
   }
 }
 
+const savePatient = async () => {
+  form.value.file = file.value
+  form.value.guardians = JSON.stringify(guardian.value.getGuardian())
+  saveWithFile({ "Content-Type": "multipart/form-data" })
+    .then(() => {
+      stepper.value.next()
+    })
+}
+
 const checkFields = () => {
   var required = ['first_name', 'last_name', 'gender', 'date_of_birth']
   var err = Helper.checkFields(form.value, required)
+ 
   console.log('err', err)
   error.value = err.err
   return err.is_err
@@ -329,13 +346,11 @@ defineExpose({
   openCreate
 })
 
-</script>
+defineOptions({
+  inheritAttrs: false
+})
 
-<style lang="css">
-.error-border.q-field--outlined .q-field__control:before {
-  border: 3px red solid;
-}
-</style>
+</script>
 
 <style lang="css">
 .error-border.q-field--outlined .q-field__control:before {

@@ -6,9 +6,11 @@ import { useCRUD } from 'src/composables/crud'
 
 import { ref } from 'vue'
 
+import moment from 'moment'
+
 export function useFunction(SERVICES) {
   
-  const { get, saved } = useCRUD(SERVICES)
+  const { get, saved, getCustom } = useCRUD(SERVICES)
 
   const model = ref({})
   
@@ -38,6 +40,15 @@ export function useFunction(SERVICES) {
   const loading = ref(false)
   const error = ref({})
 
+  const createNew = () => {
+    clear()
+    dialog.value = true
+  }
+
+  const clear = () => {
+    form.value = model.value
+  }
+
   const clearError = (index = '') => {
     if (index) {
       delete error.value[index]
@@ -46,12 +57,41 @@ export function useFunction(SERVICES) {
     }
   }
 
-  const tableDataFormat = (data, properties) => {
+  const tableDataCustom = ref({})
+
+  const tableDataCustomFormat = (params) => {
+    const formatName = (indexes, params) => {
+      var temp = ''
+      _.each(indexes, (value, index) => {
+        if (index === indexes.length - 1) {
+          temp += params[value]
+        } else {
+          temp += params[value] + ' '
+        }
+      })
+      return temp
+    }
+    _.each(tableDataCustom.value, (value, index) => {
+      if (index === 'format_name') {
+        if (value.is) {
+          params[value.name] = formatName(value.index, params)
+        }
+      }
+      if (index === 'format_date') {
+        if (value.is) {
+          params[value.name] = moment(params[value.index]).format('LL')
+        }
+      }
+    })
+    return params
+  }
+
+  const tableDataFormat = (params, properties) => {
     var tempParent = []
-    _.each(data, (value) => {
+    _.each(params, (value) => {
       var button = []
       var tempChild = {}
-      tempChild = value
+      tempChild = tableDataCustomFormat(value)
       _.each(properties, (prop) => {
         tempChild.button_mode = 2
         if (prop.has_permission) {
@@ -75,7 +115,6 @@ export function useFunction(SERVICES) {
       tempChild.button = button
       tempParent.push(tempChild)
     })
-    console.log('tableDataFormat', tempParent)
     return tempParent
   }
 
@@ -92,10 +131,6 @@ export function useFunction(SERVICES) {
     }
   }
 
-  const clear = () => {
-    form.value = model.value
-  }
-
   const save = () => {
     saved(form.value)
       .then((res) => {
@@ -109,8 +144,25 @@ export function useFunction(SERVICES) {
       })
   }
 
-  const saveNoDialog = () => {
-    saved(form.value)
+  const saveWithFile = async (header) => {
+    const formData = new FormData()
+    _.each(form.value, (value, index) => {
+      formData.append(index, value)
+    })
+    return saved(formData, header)
+      .then((res) => {
+        console.log(res)
+        tablePaginate({
+          pagination: pagination.value,
+          filter: filter.value
+        })
+        clear()
+        dialog.value = false
+      })
+  }
+
+  const saveNoDialog = async () => {
+    return saved(form.value)
       .then((res) => {
         console.log(res)
       })
@@ -124,7 +176,6 @@ export function useFunction(SERVICES) {
       filter: params.filter
     })
       .then((res) => {
-        console.log('res', res)
         tableData.value.rows = tableDataFormat(res.data, tableButton.value)
         filter.value = params.filter
         loading.value = false
@@ -138,6 +189,23 @@ export function useFunction(SERVICES) {
       })
   }
 
+  const search = async (filter, custom) => {
+    return getCustom({
+      page: 1,
+      per_row: 7,
+      filter
+    }, custom)
+      .then((r) => {
+        var temp = []
+        _.each(r, (v) => {
+          v.label = v.properties
+          v.value = v.id
+          temp.push(v)
+        })
+        return temp
+      })
+  }
+
   return {
     model,
     form,
@@ -146,15 +214,20 @@ export function useFunction(SERVICES) {
     mode,
     pagination,
     tableData,
+    tableDataCustom,
     tableButton,
     filter,
     loading,
     error,
     save,
+    saveWithFile,
     saveNoDialog,
+    search,
     tableAction,
     tablePaginate,
     tableDataFormat,
-    clearError
+    clearError,
+    clear,
+    createNew
   }
 }
