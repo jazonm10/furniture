@@ -144,7 +144,7 @@ export function useFunction(SERVICES) {
       })
   }
 
-  const saveWithFile = async (header) => {
+  const saveWithFile = async (header, isDialog = true) => {
     const formData = new FormData()
     _.each(form.value, (value, index) => {
       formData.append(index, value)
@@ -157,7 +157,9 @@ export function useFunction(SERVICES) {
           filter: filter.value
         })
         clear()
-        dialog.value = false
+        if (isDialog) {
+          dialog.value = false
+        }
       })
   }
 

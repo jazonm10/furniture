@@ -26,9 +26,8 @@
         </q-toolbar>
         <q-separator :dark="dark"/>
         <q-card-section>
-          <pre>{{ form }}</pre>
-          <pre>{{ form }}</pre>
           <q-stepper
+            :keep-alive="true"
             v-model="step"
             ref="stepper"
             color="primary"
@@ -323,9 +322,10 @@ const nextStep = () => {
 const savePatient = async () => {
   form.value.file = file.value
   form.value.guardians = JSON.stringify(guardian.value.getGuardian())
-  saveWithFile({ "Content-Type": "multipart/form-data" })
-    .then(() => {
-      stepper.value.next()
+  saveWithFile({ "Content-Type": "multipart/form-data" }, false)
+    .then((res) => {
+      console.log('res', res)
+      // stepper.value.next()
     })
 }
 
