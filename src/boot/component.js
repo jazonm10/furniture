@@ -5,6 +5,7 @@ export default defineBoot(async ({ app }) => {
   const components = {
     ServerTable: () => import('src/components/table/index.vue'),
     PatientCreate: () => import('src/components/patient/create.vue'),
+    PatientView: () => import('src/components/patient/view.vue'),
     WebCam: () => import('src/components/web-cam/index.vue')
   }
 

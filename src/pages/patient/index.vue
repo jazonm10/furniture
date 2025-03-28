@@ -108,7 +108,8 @@
       </q-card>
     </q-dialog>
     <div>
-      <patient-create ref="patientCreateRef" />
+      <patient-create ref="patientCreateRef" @refresh="refreshTable()" />
+      <patient-view ref="patientViewRef" @refresh="refreshTable()" />
     </div>
   </div>
 </template>
@@ -132,7 +133,8 @@ const {
   error,
   save,
   tablePaginate,
-  clearError
+  clearError,
+  refresh
 } = useFunction('patient')
 
 const {
@@ -180,6 +182,11 @@ tableDataCustom.value = {
     index: [
       'date_of_birth'
     ]
+  },
+  format_link: {
+    is: true,
+    name: 'format_url',
+    index: []
   }
 }
 
@@ -217,13 +224,24 @@ tableButton.value = [
 ]
 
 const patientCreateRef = ref(null)
+const patientViewRef = ref(null)
+
 
 const patientAction = (params) => {
+  console.log('patient_action', params)
   if (params.action === 'create') {
     if (patientCreateRef.value) {
-      patientCreateRef.value.openCreate()
+      patientCreateRef.value.createPatient()
+    }
+  } else if (params.action === 'edit') {
+    if (patientViewRef.value) {
+      patientViewRef.value.viewPatient(params.data)
     }
   }
+}
+
+const refreshTable = () => {
+  refresh()
 }
 
 onMounted(() => {

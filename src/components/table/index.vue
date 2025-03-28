@@ -48,7 +48,7 @@
               <q-menu :offset="[0, 5]" class="item-list-theme">
                 <div class="row">
                   <div class="" style="width: 250px;">
-                    <q-list separator :dark="dark" flat style="width: 250px;" >
+                    <q-list separator :dark="dark" flat style="min-width: 200px;" >
                       <q-item
                       v-for="(data, index) in props.row.button"
                       :key="index"

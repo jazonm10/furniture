@@ -26,7 +26,7 @@
         </q-toolbar>
         <q-separator :dark="dark"/>
         <q-card-section>
-          <q-stepper
+          <q-stepper flat
             :keep-alive="true"
             v-model="step"
             ref="stepper"
@@ -123,30 +123,11 @@
               <Guardian ref="guardian" />
             </q-step>
 
-            <q-step
-              :name="3"
-              title="Ad template"
-              icon="assignment"
-              disable
-            >
-              This step won't show up because it is disabled.
-            </q-step>
-
-            <q-step
-              :name="4"
-              title="Create an ad"
-              icon="add_comment"
-            >
-              Try out different ad text to see what brings in the most customers, and learn how to
-              enhance your ads using features like ad extensions. If you run into any problems with
-              your ads, find out how to tell if they're running and how to resolve approval issues.
-            </q-step>
-
             <template v-slot:navigation>
               <q-stepper-navigation>
                 <div class="row text-right">
                   <div class="col-12">
-                    <q-btn @click="nextStep()" :label="step === 4 ? 'Finish' : 'Continue'"  class="button-theme" />
+                    <q-btn @click="nextStep()" :label="step === 2 ? 'Save' : 'Continue'"  class="button-theme" />
                     <q-btn v-if="step > 1" flat @click="$refs.stepper.previous()" label="Back" class="q-ml-sm button-theme" />
                   </div>
                 </div>
@@ -154,8 +135,7 @@
             </template>
           </q-stepper>
         </q-card-section>
-
-        <q-card-section class="q-pt-none text-left">
+        <!-- <q-card-section class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
@@ -170,7 +150,7 @@
               </q-btn>
             </div>
           </div>
-        </q-card-section>
+        </q-card-section> -->
       </q-card>
     </q-dialog>
     <div v-show="false">
@@ -193,16 +173,14 @@ import { ref } from 'vue'
 
 const $q = useQuasar()
 
+const emit = defineEmits(['refresh'])
+
 const {
   model,
   form,
   dialog,
   maximizedToggle,
-  tableData,
-  tableButton,
-  loading,
   error,
-  save,
   saveWithFile,
   clearError
 } = useFunction('patient')
@@ -236,30 +214,6 @@ form.value = {
   address: '',
   guardians: []
 }
-
-tableData.value.columns = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left' },
-  { name: 'action', label: 'Action', field: 'action', align: 'center' }
-]
-
-tableButton.value = [
-  {
-    has_permission: true,
-    permission: 'view service',
-    label: 'View',
-    action: 'edit',
-    icon: 'visibility',
-    color: 'primary'
-  },
-  {
-    has_permission: false,
-    permission: 'view service',
-    label: 'View',
-    action: 'edit',
-    icon: 'visibility',
-    color: 'primary'
-  }
-]
 
 const step = ref(1)
 
@@ -322,10 +276,12 @@ const nextStep = () => {
 const savePatient = async () => {
   form.value.file = file.value
   form.value.guardians = JSON.stringify(guardian.value.getGuardian())
-  saveWithFile({ "Content-Type": "multipart/form-data" }, false)
+  saveWithFile({ "Content-Type": "multipart/form-data" }, true)
     .then((res) => {
-      console.log('res', res)
-      // stepper.value.next()
+      console.log('res', res.status)
+      if (res.status === 201) {
+        emit('refresh')
+      }
     })
 }
 
@@ -338,21 +294,28 @@ const checkFields = () => {
   return err.is_err
 }
 
-const openCreate = () => {
+const createPatient = () => {
+  stepper.value = 1
+  dialog.value = true
+}
+
+const viewPatient = (props) => {
+  form.value = props
+  stepper.value = 1
+  url.value = props.format_url.url
   dialog.value = true
 }
 
 defineExpose({
-  openCreate
+  createPatient, viewPatient
 })
 
 defineOptions({
   inheritAttrs: false
 })
-
 </script>
 
-<style lang="css">
+<style lang="css" scoped>
 .error-border.q-field--outlined .q-field__control:before {
   border: 3px red solid;
 }

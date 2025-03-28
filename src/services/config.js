@@ -1,9 +1,10 @@
 
 export default {
-  api: 'http://backend.test/api/', // Production
-  static: 'http://backend.test/document/',
-  domain: 'http://backend.test',
-  url: 'http://backend.test',
+  api: 'http://clinic.test/api/', // Production
+  static: 'http://clinic.test/document/',
+  domain: 'http://clinic.test',
+  url: 'http://clinic.test',
+  main_url: 'http://localhost:9002',
   weather_api: '264a466e63dc4b15b1651013211707',
   // socket: 'https://test-socket.btcpowercebu.net',
   // socket: 'https://socket.btcpowercebu.net', // online

@@ -106,6 +106,7 @@ export default {
           authStore.setToken(res.data.token)
           authStore.setUser(res.data.user)
           this.$router.replace('/dashboard')
+          this.defaultThemeColor()
         })
         .catch((err) => {
           if (err.response.status === 422) {

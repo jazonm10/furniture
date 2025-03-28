@@ -1,12 +1,8 @@
-import { useQuasar } from 'quasar'
 import axios from 'axios'
 import config from 'src/services/config'
 
-import _ from 'lodash'
-
 export function useCRUD(module) {
   const url = config.api + module
-  const $q = useQuasar()
 
   // Create or Update
   const saved = async (data, header = {}) => {
@@ -19,42 +15,12 @@ export function useCRUD(module) {
         header,
         data
       })
-      .then((res) => {
-        $q.notify({ type: 'positive', message: 'Successfully Updated!' })
-        return res
-      })
-      .catch((err) => {
-        if (err.response.status === 422) {
-          var message = err.response.data.errors
-          var temp = []
-          _.each(message, (er) => {
-            temp.push(er[0])
-          })
-          $q.notify({ type: 'positive', message: temp[0] })
-        }
-        return err
-      })
     } else {
       // Create
       return axios.request({
         url: url,
         method: 'POST',
         data
-      })
-      .then((res) => {
-        $q.notify({ type: 'positive', message: 'Successfully Saved!' })
-        return res
-      })
-      .catch((err) => {
-        if (err.response.status === 422) {
-          var message = err.response.data.errors
-          var temp = []
-          _.each(message, (er) => {
-            temp.push(er[0])
-          })
-          $q.notify({ type: 'positive', message: temp[0] })
-        }
-        return err
       })
     }
   }

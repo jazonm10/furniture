@@ -1,9 +1,11 @@
 <template>
   <div>
     <div class="row">
+      <div class="col-12">
+      </div>
       <div class="col-12" style="margin-bottom: 10px;">
         <q-btn class="button-theme"
-        label="Guadian" icon="add" @click="createNew()" />
+        label="Guadian" icon="add" @click="createGuardian()" />
       </div>
       <div class="col-12">
         <q-markup-table>
@@ -16,6 +18,7 @@
               <th class="text-right">Date of Birth</th>
               <th class="text-right">Contact</th>
               <th class="text-right">Address</th>
+              <th class="text-center">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -27,6 +30,10 @@
               <td class="text-right">{{ value.date_of_birth }}</td>
               <td class="text-right">{{ value.contact_number }}</td>
               <td class="text-right">{{ value.address }}</td>
+              <td class="text-right">
+                <q-btn class="full-width button-theme"
+              icon="delete" @click="removeGuardian(index)" />
+              </td>
             </tr>
           </tbody>
         </q-markup-table>
@@ -185,20 +192,31 @@ model.value = {
 }
 
 form.value = {
+  nickname: '',
   first_name: '',
   middle_name: '',
   last_name: '',
   gender: '',
-  relation: 'Mother',
   place_of_birth: '',
   date_of_birth: '',
-  contact_type: 'Mobile',
   contact_number: '',
-  address: ''
+  address: '',
+  guardians: []
+}
+
+const createGuardian = () => {
+  createNew()
+}
+
+const removeGuardian = (index) => {
+  console.log('removeGuardian', index)
+  if (guardians.value.length > 0) {
+    guardians.value.splice(index, 1)
+  }
 }
 
 const checkFields = () => {
-  var required = ['first_name', 'last_name', 'gender', 'contact_number']
+  var required = ['first_name', 'last_name', 'gender', 'date_of_birth', 'contact_number']
   var err = Helper.checkFields(form.value, required)
   console.log('err', err)
   error.value = err.err

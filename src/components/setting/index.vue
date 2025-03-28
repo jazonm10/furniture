@@ -273,7 +273,7 @@ const authStore = useAuthStore()
 import { useTheme } from 'src/composables/themes'
 
 import { useFunction } from 'src/composables/functions'
-import { ref, defineOptions } from 'vue'
+import { ref } from 'vue'
 const {
   setThemeColor,
   dark
@@ -326,13 +326,22 @@ const selectTheme = (index, params) => {
 
 const themeList = ref([])
 
-const searchTheme = async (params) => {
-  search(params, 'theme')
-    .then((res) => {
-      console.log('res', res)
-      themeList.value = res 
-      return res
+const searchTheme = (val, update) => {
+  console.log('theme', val)
+  if (!val) {
+    search(val, 'theme')
+      .then((res) => {
+        themeList.value = res
+      })
+  }
+  setTimeout(() => {
+    update(() => {
+      search(val, 'theme')
+        .then((res) => {
+          themeList.value = res
+        })
     })
+  }, 1000)
 }
 
 defineOptions({

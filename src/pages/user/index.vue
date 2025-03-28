@@ -288,7 +288,7 @@ export default {
           if (err.response.status === 422) {
             this.error = err.response.data.errors
             this.loading = false
-            Helper.errMessage('Some field is required.')
+            Helper.errMessage(err.response.data.message)
           }
         })
     },

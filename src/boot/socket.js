@@ -1,7 +1,9 @@
 import { boot } from 'quasar/wrappers'
 import { io } from 'socket.io-client'
 
-const socket = io('http://localhost:3000', {
+import config from 'src/services/config'
+
+const socket = io(config.socket, {
   withCredentials: true,
   transports: ['websocket']
 })

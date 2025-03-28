@@ -4,15 +4,22 @@ import Helper from 'src/helper/index'
 
 import { useCRUD } from 'src/composables/crud'
 
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 
 import moment from 'moment'
 
+import { useQuasar } from 'quasar'
+
+import config from 'src/services/config'
+var url = config.domain + '/drive/patient/'
+
 export function useFunction(SERVICES) {
+
+  const $q = useQuasar()
   
   const { get, saved, getCustom } = useCRUD(SERVICES)
 
-  const model = ref({})
+  const model = reactive({})
   
   const form = ref({})
 
@@ -40,13 +47,9 @@ export function useFunction(SERVICES) {
   const loading = ref(false)
   const error = ref({})
 
-  const createNew = () => {
-    clear()
-    dialog.value = true
-  }
 
   const clear = () => {
-    form.value = model.value
+    form.value = _.clone(model.value)
   }
 
   const clearError = (index = '') => {
@@ -55,6 +58,11 @@ export function useFunction(SERVICES) {
     } else {
       error.value = {}
     }
+  }
+  
+  const createNew = () => {
+    clear()
+    dialog.value = true
   }
 
   const tableDataCustom = ref({})
@@ -80,6 +88,25 @@ export function useFunction(SERVICES) {
       if (index === 'format_date') {
         if (value.is) {
           params[value.name] = moment(params[value.index]).format('LL')
+        }
+      }
+      if (index === 'format_link') {
+        params.format_url = {
+          url: '',
+          id: 0,
+          file_id: 0,
+          data: {}
+        }
+        if (value.is) {
+          if (!_.isEmpty(params.media)) {
+            var m = params.media[0]
+            params.format_url = {
+              url: url + m.id + '/' + m.file_name,
+              id: params.id,
+              file_id: m.id,
+              data: m
+            }
+          }
         }
       }
     })
@@ -141,6 +168,22 @@ export function useFunction(SERVICES) {
         })
         clear()
         dialog.value = false
+        return res
+      })
+      .catch((err) => {
+        if (err.response.status === 422) {
+          error.value = err.response.data.errors
+          loading.value = false
+          $q.notify({
+            type: 'negative',
+            message: err.response.data.message,
+            icon: 'warning',
+            timeout: 3000,
+            position: 'bottom-left'
+          })
+          return err.response.status
+        }
+        return err
       })
   }
 
@@ -160,8 +203,21 @@ export function useFunction(SERVICES) {
         if (isDialog) {
           dialog.value = false
         }
+        return res
       })
       .catch((err) => {
+        if (err.response.status === 422) {
+          error.value = err.response.data.errors
+          loading.value = false
+          $q.notify({
+            type: 'negative',
+            message: err.response.data.message,
+            icon: 'warning',
+            timeout: 3000,
+            position: 'bottom-left'
+          })
+          return err.response.status
+        }
         return err
       })
   }
@@ -171,6 +227,13 @@ export function useFunction(SERVICES) {
       .then((res) => {
         console.log(res)
       })
+  }
+
+  const refresh = () => {
+    tablePaginate({
+      pagination: pagination.value,
+      filter: filter.value
+    })
   }
 
   const tablePaginate = async (params) => {
@@ -233,6 +296,7 @@ export function useFunction(SERVICES) {
     tableDataFormat,
     clearError,
     clear,
-    createNew
+    createNew,
+    refresh
   }
 }
