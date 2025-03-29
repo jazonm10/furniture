@@ -5,7 +5,10 @@
       </div>
       <div class="col-12" style="margin-bottom: 10px;">
         <q-btn class="button-theme"
-        label="Guadian" icon="add" @click="createGuardian()" />
+        label="Guadian" icon="add" @click="createGuardian({
+          mode: 'create',
+          api: false
+        })" />
       </div>
       <div class="col-12">
         <q-markup-table>
@@ -124,7 +127,9 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn class="full-width button-theme"
+              <q-btn v-if="api" class="full-width button-theme"
+              :label="mode === 'create' ? 'Save' : 'Update'" @click="addGuardian()" />
+              <q-btn v-if="!api" class="full-width button-theme"
               label="Add" @click="addGuardian()" />
             </div>
           </div>
@@ -139,8 +144,11 @@ import Helper from 'src/helper/index'
 
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
+import { useFormatter } from 'src/composables/formatter'
 
 import { ref } from 'vue'
+
+const emit = defineEmits(['refresh'])
 
 const {
   model,
@@ -150,12 +158,19 @@ const {
   error,
   clear,
   clearError,
-  createNew
-} = useFunction('patient')
+  createNew,
+  save,
+  refreshList,
+} = useFunction('guardian')
+
 
 const {
   dark
 } = useTheme()
+
+const {
+  guardianName
+} = useFormatter('patient')
 
 const guardians = ref([])
 
@@ -179,6 +194,8 @@ const contactType = ref([
 ])
 
 model.value = {
+  id: null,
+  patient_id: null,
   first_name: '',
   middle_name: '',
   last_name: '',
@@ -192,6 +209,8 @@ model.value = {
 }
 
 form.value = {
+  id: null,
+  patient_id: null,
   nickname: '',
   first_name: '',
   middle_name: '',
@@ -204,8 +223,30 @@ form.value = {
   guardians: []
 }
 
-const createGuardian = () => {
+const patientId = ref(null)
+
+const api = ref(false)
+const mode = ref('create')
+
+const createGuardian = (params) => {
+  console.log(params.mode, params.api)
   createNew()
+  mode.value = params.mode
+  api.value = params.api
+  if (params.mode === 'create' && params.api) {
+    form.value.patient_id = params.id
+    patientId.value = params.patient_id
+  }
+}
+
+const viewGuardian = (params) => {
+  console.log('viewGuardian', params)
+  console.log(params.mode, params.api)
+  form.value = params.data
+  mode.value = params.mode
+  api.value = params.api
+  patientId.value = params.data.patient_id
+  dialog.value = true
 }
 
 const removeGuardian = (index) => {
@@ -225,19 +266,77 @@ const checkFields = () => {
 
 const addGuardian = () => {
   if (!checkFields()) {
-    guardians.value.push(form.value)
-    clear()
+    if (mode.value === 'create') {
+      if (api.value) {
+        saveGuardian()
+      } else {
+        guardians.value.push(form.value)
+        clear()
+      }
+    } else if (mode.value === 'edit') {
+      updateGuardian()
+    }
   } else {
     Helper.errMessage('Some field is required.')
   }
 }
+
+const saveGuardian = () => {
+  if (!checkFields()) {
+    save()
+      .then((res) => {
+        console.log('res', res.status)
+        if (res.status === 201) {
+          console.log('res', res.data)
+          var params = res.data.map(res => {
+            res = guardianName(res)
+            return res
+          })
+          emit('refresh', params)
+        }
+      })
+  } else {
+    Helper.errMessage('Some field is required.')
+  }
+}
+
+const updateGuardian = async () => {
+  if (!checkFields()) {
+    save()
+      .then((res) => {
+        if (res.status === 201) {
+          console.log('updateGuardian', res.data)
+          return refreshGuardian()
+        }
+      })
+  } else {
+    Helper.errMessage('Some field is required.')
+  }
+}
+
+const refreshGuardian = async () => {
+  refreshList({
+    patient_id: patientId.value
+  })
+    .then((res) => {
+      console.log('refreshGuardian', res)
+      var params = res.map(res => {
+        res = guardianName(res)
+        return res
+      })
+      emit('refresh', params)
+    })
+}
+
 
 const getGuardian = () => {
   return guardians.value
 }
 
 defineExpose({
-  getGuardian
+  getGuardian,
+  createGuardian,
+  viewGuardian
 })
 
 defineOptions({

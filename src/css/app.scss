@@ -37,3 +37,19 @@
 .background-theme {
   background-color: var(--background-theme);
 }
+
+.p-t {
+  font-size: 25px;
+}
+
+.p-l {
+  font-size: 18px;
+}
+
+.p-table {
+  font-size: 18px  !important;
+}
+
+.error-border.q-field--outlined .q-field__control:before {
+  border: 3px red solid;
+}

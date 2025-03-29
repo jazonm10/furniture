@@ -1,0 +1,24 @@
+import axios from 'axios'
+import config from 'src/services/config'
+
+export function useSearch() {
+  
+
+  const search = async (params, url) => {
+    return axios.request({
+      url: config.api + url,
+      method: 'GET',
+      params
+    })
+    .then((res) => {
+      return res.data
+    })
+    .catch((err) => {
+      return err
+    })
+  }
+
+  return {
+    search
+  }
+}

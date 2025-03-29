@@ -20,7 +20,30 @@ export function useCRUD(module) {
       return axios.request({
         url: url,
         method: 'POST',
+        header,
         data
+      })
+    }
+  }
+
+
+  const savedWithFile = async (form, id) => {
+    console.log('saved', form)
+    if (id) {
+      // Update
+      return axios.request({
+        url: url + '/' + id,
+        method: 'POST',
+        header: { "Content-Type": "multipart/form-data" },
+        data: form
+      })
+    } else {
+      // Create
+      return axios.request({
+        url: url,
+        method: 'POST',
+        header: { "Content-Type": "multipart/form-data" },
+        data: form
       })
     }
   }
@@ -56,6 +79,7 @@ export function useCRUD(module) {
   return {
     saved,
     get,
-    getCustom
+    getCustom,
+    savedWithFile
   }
 }

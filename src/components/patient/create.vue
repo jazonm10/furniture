@@ -220,7 +220,7 @@ const step = ref(1)
 const webcam = ref(null)
 
 const url = ref('')
-const file = ref('')
+const file = ref(null)
 const pictureType = ref('camera')
 
 const openCamera = (props) => {
@@ -276,7 +276,7 @@ const nextStep = () => {
 const savePatient = async () => {
   form.value.file = file.value
   form.value.guardians = JSON.stringify(guardian.value.getGuardian())
-  saveWithFile({ "Content-Type": "multipart/form-data" }, true)
+  saveWithFile(true)
     .then((res) => {
       console.log('res', res.status)
       if (res.status === 201) {

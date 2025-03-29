@@ -51,47 +51,67 @@
                   <div class="col-md-6 col-sm-12 col-xs-12">
                     <div class="row">
                       <div class="col-md-6 col-sm-12 col-xs-12 flex flex-center">
-                        <div class="profile cursor-pointer shadow-7" style="border-radius: 50%;" @click="filePicker" :style="url !== '' ? 'background-image: url(' + url + '); ' : 'background-color: grey;'"></div>
+                        <div class="profile cursor-pointer shadow-7" style="border-radius: 50%;"  :style="url !== '' ? 'background-image: url(' + url + '); ' : 'background-color: grey;'"></div>
                       </div>
                       <div class="col-md-6 col-sm-12 col-xs-12 flex flex-center">
                         <QrCode ref="qrcode" />
                       </div>
-                      <div class="col-md-12 col-sm-12 col-xs-12">
-                        <div class="row">
-                          <div class="col-12 text-primary" style="font-size: 22px; padding-top: 10px;">
-                            Paient Information
-                          </div>
-                          <div class="col-12">
+                      <div class="col-md-12 col-sm-12 col-xs-12" style="padding-top: 20px;">
+                        <div class="row q-pb-sm">
+                          <div class="col-12 text-primary text-bold" style="padding-top: 10px;">
                             <div class="row">
-                              <div class="col-6">
+                              <div class="col-6 p-t text-primary">
+                                Patient Information
+                              </div>
+                              <div class="col-6 text-right">
+                                <q-btn class="primary" flat outlined
+                                :loading="loading"
+                                icon="edit" @click="editPatient(form)" />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <q-separator />
+                        <div class="row q-pt-sm">
+                          <div class="col-12 p-l" style="">
+                            <div class="row">
+                              <div class="col-md-4 col-sm-12 col-xs-12">
                                 Name
                               </div>
-                              <div class="col-6 text-primary">
+                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
                                 {{ form.full_name }}
                               </div>
                             </div>
                             <div class="row">
-                              <div class="col-6">
+                              <div class="col-md-4 col-sm-12 col-xs-12">
                                 Gender
                               </div>
-                              <div class="col-6 text-primary">
+                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
                                 {{ form.gender }}
                               </div>
                             </div>
                             <div class="row">
-                              <div class="col-6">
+                              <div class="col-md-4 col-sm-12 col-xs-12">
                                 Date of Birth
                               </div>
-                              <div class="col-6 text-primary">
+                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
                                 {{ form.format_date_of_birth }}
                               </div>
                             </div>
                             <div class="row">
-                              <div class="col-6">
+                              <div class="col-md-4 col-sm-12 col-xs-12">
                                 Place of Birth
                               </div>
-                              <div class="col-6 text-primary">
-                                {{ form.place_of_birth }}
+                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                                {{ form.place_of_birth || 'None' }}
+                              </div>
+                            </div>
+                            <div class="row">
+                              <div class="col-md-4 col-sm-12 col-xs-12">
+                                Address
+                              </div>
+                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                                {{ form.address || 'None' }}
                               </div>
                             </div>
                           </div>
@@ -99,109 +119,50 @@
                       </div>
                     </div>
                   </div>
-                  <div class="col-md-6">
-                    <div class="row">
-                      <div class="col-12 text-primary" style="font-size: 22px;">
+                  <div class="col-md-6 col-sm-12 col-xs-12">
+                    <div class="row q-pb-sm">
+                      <div class="col-6 text-primary text-bold p-t text-primary">
                         Guardian Information
                       </div>
+                      <div class="col-6 text-primary text-bold p-t text-right">
+                        <q-btn class="primary" flat
+                        :loading="loading"
+                        icon="add" @click="addGuardian()" />
+                      </div>
+                    </div>
+                    <q-separator />
+                    <div class="row q-pt-sm">
                       <div class="col-12">
                         <q-markup-table flat>
                           <thead>
                             <tr>
-                              <th class="text-left">Name</th>
-                              <th class="text-center">Relation</th>
-                              <th class="text-center">Contact</th>
-                              <th class="text-right">Address</th>
+                              <th class="text-left p-table">Name</th>
+                              <th class="text-center p-table">Relation</th>
+                              <th class="text-center p-table">Contact</th>
+                              <th class="text-right p-table">Address</th>
+                              <th class="text-right p-table">Action</th>
                             </tr>
                           </thead>
                           <tbody>
                             <tr v-for="(value, index) in guardians" :key="index">
-                              <td class="text-left">{{ value.full_name }}</td>
-                              <td class="text-center">{{ value.relation }}</td>
-                              <td class="text-center">{{ value.contact_number }}</td>
-                              <td class="text-right">{{ value.address }}</td>
+                              <td class="text-left p-table">{{ value.full_name }}</td>
+                              <td class="text-center p-table">{{ value.relation }}</td>
+                              <td class="text-center p-table">{{ value.contact_number }}</td>
+                              <td class="text-right p-table">{{ value.address }}</td>
+                              <td class="text-right p-table">
+                                <q-btn color="primary" flat
+                                icon="edit" @click="viewGuardian(value)" />
+                              </td>
                             </tr>
                           </tbody>
                         </q-markup-table>
                       </div>
                     </div>
                   </div>
-                  <div v-if="false" class="col-md-4 col-sm-12 col-xs-12">
-                    <div class="row">
-                      <div class="col-12 flex flex-center">
-                        <div class="profile cursor-pointer shadow-7" style="border-radius: 50%;" @click="filePicker" :style="url !== '' ? 'background-image: url(' + url + '); ' : 'background-color: grey;'">
-                        <input
-                          accept="image/*"
-                          @change="pickFile"
-                          class="file-picker"
-                          type="file"
-                          ref="myFiles"/>
-                        </div>
-                      </div>
-                      <div class="col-12 flex flex-center" style="padding-top: 25px; padding-bottom: 25px;">
-                        <q-btn-group class="button-theme">
-                          <q-btn label="Camera" icon="camera"
-                          @click="openCamera({ type: 'ticket' })"/>
-                          <q-btn label="Attach File" icon="attach_file"
-                          @click="filePicker"/>
-                        </q-btn-group>
-                      </div>
-                    </div>
-                  </div>
-                  <div v-if="false" class="col-md-8 col-sm-12 col-xs-12">
-                    <div class="col-12" style="padding: 3px;">
-                      <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.nickname" label="Nickname" :class="error.nickname ? 'error-border' : ''" @update:model-value="clearError('nickname')" />
-                    </div>
-                    <div class="col-12">
-                      <div class="row">
-                        <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
-                        </div>
-                        <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
-                        </div>
-                        <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-12">
-                      <div class="row">
-                        <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                          <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.date_of_birth" mask="date" label="Date of Birth" :class="error.date_of_birth ? 'error-border' : ''" @update:model-value="clearError('date_of_birth')">
-                            <template v-slot:append>
-                              <q-icon name="event" class="cursor-pointer">
-                                <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                                  <q-date v-model="form.date_of_birth">
-                                    <div class="row items-center justify-end">
-                                      <q-btn v-close-popup label="Select" color="primary" @click="clearError('date_of_birth')"/>
-                                    </div>
-                                  </q-date>
-                                </q-popup-proxy>
-                              </q-icon>
-                            </template>
-                          </q-input>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-12" style="padding: 3px;">
-                      <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.place_of_birth" label="Place of Birth" :class="error.place_of_birth ? 'error-border' : ''" @update:model-value="clearError('place_of_birth')" />
-                    </div>
-                    <div class="col-12" style="padding: 3px;">
-                      <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
-                    </div>
-                    <div class="col-12" style="padding: 3px;">
-                      <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.address" label="Address" :class="error.address ? 'error-border' : ''" @update:model-value="clearError('address')" />
-                    </div>
-                  </div>
                 </div>
               </q-tab-panel>
 
               <q-tab-panel name="medical_record">
-                <Guardian ref="guardian" />
               </q-tab-panel>
 
               <q-tab-panel name="appointment">
@@ -221,7 +182,7 @@
             </q-tab-panels>
           </q-card>
         </q-card-section>
-        <q-card-section class="q-pt-none text-left">
+        <q-card-section v-if="false" class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
@@ -240,17 +201,17 @@
       </q-card>
     </q-dialog>
     <div v-show="false">
-      <web-cam ref="webcam" @capture="capture" />
+      <Patient ref="patient" @refresh="refreshPatientInformation" />
+      <Guardian ref="guardian" @refresh="refreshGuardianInformation" />
+    
     </div>
   </div>
 </template>
 
 <script setup>
-import { useQuasar } from 'quasar'
-
-import Helper from 'src/helper/index'
 
 import Guardian from 'src/components/patient/guardian.vue'
+import Patient from 'src/components/patient/patient.vue'
 
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
@@ -259,8 +220,6 @@ import { ref } from 'vue'
 
 import QrCode from 'src/components/qrcode/index.vue'
 
-const $q = useQuasar()
-
 const emit = defineEmits(['refresh'])
 
 const {
@@ -268,17 +227,13 @@ const {
   form,
   dialog,
   maximizedToggle,
-  error,
   saveWithFile,
-  clearError,
   loading
 } = useFunction('patient')
 
 const {
   dark
 } = useTheme()
-
-maximizedToggle.value = true
 
 model.value = {
   id: null,
@@ -326,50 +281,24 @@ form.value = {
 
 const tab = ref('patient')
 
-const webcam = ref(null)
-
 const url = ref('')
 const file = ref('')
-const pictureType = ref('camera')
 
-const openCamera = (props) => {
-  webcam.value.startCamera(props)
+const refreshPatientInformation = (params) => {
+  console.log('refreshPatientInformation', params)
+  tab.value = 'patient'
+  form.value = params
+  dialog.value = true
+  url.value = params.format_url.url
 }
 
-const capture = (props) => {
-  var convertFile = Helper.dataURLtoFile(props, 'captured-image.png')
-  url.value = URL.createObjectURL(convertFile)
-  file.value = convertFile
-  pictureType.value = 'camera'
+const refreshGuardianInformation = (params) => {
+  console.log('refreshGuardianInformation', params)
+  guardians.value = params
 }
-
-const pickFile = (event) => {
-  const s = event.target.files[0].size
-  const mb = 1000000 // 1 MB = 1,000,000 Bytes
-  const sizeAllowed = mb * 10
-  if (s > sizeAllowed) {
-    $q.notify({
-      type: 'negative',
-      message: '10MB Max File Upload'
-    })
-  } else {
-    url.value = URL.createObjectURL(event.target.files[0])
-    file.value = event.target.files[0]
-    pictureType.value = 'file'
-  }
-}
-
-const myFiles = ref(null)
-
-const filePicker = () => {
-  myFiles.value.click()
-}
-
-const guardian = ref(null)
 
 const savePatient = async () => {
   form.value.file = file.value
-  form.value.guardians = JSON.stringify(guardian.value)
   saveWithFile({ "Content-Type": "multipart/form-data" }, true)
     .then((res) => {
       console.log('res', res.status)
@@ -377,6 +306,25 @@ const savePatient = async () => {
         emit('refresh')
       }
     })
+}
+
+const guardian = ref(null)
+
+const addGuardian = () => {
+  guardian.value.createGuardian({
+    mode: 'create',
+    api: true,
+    id: form.value.id
+  })
+}
+
+const viewGuardian = (params) => {
+  guardian.value.viewGuardian({
+    mode: 'edit',
+    api: true,
+    id: form.value.id,
+    data: params
+  })
 }
 
 // const checkFields = () => {
@@ -394,6 +342,11 @@ const createPatient = () => {
 }
 
 const guardians = ref(null)
+const patient = ref(null)
+
+const editPatient = (params) => {
+  patient.value.viewPatient(params)
+}
 
 const qrcode = ref(null)
 const viewPatient = (params) => {

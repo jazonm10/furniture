@@ -35,7 +35,7 @@ const generate = (params) => {
       height: 200,
       type: 'png',
       data: JSON.stringify(data),
-      image: config.main_url + '/logo.jpg',
+      image: config.main_url + '/logo.png',
       qrOptions: {
         typeNumber: 5,
         errorCorrectionLevel: 'Q',

@@ -17,7 +17,7 @@ export function useFunction(SERVICES) {
 
   const $q = useQuasar()
   
-  const { get, saved, getCustom } = useCRUD(SERVICES)
+  const { get, saved, savedWithFile, getCustom } = useCRUD(SERVICES)
 
   const model = reactive({})
   
@@ -158,8 +158,8 @@ export function useFunction(SERVICES) {
     }
   }
 
-  const save = () => {
-    saved(form.value)
+  const save = async () => {
+    return saved(form.value)
       .then((res) => {
         console.log(res)
         tablePaginate({
@@ -168,6 +168,11 @@ export function useFunction(SERVICES) {
         })
         clear()
         dialog.value = false
+        $q.notify({
+          type: 'positive',
+          message: 'Successfully saved',
+          position: 'bottom-left'
+        })
         return res
       })
       .catch((err) => {
@@ -187,12 +192,12 @@ export function useFunction(SERVICES) {
       })
   }
 
-  const saveWithFile = async (header, isDialog = true) => {
+  const saveWithFile = async (isDialog = true) => {
     const formData = new FormData()
     _.each(form.value, (value, index) => {
       formData.append(index, value)
     })
-    return saved(formData, header)
+    return savedWithFile(formData, form.value.id)
       .then((res) => {
         console.log(res)
         tablePaginate({
@@ -203,6 +208,11 @@ export function useFunction(SERVICES) {
         if (isDialog) {
           dialog.value = false
         }
+        $q.notify({
+          type: 'positive',
+          message: 'Successfully saved',
+          position: 'bottom-left'
+        })
         return res
       })
       .catch((err) => {
@@ -237,6 +247,7 @@ export function useFunction(SERVICES) {
   }
 
   const tablePaginate = async (params) => {
+    console.log('tablePaginate', params)
     var page = params.pagination
     return get({
       page: page.page,
@@ -254,6 +265,13 @@ export function useFunction(SERVICES) {
           descending: false,
           sortBy: null
         }
+      })
+  }
+
+  const refreshList = async (params) => {
+    return get(params)
+      .then((res) => {
+        return res
       })
   }
 
@@ -297,6 +315,7 @@ export function useFunction(SERVICES) {
     clearError,
     clear,
     createNew,
-    refresh
+    refresh,
+    refreshList
   }
 }
