@@ -27,18 +27,49 @@
     <div style="margin: 10px;">
       <q-card class="my-card full-width" >
         <div class="row header-theme text-white" style="padding: 5px;">
-          <div class="col-6 text-h6" style="">
+          <div class="col-4 text-bold text-h4 q-pl-md  q-pt-xs">
             {{ monthDay }}
           </div>
-          <div class="col-6 text-right">
+          <div class="col-6 q-pt-xs">
+            <q-select class="bg-white"
+              use-input dense
+              hide-selected
+              fill-input
+              input-debounce="500"
+              v-model="clinic"
+              :options="clinicList"
+              @filter="debounceSearchClinic"
+              @update:model-value="selectClinic(clinic)"
+              label="Select Clinic"
+              outlined color="primary"
+            >
+              <template v-slot:no-option>
+                <q-item>
+                  <q-item-section class="text-grey">
+                    No results
+                  </q-item-section>
+                </q-item>
+              </template>
+              <template v-slot:option="scope">
+                <q-item
+                  v-bind="scope.itemProps"
+                >
+                  <q-item-section>
+                    <q-item-label class="">{{ scope.opt.label }}</q-item-label>
+                  </q-item-section>
+                </q-item>
+              </template>
+            </q-select>
+          </div>
+          <div class="col-2 text-right">
             <q-btn-group dense flat>
-              <q-btn flat dense icon="arrow_left" @click="onPrev" />
-              <q-btn flat dense icon="arrow_right" @click="onNext" />
+              <q-btn flat size="lg" dense icon="arrow_left" @click="onPrev" />
+              <q-btn flat size="lg" dense icon="arrow_right" @click="onNext" />
             </q-btn-group>
           </div>
         </div>
         <q-calendar-month
-          ref="calendar_month"
+          ref="calendarRef"
           v-model="selectedDate"
           animated
           bordered
@@ -51,22 +82,43 @@
           @moved="onMoved"
           @click-date="onClickDate"
           @click-day="onClickDay"
-          @click-workweek="onClickWorkweek"
+          @click-workweek="onClickWorkweekdata"
           @click-head-workweek="onClickHeadWorkweek"
           @click-head-day="onClickHeadDay"
           >
           <template #day="{ scope: { timestamp } }">
-            <div style="height: 60px;">
-              <template v-for="event in eventsMap[timestamp.date]" :key="event.id">
+            <div style="min-height: 70px;">
+              <template v-for="event in eventsMap(timestamp.date)" :key="event.id">
                 <div
                   :class="badgeClasses(event, 'day')"
-                  :style="badgeStyles(event, 'day')"
                   class="row justify-start items-center no-wrap my-event"
                 >
                   <q-icon v-if="event?.icon" :name="event.icon" class="q-mr-xs"></q-icon>
-                  <div class="title q-calendar__ellipsis">
-                    {{ event.title + (event.time ? ' - ' + event.time : '') }}
-                    <q-tooltip>{{ event.details }}</q-tooltip>
+                  <div class="title q-calendar__ellipsis" style="font-size: 14px;">
+                    {{ event.title}}
+                    <q-tooltip class="bg-white text-primary" style="min-width: 250px; border: 1px solid #000;">
+                      <q-list>
+                        <q-item clickable v-ripple >
+                          <q-item-section avatar>
+                            <q-avatar rounded>
+                              <img :src="event.avatar">
+                            </q-avatar>
+                          </q-item-section>
+                          <q-item-section>
+                            <q-item-label style="font-size: 18px;">{{ event.full_name }}</q-item-label>
+                            <q-item-label style="font-size: 18px;" caption>
+                              {{ event.format_date_of_birth }} | <label class="text-primary">{{ event.format_age }}</label>
+                            </q-item-label>
+                          </q-item-section>
+                        </q-item>
+                        <q-item clickable v-ripple style="font-size: 18px;">
+                          <q-item-section>
+                            <q-item-label>Service: <b>{{ event.details }}</b></q-item-label>
+                            <q-item-label>Clinic: <b>{{ event.clinic_name }}</b></q-item-label>
+                          </q-item-section>
+                        </q-item>
+                      </q-list>
+                    </q-tooltip>
                   </div>
                 </div>
               </template>
@@ -78,310 +130,192 @@
   </div>
 </template>
 
-<script>
-import API from 'src/pages/user/data'
+<script setup>
+import _ from 'lodash'
 
 import {
-  QCalendarMonth, parseTimestamp, addToDate, today
+  QCalendarMonth,
+  today
 } from '@quasar/quasar-ui-qcalendar'
 import '@quasar/quasar-ui-qcalendar/index.css'
 
-import { useAuthStore } from 'src/stores/auth'
-const authStore = useAuthStore()
+import { useFormatter } from 'src/composables/formatter'
+import { useSearch } from 'src/composables/search'
+
+const {
+  search,
+  debounce
+} = useSearch()
+
+const {
+  patientName,
+  patientAge,
+  patientGender,
+  patientBirthdate
+} = useFormatter('patient')
+
+const emit = defineEmits(['appointmentTotal'])
+
+const appointmentMonth = async (appointmentDate) => {
+  search(appointmentDate, 'appointment')
+    .then((r) => {
+      var color = ['', 'green', 'teal', 'blue', 'indigo-10']
+      var temp = []
+      _.each(r, (value) => {
+        var patient = value.patient
+        var service = value.service
+        var clinic = value.clinic
+        value.full_name = patientName(patient).full_name
+        value.avatar = patientGender(patient).avatar
+        value.format_age = patientAge(patient).format_age
+        value.format_date_of_birth = patientBirthdate(patient).format_date_of_birth
+        value.title = patientName(patient).full_name
+        value.details = service.name
+        value.date = moment(value.appointment_date).format('YYYY-MM-DD')
+        value.bgcolor = color[clinic.id]
+        value.clinic_name = clinic.name
+        temp.push(value)
+      })
+      events.value = temp
+    })
+}
+const appointmentToday = async () => {
+  search({
+    today: moment().format('YYYY-MM-DD'),
+    clinic_id: clinicId.value
+  }, 'appointment')
+    .then((r) => {
+      console.log('appointmentToday', r)
+      console.log('appointmentToday', r.length)
+      emit('appointmentTotal', r.length)
+    })
+}
 
 import moment from 'moment'
 
-// import { computed } from 'vue'
-const events = [
-  {
-    id: 1,
-    title: '1st of the Month',
-    details: 'Everything is funny as long as it is happening to someone else',
-    date: getCurrentDay(1),
-    bgcolor: 'orange',
-  },
-  {
-    id: 2,
-    title: 'Sisters Birthday',
-    details: 'Buy a nice present',
-    date: getCurrentDay(4),
-    bgcolor: 'green',
-    icon: 'fas fa-birthday-cake',
-  },
-  {
-    id: 3,
-    title: 'Meeting',
-    details: 'Time to pitch my idea to the company',
-    date: getCurrentDay(10),
-    time: '10:00',
-    duration: 120,
-    bgcolor: 'red',
-    icon: 'fas fa-handshake',
-  },
-  {
-    id: 4,
-    title: 'Lunch',
-    details: 'Company is paying!',
-    date: getCurrentDay(10),
-    time: '11:30',
-    duration: 90,
-    bgcolor: 'teal',
-    icon: 'fas fa-hamburger',
-  },
-  {
-    id: 5,
-    title: 'Visit mom',
-    details: 'Always a nice chat with mom',
-    date: getCurrentDay(20),
-    time: '17:00',
-    duration: 90,
-    bgcolor: 'grey',
-    icon: 'fas fa-car',
-  },
-  {
-    id: 6,
-    title: 'Conference',
-    details: 'Teaching Javascript 101',
-    date: getCurrentDay(22),
-    time: '08:00',
-    duration: 540,
-    bgcolor: 'blue',
-    icon: 'fas fa-chalkboard-teacher',
-  },
-  {
-    id: 7,
-    title: 'Girlfriend',
-    details: 'Meet GF for dinner at Swanky Restaurant',
-    date: getCurrentDay(22),
-    time: '19:00',
-    duration: 180,
-    bgcolor: 'teal',
-    icon: 'fas fa-utensils',
-  },
-  {
-    id: 8,
-    title: 'Rowing',
-    details: 'Stay in shape!',
-    date: getCurrentDay(27),
-    bgcolor: 'purple',
-    icon: 'rowing',
-    days: 2,
-  },
-  {
-    id: 9,
-    title: 'Fishing',
-    details: 'Time for some weekend R&R',
-    date: getCurrentDay(27),
-    bgcolor: 'purple',
-    icon: 'fas fa-fish',
-    days: 2,
-  },
-  {
-    id: 10,
-    title: 'Vacation',
-    details: "Trails and hikes, going camping! Don't forget to bring bear spray!",
-    date: getCurrentDay(29),
-    bgcolor: 'purple',
-    icon: 'fas fa-plane',
-    days: 5,
-  },
-  {
-    id: 11,
-    title: 'Sisters Birthday',
-    details: 'Buy a nice present',
-    date: getCurrentDay(4),
-    bgcolor: 'green',
-    icon: 'fas fa-birthday-cake',
-  }
-]
+const selectedDate = ref(today())
+const filterDate = ref({
+  start: null,
+  end: null
+})
+import { ref, onMounted } from 'vue'
 
-function getCurrentDay (day) {
-  console.log('day', day)
-  return moment().date(day).format('YYYY-MM-DD')
+const events = ref([])
+const eventsMap = (param) => {
+  const map = []
+  if (param) {
+    events.value.forEach((event) => {
+      if (event.date === param) {
+        map.push(event)
+      }
+    })
+  }
+  return map
 }
-export default {
-  name: 'appointmentPage',
-  created () {
-  },
-  data () {
-    return {
-      dialog: false,
-      maximizedToggle: false,
-      data: {
-        rows: [],
-        columns: API.columns
-      },
-      form: {
-        email: '',
-        name: '',
-        first_name: '',
-        middle_name: '',
-        last_name: '',
-        gender: '',
-        birth_date: '',
-        contact_number: '',
-        permanent_address: '',
-        present_address: ''
-      },
-      filter: '',
-      loading: false,
-      mode: 'create',
-      pagination: {
-        page: 1,
-        rowsPerPage: 7,
-        rowsNumber: 100,
-        descending: false,
-        sortBy: null
-      },
-      error: {},
-      selectedDate: today(),
-      dateAlign: null,
-      weekdayAlign: null,
-      monthDay: moment().format('MMMM YYYY')
-    }
-  },
-  methods: {
-    badgeClasses (event) {
-      // console.info('badgeClasses', event)
-      return {
-        'text-white': true,
-        [`bg-${event.bgcolor}`]: true,
-        'q-calendar__ellipsis': true,
-      }
-    },
-    badgeStyles (_event, _type) {
-      const s = {}
-      console.log('_event', _event)
-      console.log('_type', _type)
-      // s.left = day.weekday === 0 ? 0 : (day.weekday * this.parsedCellWidth) + '%'
-      // s.top = 0
-      // s.bottom = 0
-      // s.width = (event.days * this.parsedCellWidth) + '%'
-      return s
-    },
-    onToday () {
-      if (this.$refs.calendar_month.value) {
-        this.$refs.calendar_month.value.moveToToday()
-      }
-    },
-    onPrev () {
-      if (this.$refs.calendar_month) {
-        this.$refs.calendar_month.prev()
-      }
-    },
-    onNext () {
-      if (this.$refs.calendar_month) {
-        this.$refs.calendar_month.next()
-      }
-    },
-    onMoved (data) {
-      console.info('onMoved', data)
-      this.monthDay = moment(data.date).format('MMMM YYYY')
-    },
-    onChange (data) {
-      console.info('onChange', data)
-    },
-    onClickDate (data) {
-      console.info('onClickDate', data)
-    },
-    onClickDay (data) {
-      console.info('onClickDay', data)
-    },
-    onClickWorkweek (data) {
-      console.info('onClickWorkweek', data)
-    },
-    onClickHeadDay (data) {
-      console.info('onClickHeadDay', data)
-    },
-    onClickHeadWorkweek (data) {
-      console.info('onClickHeadWorkweek', data)
-    },
-    submit () {
-      this.$socket.emit('message', 'hello world')
-    },
-    refresh () {
-      this.paginate({
-        pagination: this.pagination,
-        filter: this.filter
-      })
-    },
-    async paginate (p) {
-      this.loading = true
-      var page = p.pagination
-      var data = await API.get(page.page, page.rowsPerPage, p.filter)
-      this.pagination = {
-        page: data.pagination.current_page,
-        rowsPerPage: data.pagination.per_page,
-        rowsNumber: data.pagination.total,
-        descending: false,
-        sortBy: null
-      }
-      this.filter = p.filter
-      this.data.rows = data.data
-      this.loading = false
-    },
-    action (a) {
-      console.log('branch action', a)
-      this.mode = a.action
-      if (a.action === 'create') {
-        this.clear()
-        this.dialog = true
-      } else if (a.action === 'edit') {
-        this.clear()
-        this.form = a.data
-        this.dialog = true
-      }
-    },
-    validate () {
-      var m = this.mode
-      console.log('mode', m)
-      if (m === 'create') {
-        this.save()
-      } else if (m === 'edit') {
-        this.update()
-      }
-    }
-  },
-  components: {
-    QCalendarMonth
-  },
-  computed: {
-    darkTheme () {
-      return authStore.settings.is_dark
-    },
-    headerTheme () {
-      return authStore.settings.theme_header
-    },
-    menuTheme () {
-      return authStore.settings.theme_menu
-    },
-    buttonTheme () {
-      return authStore.settings.theme_button
-    },
-    eventsMap () {
-      const map = {}
-      if (events.length > 0) {
-        events.forEach(event => {
-          ;(map[event.date] = map[event.date] || []).push(event)
-          if (event.days !== undefined) {
-            let timestamp = parseTimestamp(event.date)
-            let days = event.days
-            // add a new event for each day, skip the first one which is already added
-            while (--days > 0) {
-              timestamp = addToDate(timestamp, { day: 1 })
-              if (!map[timestamp.date]) {
-                map[timestamp.date] = []
-              }
-              map[timestamp.date].push(event)
-            }
-          }
-        })
-      }
-      // console.info(map)
-      return map
-    }
+
+function badgeClasses(event) {
+  // console.info('event', event)
+  var color = moment(event.date).isBefore(moment(), 'day') ? 'grey-3' : event.bgcolor;
+  var textColor = moment(event.date).isBefore(moment(), 'day') ? 'black' : 'white';
+  return {
+    [`text-${textColor}`]: true,
+    [`bg-${color}`]: true,
+    'q-calendar__ellipsis': true,
   }
 }
+
+const calendarRef = ref(null)
+const monthDay = ref(moment().format('MMMM YYYY'))
+function onPrev() {
+  if (calendarRef.value) {
+    calendarRef.value.prev()
+  }
+}
+function onNext() {
+  if (calendarRef.value) {
+    calendarRef.value.next()
+  }
+}
+function onMoved(data) {
+  // console.info('onMoved', data)
+  monthDay.value = ref(moment(data.date).format('MMMM YYYY'))
+}
+function onChange(data) {
+  // console.info('onChange', data)
+  appointmentMonth({
+    filter_date: {
+      start: moment(data.start).format('YYYY-MM-DD'),
+      end: moment(data.end).format('YYYY-MM-DD')
+    },
+    clinic_id: clinicId.value
+  })
+  filterDate.value = data
+}
+function onClickDate(data) {
+  console.info('onClickDate', data)
+}
+function onClickDay(data) {
+  console.info('onClickDay', data)
+}
+function onClickWorkweekdata(data) {
+  console.info('onClickWorkweek', data)
+}
+function onClickHeadDay(data) {
+  console.info('onClickHeadDay', data)
+}
+function onClickHeadWorkweek(data) {
+  console.info('onClickHeadWorkweek', data)
+}
+
+onMounted(() => {
+  appointmentToday()
+})
+
+const refresh = () => {
+  appointmentMonth({
+    filter_date: {
+      start: moment(filterDate.value.start).format('YYYY-MM-DD'),
+      end: moment(filterDate.value.end).format('YYYY-MM-DD')
+    },
+    clinic_id: clinicId.value
+  })
+  appointmentToday()
+}
+
+const clinicList = ref([])
+const clinic = ref('')
+const clinicId = ref(null)
+
+const debounceSearchClinic = debounce((val, update) => {
+  update(() => {
+    searchClinic(val)
+  })
+}, 500)
+
+const searchClinic = async (filter) => {
+  search({
+    page: 1,
+    per_row: 20,
+    filter
+  }, 'clinic')
+    .then((r) => {
+      clinicList.value = r.data.map((v) => {
+        v.label = v.name
+        v.value = v.id
+        return v
+      })
+    })
+}
+
+const selectClinic = (params) => {
+  console.log('selectClinic', params)
+  clinicId.value = params.id
+  refresh()
+}
+
+defineExpose({
+  refresh
+})
 </script>
 
 <style lang="css">

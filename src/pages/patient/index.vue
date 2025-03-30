@@ -107,7 +107,7 @@
         </q-card-section>
       </q-card>
     </q-dialog>
-    <div>
+    <div v-show="false">
       <patient-create ref="patientCreateRef" @refresh="refreshTable()" />
       <patient-view ref="patientViewRef" @refresh="refreshTable()" />
     </div>
@@ -179,20 +179,24 @@ tableDataCustom.value = {
   format_date: {
     is: true,
     name: 'format_date_of_birth',
-    index: [
-      'date_of_birth'
-    ]
+    index: 'date_of_birth'
   },
   format_link: {
     is: true,
     name: 'format_url',
-    index: []
+    index: ''
+  },
+  format_age: {
+    is: true,
+    name: 'format_age',
+    index:'date_of_birth'
   }
 }
 
 tableData.value.columns = [
   { name: 'full_name', label: 'Full Name', field: 'full_name', align: 'left' },
-  { name: 'format_date_of_birth', label: 'Date of Birth', field: 'format_date_of_birth', align: 'left' },
+  { name: 'format_age', label: 'Age', field: 'format_age', align: 'center' },
+  { name: 'format_date_of_birth', label: 'Date of Birth', field: 'format_date_of_birth', align: 'center' },
   { name: 'gender', label: 'Gender', field: 'gender', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]

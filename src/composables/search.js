@@ -1,6 +1,6 @@
 import axios from 'axios'
 import config from 'src/services/config'
-
+import { debounce } from 'lodash'
 export function useSearch() {
   
 
@@ -19,6 +19,7 @@ export function useSearch() {
   }
 
   return {
-    search
+    search,
+    debounce
   }
 }

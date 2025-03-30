@@ -10,6 +10,7 @@
       row-key="id"
       binary-state-sort
       @request="onRequest"
+      class="my-sticky-header-table"
     >
       <template v-slot:top>
         <div class="row full-width">

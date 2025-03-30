@@ -41,6 +41,7 @@ export default defineConfig((ctx) => {
     css: [
       'app.css',
       'app.scss',
+      'app.sass',
       '~@quasar/quasar-ui-qcalendar/src/css/calendar-day.scss'
     ],
 

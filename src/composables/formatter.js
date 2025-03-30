@@ -2,9 +2,11 @@
 import config from 'src/services/config'
 import _ from 'lodash'
 import moment from 'moment'
+import { ref } from 'vue'
 export function useFormatter(MODULE) {
 
   var url = config.domain + '/drive/' + MODULE + '/'
+  var mainUrl = config.main_url
 
   // Create or Update
   const patientName = (params) => {
@@ -16,10 +18,16 @@ export function useFormatter(MODULE) {
     params.full_name = params.first_name + ' ' + params.last_name
     return params
   }
+  
+  const avatar = ref(mainUrl + '/gender/')
+  const patientGender = (params) => {
+    params.avatar = params.gender === 'Male' ? avatar.value + 'Male.png' : avatar.value + 'Female.png'
+    return params
+  }
 
   const patientPicture = (params) => {
     params.format_url = {
-      url: '',
+      url: params.gender === 'Male' ? avatar.value + 'Male.png' : avatar.value + 'Female.png',
       id: 0,
       file_id: 0,
       data: {}
@@ -44,10 +52,35 @@ export function useFormatter(MODULE) {
     return params
   }
 
+
+  const patientAge = (params) => {
+    let birthDate = moment(params.date_of_birth, "YYYY-MM-DD")
+    let now = moment()
+
+    let years = now.diff(birthDate, 'years')
+    birthDate.add(years, 'years') // Move forward to match exact years
+
+    let months = now.diff(birthDate, 'months')
+    birthDate.add(months, 'months') // Move forward to match exact months
+
+    let days = now.diff(birthDate, 'days')
+
+    // Build output conditionally
+    let ageString = []
+    if (years > 0) ageString.push(`${years} year${years > 1 ? 's' : ''}`)
+    if (months > 0) ageString.push(`${months} month${months > 1 ? 's' : ''}`)
+    if (days > 0 || ageString.length === 0) ageString.push(`${days} day${days > 1 ? 's' : ''}`)
+
+    params.format_age = ageString.join(', ')
+    return params
+  }
+
   return {
     patientName,
+    patientAge,
     patientBirthdate,
     patientPicture,
+    patientGender,
     guardianName
   }
 }

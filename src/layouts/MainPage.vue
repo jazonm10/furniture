@@ -93,7 +93,7 @@
       <router-view />
     </q-page-container>
     <div v-show="false">
-      <Setting ref="settings" />
+      <setting ref="settings" />
     </div>
   </q-layout>
 </template>
@@ -200,14 +200,6 @@ export default {
     backgroundTheme () {
       return authStore.settings.theme_background
     }
-  },
-  mounted () {
-    const self = this
-    window.addEventListener('keydown', function (ev) {
-      if (ev.ctrlKey === true && ev.keyCode === 66) {
-        self.$refs.settings.show() // ctrl + b
-      }
-    })
   }
 }
 </script>

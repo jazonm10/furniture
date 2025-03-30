@@ -20,11 +20,18 @@ import { ref } from 'vue'
 import QRCodeStyling from 'qr-code-styling'
 import config from 'src/services/config'
 
+import { useAuthStore } from 'src/stores/auth'
 
 const qrContainer = ref(null)
 const qrCode = ref(null)
 
 const generate = (params) => {
+  const {
+    settings
+  } = useAuthStore()
+
+  console.log('theme_input', settings.theme_input)
+
   if (!qrCode.value) {
     var data = {
       transaction_type: 'patient',
@@ -42,15 +49,15 @@ const generate = (params) => {
         mode: 'Byte'
       },
       dotsOptions: {
-        color: '#363d9c',
+        color: settings.theme_input,
         type: 'extra-rounded'
       },
       cornersSquareOptions: {
-        color: '#363d9c',
+        color: settings.theme_input,
         type: 'extra-rounded'
       },
       cornersDotOptionsHelper: {
-        color: '#363d9c',
+        color: settings.theme_input,
         type: 'extra-rounded'
       },
       backgroundOptions: {

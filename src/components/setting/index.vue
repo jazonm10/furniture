@@ -273,7 +273,7 @@ const authStore = useAuthStore()
 import { useTheme } from 'src/composables/themes'
 
 import { useFunction } from 'src/composables/functions'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 const {
   setThemeColor,
   dark
@@ -281,6 +281,7 @@ const {
 
 const {
   model,
+  form,
   dialog,
   maximizedToggle,
   save,
@@ -308,18 +309,29 @@ model.value = {
   is_dark: authStore.settings.is_dark
 }
 
-const show = () => {
+form.value = {
+  id: authStore.settings.id,
+  theme_background: authStore.settings.theme_background,
+  theme_header: authStore.settings.theme_header,
+  theme_button: authStore.settings.theme_button,
+  theme_menu: authStore.settings.theme_menu,
+  theme_input: authStore.settings.theme_input,
+  theme_color: authStore.settings.theme_color,
+  is_dark: authStore.settings.is_dark
+}
+
+const showSetting = () => {
   dialog.value = !dialog.value
 }
 
 const selectDarkMode = (params) => {
-  model.value.is_dark = params
+  form.value.is_dark = params
   authStore.settings.is_dark = params
   setThemeColor(params, model.value)
 }
 
 const selectTheme = (index, params) => {
-  model.value[index] = params.properties
+  form.value[index] = params.properties
   authStore.settings[index] = params.properties
   setThemeColor(false, model.value)
 }
@@ -348,8 +360,12 @@ defineOptions({
   inheritAttrs: false
 })
 
-defineExpose({
-  show
+onMounted(() => {
+  window.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey === true && ev.keyCode === 66) {
+      showSetting() // ctrl + b
+    }
+  })
 })
 </script>
 

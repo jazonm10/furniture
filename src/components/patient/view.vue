@@ -125,8 +125,8 @@
                         Guardian Information
                       </div>
                       <div class="col-6 text-primary text-bold p-t text-right">
-                        <q-btn class="primary" flat
-                        :loading="loading"
+                        <q-btn class="button-theme"
+                        :loading="loading" label="Guardian"
                         icon="add" @click="addGuardian()" />
                       </div>
                     </div>
@@ -203,7 +203,6 @@
     <div v-show="false">
       <Patient ref="patient" @refresh="refreshPatientInformation" />
       <Guardian ref="guardian" @refresh="refreshGuardianInformation" />
-    
     </div>
   </div>
 </template>

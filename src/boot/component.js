@@ -6,7 +6,9 @@ export default defineBoot(async ({ app }) => {
     ServerTable: () => import('src/components/table/index.vue'),
     PatientCreate: () => import('src/components/patient/create.vue'),
     PatientView: () => import('src/components/patient/view.vue'),
-    WebCam: () => import('src/components/web-cam/index.vue')
+    PatientList: () => import('src/components/patient/patient-list.vue'),
+    WebCam: () => import('src/components/web-cam/index.vue'),
+    Setting: () => import('src/components/setting/index.vue')
   }
 
   for (const [name, componentImporter] of Object.entries(components)) {

@@ -3,10 +3,9 @@ import _ from 'lodash'
 import Helper from 'src/helper/index'
 
 import { useCRUD } from 'src/composables/crud'
+import { useFormatter } from 'src/composables/formatter'
 
 import { ref, reactive } from 'vue'
-
-import moment from 'moment'
 
 import { useQuasar } from 'quasar'
 
@@ -18,6 +17,7 @@ export function useFunction(SERVICES) {
   const $q = useQuasar()
   
   const { get, saved, savedWithFile, getCustom } = useCRUD(SERVICES)
+  const { patientAge, patientBirthdate } = useFormatter()
 
   const model = reactive({})
   
@@ -30,7 +30,7 @@ export function useFunction(SERVICES) {
   
   const pagination = ref({
     page: 1,
-    rowsPerPage: 7,
+    rowsPerPage: 12,
     rowsNumber: 100,
     descending: false,
     sortBy: null
@@ -87,7 +87,7 @@ export function useFunction(SERVICES) {
       }
       if (index === 'format_date') {
         if (value.is) {
-          params[value.name] = moment(params[value.index]).format('LL')
+          params[value.name] = patientBirthdate(params).format_date_of_birth
         }
       }
       if (index === 'format_link') {
@@ -107,6 +107,11 @@ export function useFunction(SERVICES) {
               data: m
             }
           }
+        }
+      }
+      if (index === 'format_age') {
+        if (value.is) {
+          params[value.name] = patientAge(params).format_age
         }
       }
     })
