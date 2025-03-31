@@ -69,7 +69,7 @@
                     <template v-slot:append>
                       <q-icon name="event" class="cursor-pointer">
                         <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                          <q-date v-model="form.appointment_date" >
+                          <q-date v-model="form.appointment_date" :options="disablePastDates">
                             <div class="row items-center justify-end">
                               <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError('appointment_date')" />
                             </div>
@@ -215,7 +215,7 @@ form.value = {
 
 const disablePastDates = (dateString) => {
   const today = date.formatDate(new Date(), 'YYYY/MM/DD')
-  return dateString > today // Only allow future dates
+  return dateString >= today // Only allow future dates
 }
 
 const openDialog = () => {

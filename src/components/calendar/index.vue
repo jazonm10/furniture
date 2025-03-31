@@ -187,7 +187,27 @@ const appointmentToday = async () => {
     .then((r) => {
       console.log('appointmentToday', r)
       console.log('appointmentToday', r.length)
-      emit('appointmentTotal', r.length)
+      var color = ['', 'green', 'teal', 'blue', 'indigo-10']
+      var temp = []
+      _.each(r, (value) => {
+        var patient = value.patient
+        var service = value.service
+        var clinic = value.clinic
+        value.full_name = patientName(patient).full_name
+        value.avatar = patientGender(patient).avatar
+        value.format_age = patientAge(patient).format_age
+        value.format_date_of_birth = patientBirthdate(patient).format_date_of_birth
+        value.title = patientName(patient).full_name
+        value.details = service.name
+        value.date = moment(value.appointment_date).format('YYYY-MM-DD')
+        value.bgcolor = color[clinic.id]
+        value.clinic_name = clinic.name
+        temp.push(value)
+      })
+      emit('appointmentTotal', {
+        total: r.length,
+        patient: temp
+      })
     })
 }
 

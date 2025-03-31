@@ -252,12 +252,7 @@
           <div class="row">
             <div class="col-xs-12 col-md-4 col-sm-4">
               <q-btn class="full-width text-white button-theme"
-              :loading="loading"
               label="Update" @click="save()">
-                <template v-slot:loading>
-                  <q-spinner-hourglass class="on-left"/>
-                  Loading...
-                </template>
               </q-btn>
             </div>
           </div>
