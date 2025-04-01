@@ -17,7 +17,7 @@ export function useFunction(SERVICES) {
   const $q = useQuasar()
   
   const { get, saved, savedWithFile, getCustom } = useCRUD(SERVICES)
-  const { patientAge, patientBirthdate } = useFormatter()
+  const { patientAge, patientBirthdate, patientGender } = useFormatter()
 
   const model = reactive({})
   
@@ -112,6 +112,11 @@ export function useFunction(SERVICES) {
       if (index === 'format_age') {
         if (value.is) {
           params[value.name] = patientAge(params).format_age
+        }
+      }
+      if (index === 'format_avatar') {
+        if (value.is) {
+          params[value.name] = patientGender(params).avatar
         }
       }
     })
@@ -251,6 +256,8 @@ export function useFunction(SERVICES) {
     })
   }
 
+  const totalData = ref(0)
+
   const tablePaginate = async (params) => {
     console.log('tablePaginate', params)
     var page = params.pagination
@@ -270,6 +277,7 @@ export function useFunction(SERVICES) {
           descending: false,
           sortBy: null
         }
+        totalData.value = res.total
       })
   }
 
@@ -297,6 +305,9 @@ export function useFunction(SERVICES) {
       })
   }
 
+  const tableGridView = ref(false)
+  const tableGridViewList = ref([])
+
   return {
     model,
     form,
@@ -321,6 +332,9 @@ export function useFunction(SERVICES) {
     clear,
     createNew,
     refresh,
-    refreshList
+    refreshList,
+    totalData,
+    tableGridView,
+    tableGridViewList
   }
 }

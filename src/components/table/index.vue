@@ -11,13 +11,14 @@
       binary-state-sort
       @request="onRequest"
       class="my-sticky-header-table"
+      :grid="tableGridView"
     >
       <template v-slot:top>
         <div class="row full-width">
-          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
-            <q-btn icon="add" class="full-width button-theme" :label="title" @click="action('create', [])" />
-          </div>
           <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;" >
+            <div class="col-md-6 text-h5 text-primary">
+              <i v-if="messageHeader">{{ messageHeader }}</i>
+            </div>
           </div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <q-input outlined dense debounce="300" :dark="dark" v-model="filter">
@@ -27,6 +28,44 @@
               <template v-slot:prepend>
               </template>
             </q-input>
+          </div>
+          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
+            <!-- <q-btn style="padding: 7px; margin: 1px;" icon="add" class="full-width button-theme" :label="title" @click="action('create', [])" /> -->
+            <q-btn-dropdown style="padding: 1px; margin: 1px;"
+              icon="add"
+              class="button-theme full-width"
+              :label="title"
+              split
+              @click="action('create', [])"
+            >
+              <q-list>
+                <q-item clickable v-close-popup @click="onItemClick">
+                  <q-item-section avatar>
+                    <q-avatar icon="folder" color="primary" text-color="white" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label>Photos</q-item-label>
+                    <q-item-label caption>February 22, 2016</q-item-label>
+                  </q-item-section>
+                  <q-item-section side>
+                    <q-icon name="info" color="amber" />
+                  </q-item-section>
+                </q-item>
+
+                <q-item clickable v-close-popup @click="onItemClick">
+                  <q-item-section avatar>
+                    <q-avatar icon="assignment" color="secondary" text-color="white" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label>Vacation</q-item-label>
+                    <q-item-label caption>February 22, 2016</q-item-label>
+                  </q-item-section>
+                  <q-item-section side>
+                    <q-icon name="info" color="amber" />
+                  </q-item-section>
+                </q-item>
+              </q-list>
+            </q-btn-dropdown>
           </div>
         </div>
       </template>
@@ -69,6 +108,51 @@
           </q-td>
         </q-tr>
       </template>
+      <template v-slot:item="props">
+        <div
+          class="q-pa-xs col-xs-12 col-sm-6 col-md-4 col-lg-3 grid-style-transition"
+          :style="props.selected ? 'transform: scale(0.95);' : ''"
+        >
+          <q-card :class="props.selected ? 'bg-grey-2' : ''">
+            <q-item>
+              <q-item-section avatar>
+                <q-avatar rounded>
+                  <img :src="props.row.avatar">
+                </q-avatar>
+              </q-item-section>
+              <q-item-section>
+                <q-item-label>{{ props.row.full_name }}</q-item-label>
+                <q-item-label caption>
+                  <!-- {{ props.row.format_date_of_birth }} | <label class="text-primary">{{ props.row.format_age }}</label> -->
+                </q-item-label>
+              </q-item-section>
+            </q-item>
+            <q-separator />
+            <q-list dense style="padding-top: 5px;">
+              <q-item style="margin: 0px;" >
+                <q-item-section>
+                  <div class="full-width" v-for="col in props.cols" :key="col.name">
+                    <div class="row" v-if="tableGridViewList.includes(col.name)">
+                      <div class="col-3">
+                        {{ col.label }}
+                      </div>
+                      <div class="col-9 text-right">
+                        {{ col.value }}
+                      </div>
+                    </div>
+                  </div>
+                </q-item-section>
+              </q-item>
+              <q-item style="padding: 10px; padding-top: 5px;">
+                <q-item-section>
+                  <q-btn class="button-theme text-white" label="View Details" size="md" @click="action('edit', props.row)">
+                  </q-btn>
+                </q-item-section>
+              </q-item>
+            </q-list>
+          </q-card>
+        </div>
+      </template>
     </q-table>
   </div>
 </template>
@@ -90,8 +174,11 @@ const {
   title,
   data,
   loading,
-  pagination
-} = defineProps(['title', 'data', 'loading', 'pagination'])
+  pagination,
+  messageHeader,
+  tableGridView,
+  tableGridViewList
+} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList'])
 
 const serverPagination = computed({
   get: () => pagination,

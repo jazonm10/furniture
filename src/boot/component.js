@@ -4,6 +4,7 @@ export default defineBoot(async ({ app }) => {
   // Manually list the components you want to auto-import
   const components = {
     ServerTable: () => import('src/components/table/index.vue'),
+    PatientTable: () => import('src/components/table/patient.vue'),
     PatientCreate: () => import('src/components/patient/create.vue'),
     PatientView: () => import('src/components/patient/view.vue'),
     PatientList: () => import('src/components/patient/patient-list.vue'),

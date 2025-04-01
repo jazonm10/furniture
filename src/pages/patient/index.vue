@@ -1,6 +1,6 @@
 <template>
   <div>
-    <server-table
+    <patient-table
       :title="'Patient'"
       :data="{
         rows: tableData.rows,
@@ -10,6 +10,9 @@
       @action="patientAction"
       :loading="loading"
       :pagination="pagination"
+      :messageHeader="messageHeader"
+      :tableGridView="tableGridView"
+      :tableGridViewList="tableGridViewList"
     />
     <q-dialog
       v-model="dialog"
@@ -118,7 +121,7 @@
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 const {
   model,
@@ -134,12 +137,34 @@ const {
   save,
   tablePaginate,
   clearError,
-  refresh
+  refresh,
+  totalData,
+  tableGridView,
+  tableGridViewList
 } = useFunction('patient')
+
+tableGridView.value = true
+tableGridViewList.value = [
+  'format_age',
+  'format_date_of_birth',
+  'gender'
+]
 
 const {
   dark
 } = useTheme()
+
+const messageHeader = computed(() => {
+  return `You have ${totalData.value} patients on your record.`
+})
+
+pagination.value = {
+  page: 1,
+  rowsPerPage: 12,
+  rowsNumber: 100,
+  descending: false,
+  sortBy: null
+}
 
 model.value = {
   nickname: '',
@@ -190,13 +215,19 @@ tableDataCustom.value = {
     is: true,
     name: 'format_age',
     index:'date_of_birth'
+  },
+  format_avatar: {
+    is: true,
+    name: 'format_avatar',
+    index:'avatar'
   }
 }
 
 tableData.value.columns = [
   { name: 'full_name', label: 'Full Name', field: 'full_name', align: 'left' },
+  { name: 'avatar', label: 'Avatar', field: 'avatar', align: 'left' },
   { name: 'format_age', label: 'Age', field: 'format_age', align: 'center' },
-  { name: 'format_date_of_birth', label: 'Date of Birth', field: 'format_date_of_birth', align: 'center' },
+  { name: 'format_date_of_birth', label: 'Birthday', field: 'format_date_of_birth', align: 'center' },
   { name: 'gender', label: 'Gender', field: 'gender', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]

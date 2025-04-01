@@ -28,6 +28,7 @@
         <q-card-section>
           <q-card flat>
             <q-tabs
+              :keep-alive="true"
               v-model="tab"
               dense
               class="text-grey"
@@ -45,7 +46,7 @@
 
             <q-separator />
 
-            <q-tab-panels v-model="tab" animated>
+            <q-tab-panels v-model="tab" animated :keep-alive="true">
               <q-tab-panel name="patient">
                 <div class="row">
                   <div class="col-md-6 col-sm-12 col-xs-12">

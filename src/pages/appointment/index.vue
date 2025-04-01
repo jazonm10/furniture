@@ -18,22 +18,19 @@
       <div class="col-md-4 col-xs-12 col-sm-12" style="padding: 5px 5px 5px 0px;">
         <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
           <q-tabs
-            v-model="appointmentTab"
+            v-model="appointmentServingTab"
             class="header-theme text-white"
-            align="justify"
-            narrow-indicator
+            align="left"
           >
             <q-tab name="now_serving" label="Now Serving" />
             <q-tab name="served" label="Served" />
             <q-tab name="cancelled" label="Cancelled" />
           </q-tabs>
 
-          <q-separator />
-
-          <q-tab-panels v-model="appointmentTab" animated class="">
+          <q-tab-panels v-model="appointmentServingTab" animated>
             <q-tab-panel name="now_serving">
               <q-scroll-area style="height: 30vh;">
-                <q-list bordered>
+                <q-list separator>
                   <q-item v-for="(value, index) in patientToday.serving" :key="index" clickable v-ripple >
                     <q-item-section avatar>
                       <q-avatar rounded>
@@ -103,36 +100,44 @@
             </q-tab-panel>
           </q-tab-panels>
         </q-card>
-        
-        <q-card class="my-card" style="margin: 5px 5px 5px 0px;">
-          <q-card-section class="header-theme text-white">
-            <div style="font-size: 14px; font-weight: 500; line-height: 1.715em;">TODAYS PATIENT</div>
-          </q-card-section>
 
-          <q-separator />
-          <q-scroll-area style="height: 30vh;">
-            <q-list bordered>
-              <q-item v-for="(value, index) in patientToday.pending" :key="index" >
-                <q-item-section avatar>
-                  <q-avatar rounded>
-                    <img :src="value.avatar">
-                  </q-avatar>
-                </q-item-section>
-                <q-item-section>
-                  <q-item-label>{{ value.full_name }}</q-item-label>
-                  <q-item-label caption>
-                    {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
-                  </q-item-label>
-                </q-item-section>
-                <q-item-section side>
-                  <q-btn-group>
-                    <q-btn icon="check" color="positive" @click="action('SERVING', value)" />
-                    <q-btn icon="close" color="negative" @click="action('CANCELLED', value)" />
-                  </q-btn-group>
-                </q-item-section>
-              </q-item>
-            </q-list>
-          </q-scroll-area>
+        <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
+          <q-tabs
+            v-model="appointmentTodayPatientTab"
+            class="header-theme text-white"
+            align="left"
+            :breakpoint="400"
+          >
+            <q-tab name="todays_patient" label="Todays Patient" />
+          </q-tabs>
+
+          <q-tab-panels v-model="appointmentTodayPatientTab" animated>
+            <q-tab-panel name="todays_patient">
+              <q-scroll-area style="height: 30vh;">
+                <q-list separator>
+                  <q-item v-for="(value, index) in patientToday.pending" :key="index" >
+                    <q-item-section avatar>
+                      <q-avatar rounded>
+                        <img :src="value.avatar">
+                      </q-avatar>
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label>{{ value.full_name }}</q-item-label>
+                      <q-item-label caption>
+                        {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
+                      </q-item-label>
+                    </q-item-section>
+                    <q-item-section side>
+                      <q-btn-group>
+                        <q-btn icon="check" color="positive" @click="action('SERVING', value)" />
+                        <q-btn icon="close" color="negative" @click="action('CANCELLED', value)" />
+                      </q-btn-group>
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-scroll-area>
+            </q-tab-panel>
+          </q-tab-panels>
         </q-card>
       </div>
     </div>
@@ -163,7 +168,9 @@ import { ref } from 'vue'
 
 const createAppointmentRef = ref(null)
 
-const appointmentTab = ref('now_serving')
+const appointmentServingTab = ref('now_serving')
+const appointmentTodayPatientTab = ref('todays_patient')
+
 
 const createAppointment = () => {
   createAppointmentRef.value.openDialog()
@@ -263,8 +270,11 @@ const action = (mode, data) => {
 }
 </script>
 
-<style lang="css">
+<style lang="css" scoped>
 .error-border.q-field--outlined .q-field__control:before {
   border: 3px red solid;
+}
+.q-tab-panel {
+  padding: 0px !important;
 }
 </style>
