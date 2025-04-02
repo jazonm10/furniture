@@ -14,6 +14,14 @@
         <q-toolbar-title>
           {{ getSettings.name }}
         </q-toolbar-title>
+        <q-input dense class="bg-white" color="primary" label-color="primary" outlined v-model="text" label="Search Patient" @click="viewPatient()">
+          <template v-slot:append>
+            <q-icon name="search" color="primary" />
+          </template>
+        </q-input>
+        <q-btn flat round icon="notifications" />
+        <q-btn flat round icon="chat" />
+        <!-- <q-btn flat round icon="notifications" @click="toggleRightDrawer" /> -->
       </q-toolbar>
     </q-header>
 
@@ -94,6 +102,7 @@
     </q-page-container>
     <div v-show="false">
       <setting ref="settings" />
+      <patient-list ref="patientListRef" :isSelected="false" />
     </div>
   </q-layout>
 </template>
@@ -139,6 +148,9 @@ export default {
     }
   },
   methods: {
+    viewPatient () {
+      this.$refs.patientListRef.openDialog()
+    },
     logout () {
       this.$q.dialog({
         title: 'Confirmation',
@@ -185,20 +197,8 @@ export default {
     darkTheme () {
       return authStore.settings.is_dark
     },
-    headerTheme () {
-      return authStore.settings.theme_header
-    },
-    menuTheme () {
-      return authStore.settings.theme_menu
-    },
-    buttonTheme () {
-      return authStore.settings.theme_button
-    },
     inputTheme () {
       return authStore.settings.theme_input
-    },
-    backgroundTheme () {
-      return authStore.settings.theme_background
     }
   }
 }

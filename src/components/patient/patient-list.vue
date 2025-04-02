@@ -60,7 +60,7 @@
                         {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
                       </q-item-label>
                     </q-item-section>
-                    <q-item-section side>
+                    <q-item-section side v-if="isSelected">
                       <q-btn stlye="min-width: 100px;" class="button-theme"
                       label="Select" @click="selectedPatient(value)" />
                     </q-item-section>
@@ -91,6 +91,10 @@ import { ref, onMounted } from 'vue'
 import { debounce } from 'lodash'
 
 const emit = defineEmits(['selectedPatient'])
+
+const {
+  isSelected
+} = defineProps(['isSelected'])
 
 const {
   model,

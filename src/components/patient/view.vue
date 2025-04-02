@@ -164,6 +164,7 @@
               </q-tab-panel>
 
               <q-tab-panel name="medical_record">
+                <MedicalRecord  />
               </q-tab-panel>
 
               <q-tab-panel name="appointment">
@@ -212,6 +213,7 @@
 
 import Guardian from 'src/components/patient/guardian.vue'
 import Patient from 'src/components/patient/patient.vue'
+import MedicalRecord from 'src/components/patient/medical-record.vue'
 
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'

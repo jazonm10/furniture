@@ -142,7 +142,7 @@
       </div>
     </div>
     <div class="row" v-show="false">
-      <CreateAppointment ref="createAppointmentRef" @refresh="refreshAppointment" />
+      <appointment-create ref="createAppointmentRef" @refresh="refreshAppointment"/>
     </div>
   </div>
 </template>
@@ -155,7 +155,6 @@
 // const authStore = useAuthStore()
 
 import Calendar from 'src/components/calendar/index'
-import CreateAppointment from 'src/pages/appointment/create'
 import { useCreateUpdate } from 'src/composables/create-update'
 
 const {
