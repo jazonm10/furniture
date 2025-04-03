@@ -14,7 +14,7 @@
         <q-toolbar-title>
           {{ getSettings.name }}
         </q-toolbar-title>
-        <q-input dense class="bg-white" color="primary" label-color="primary" outlined v-model="text" label="Search Patient" @click="viewPatient()">
+        <q-input style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary" label-color="primary" outlined v-model="text" label="Search Patient" @click="viewPatient()">
           <template v-slot:append>
             <q-icon name="search" color="primary" />
           </template>
