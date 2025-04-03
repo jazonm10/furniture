@@ -74,10 +74,11 @@ export function useTheme() {
   }
 
   const setThemeColor = (params, model) => {
-    console.log('setThemeColor', params)
+    // console.log('setThemeColor', params)
     if (params) {
       setDarkThemeColor()
     } else {
+      console.log('setThemeColor', model)
       document.documentElement.style.setProperty('--button-theme', model.theme_button)
       document.documentElement.style.setProperty('--header-theme', model.theme_header)
       document.documentElement.style.setProperty('--input-theme', model.theme_input)

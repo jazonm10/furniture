@@ -26,7 +26,7 @@
 
     <div style="margin: 10px;">
       <q-card class="my-card full-width" >
-        <div class="row header-theme text-white" style="padding: 5px;">
+        <div class="row header-theme" style="padding: 5px;">
           <div class="col-4 text-bold text-h4 q-pl-md  q-pt-xs">
             {{ monthDay }}
           </div>

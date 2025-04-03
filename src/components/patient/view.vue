@@ -65,7 +65,7 @@
                                 Patient Information
                               </div>
                               <div class="col-6 text-right">
-                                <q-btn class="primary" flat outlined
+                                <q-btn class="button-theme" flat outlined
                                 :loading="loading"
                                 icon="edit" @click="editPatient(form)" />
                               </div>

@@ -2,7 +2,7 @@ import { defineStore, acceptHMRUpdate } from 'pinia'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: '',
+    user: {},
     token: '',
     permission: [],
     settings: {

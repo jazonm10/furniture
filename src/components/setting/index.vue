@@ -251,7 +251,7 @@
         <q-card-section class="q-pt-none text-left">
           <div class="row">
             <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn class="full-width text-white button-theme"
+              <q-btn class="full-width button-theme"
               label="Update" @click="save()">
               </q-btn>
             </div>
@@ -269,6 +269,9 @@ import { useTheme } from 'src/composables/themes'
 
 import { useFunction } from 'src/composables/functions'
 import { ref, onMounted } from 'vue'
+
+import Helper from 'src/helper/index'
+
 const {
   setThemeColor,
   dark
@@ -326,8 +329,13 @@ const selectDarkMode = (params) => {
 }
 
 const selectTheme = (index, params) => {
+  console.log('selectTheme', index, params)
   form.value[index] = params.properties
+  model.value[index] = params.properties
   authStore.settings[index] = params.properties
+  if (index === 'theme_input') {
+    Helper.setInputThemeColor(params.properties)
+  }
   setThemeColor(false, model.value)
 }
 

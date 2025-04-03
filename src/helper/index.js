@@ -82,9 +82,9 @@ export default {
       return {
         darkModeHeaderStyle: '',
         darkModeDrawerStyle: 'background: rgba(8,64,101,1);',
-        darkModeMenuButtonStyle: 'border-radius: 5px; margin: 10px; background: rgba(255, 255, 255, 0);',
+        darkModeMenuButtonStyle: '',
         darkModeMenuInnerButtonStyle: 'border-radius: 10px; margin: 10px;',
-        darkModeMenuButtonClass: 'text-white',
+        darkModeMenuButtonClass: '',
         darkModeContainerStyle: 'background: #fafafa;',
         darkModeProfileStyle: 'border-radius: 10px; border: #fafafa solid 3px; background: #fafafa;',
         darkModeButtonStyle: 'border-radius: 7px; background: #fafafa',
