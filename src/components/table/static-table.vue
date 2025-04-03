@@ -1,6 +1,6 @@
 <template>
   <div style="padding: 10px;">
-    <q-table
+    <q-table flat
       :dark="dark"
       :rows="data.rows"
       :columns="data.columns"
@@ -9,12 +9,12 @@
       v-model:pagination="pagination"
       row-key="id"
       binary-state-sort
-      class="my-sticky-header-table"
+      class="static-header-table"
     >
       <template v-slot:top>
         <div class="row full-width">
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
-            <div class="col-md-6 text-h5 text-primary">
+            <div v-if="false" class="col-md-6 text-h5 text-primary">
               <i v-if="messageHeader">{{ messageHeader }}</i>
             </div>
           </div>
@@ -161,7 +161,7 @@ const {
 
 const pagination = ref({
   page: 1,
-  rowsPerPage: 12,
+  rowsPerPage: 7,
   rowsNumber: 100,
   descending: false,
   sortBy: null
