@@ -122,7 +122,7 @@ export default {
       var profile = user.profile
       user.full_name = profile.first_name + ' ' + profile.last_name
       user.format_url = {
-        url: '',
+        url: config.main_url + '/placeholder.jpg',
         id: 0,
         file_id: 0,
         data: {}

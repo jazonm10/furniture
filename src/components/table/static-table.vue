@@ -102,14 +102,14 @@
                   <div class="" style="width: 250px;">
                     <q-list separator :dark="dark" flat style="min-width: 200px;" >
                       <q-item
-                      v-for="(data, index) in props.row.button"
+                      v-for="(button, index) in props.row.button"
                       :key="index"
-                      clickable v-close-popup @click="action(data.action, props.row)">
+                      clickable v-close-popup @click="action(button.action, props.row)">
                         <q-item-section avatar>
-                          <q-avatar size="40px" rounded class="button-theme" :icon="data.icon"/>
+                          <q-avatar size="40px" rounded class="button-theme" :icon="button.icon"/>
                         </q-item-section>
                         <q-item-section style="font-size: 15px;" class="">
-                          {{ data.label }}
+                          {{ button.label }}
                         </q-item-section>
                       </q-item>
                     </q-list>
@@ -162,7 +162,7 @@ const {
 const pagination = ref({
   page: 1,
   rowsPerPage: 7,
-  // rowsNumber: 100,
+  rowsNumber: 100,
   descending: false,
   sortBy: null
 })

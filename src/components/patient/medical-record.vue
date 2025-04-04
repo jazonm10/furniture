@@ -156,6 +156,7 @@ const {
   dialog,
   maximizedToggle,
   error,
+  clear,
   clearError,
   saveWithFile
 } = useFunction('patient-medical-record')
@@ -220,13 +221,25 @@ const list = async (id) => {
       console.log('list list list', r)
       rows.value = r.map((v) => {
         v.format_date_of_record = moment(v.date_of_record).format('MM-DD-YYYY')
+        v.file_count = _.size(v.media) ? _.size(v.media) : 'N/A'
+        v.button_mode = 2
+        var button = []
+        button.push({
+          label: 'View',
+          icon: 'visibility',
+          color: 'primary',
+          action: 'view'
+        })
+        button.push({
+          label: 'View File',
+          icon: 'folder',
+          color: 'primary',
+          action: 'view-file'
+        })
+        v.button = button
         return v
       })
     })
-}
-
-const addMedicalRecord = () => {
-  dialog.value = true
 }
 
 const refresh = () => {
@@ -249,13 +262,17 @@ const columns = ref([
   { name: 'title', label: 'Name of Record', field: 'title', align: 'left' },
   { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center', 
   sortable: true, sortMethod: (a, b) => a - b, format: (val) => new Date(val).toLocaleDateString() },
-  { name: 'format_age', label: 'File', field: 'format_age', align: 'center' },
+  { name: 'file_count', label: 'File', field: 'file_count', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
 
 const action = (params) => {
+  clear()
   if (params.action === 'create') {
-    addMedicalRecord()
+    dialog.value = true
+  } else if (params.action === 'edit') {
+    form.value = params.data
+    dialog.value = true
   }
 }
 

@@ -33,8 +33,8 @@
     <q-list
       style="padding-top: 0px;"
       class="">
-        <div class="row text-white" style="height: 270px; padding-top: 20px;">
-          <div class="col-12 text-center" style="padding-bottom: 10px;">
+        <div class="row text-white" style="height: 260px; padding-top: 20px;">
+          <div class="col-12 text-center" style="padding-bottom: 0px;">
             <q-avatar size="180px" class="shadow-10">
               <img :src="user.format_url.url" >
             </q-avatar>
