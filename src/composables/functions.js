@@ -205,7 +205,13 @@ export function useFunction(SERVICES) {
   const saveWithFile = async (isDialog = true) => {
     const formData = new FormData()
     _.each(form.value, (value, index) => {
-      formData.append(index, value)
+      if (index === 'files') {
+        _.each(value, (files) => {
+          formData.append('files[]', files)
+        })
+      } else {
+        formData.append(index, value)
+      }
     })
     return savedWithFile(formData, form.value.id)
       .then((res) => {

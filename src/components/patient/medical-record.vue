@@ -95,6 +95,25 @@
             <div class="col-12" style="padding: 3px;">
               <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.notes" label="Notes" :class="error.notes ? 'error-border' : ''" @update:model-value="clearError('notes')" />
             </div>
+            <div class="col-12" style="padding: 3px;">
+              <q-file :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                v-model="files"
+                label="Attach files"
+                use-chips
+                counter
+                multiple
+                clearable
+                outlined
+                append
+                accept=".jpg, .pdf, image/*"
+                hint="Accept only [.jpg, .pdf, image/*]"
+                @update:model-value="selectedFile" 
+              >
+                <template v-slot:prepend>
+                  <q-icon name="attach_file" />
+                </template>
+              </q-file>
+            </div>
           </div>
         </q-card-section>
 
@@ -103,10 +122,8 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn v-if="api" class="full-width button-theme"
-              :label="mode === 'create' ? 'Save' : 'Update'" @click="saveMedicalRecord()" />
-              <q-btn v-if="!api" class="full-width button-theme"
-              label="Add" @click="saveMedicalRecord()" />
+              <q-btn class="full-width button-theme"
+              label="Save" @click="saveMedicalRecord()" />
             </div>
           </div>
         </q-card-section>
@@ -121,10 +138,17 @@ import { useSearch } from 'src/composables/search'
 import moment from 'moment'
 
 import { useFunction } from 'src/composables/functions'
+import { useTheme } from 'src/composables/themes'
+
+import _ from 'lodash'
 
 const {
   search
 } = useSearch()
+
+const {
+  dark
+} = useTheme()
 
 const {
   model,
@@ -133,7 +157,7 @@ const {
   maximizedToggle,
   error,
   clearError,
-  save
+  saveWithFile
 } = useFunction('patient-medical-record')
 
 const rows = ref([])
@@ -151,7 +175,8 @@ model.value = {
   respiratory_rate: '',
   blood_pressure: '',
   head_size: '',
-  age: ''
+  age: '',
+  files: []
 }
 
 form.value = {
@@ -167,7 +192,18 @@ form.value = {
   respiratory_rate: '',
   blood_pressure: '',
   head_size: '',
-  age: ''
+  age: '',
+  files: []
+}
+
+const files = ref([])
+
+const selectedFile = (d) => {
+  form.value.files = []
+  _.each(d, (v) => {
+    console.log('file', v)
+    form.value.files.push(v)
+  })
 }
 
 const patientId = ref(0)
@@ -181,9 +217,9 @@ const list = async (id) => {
     per_row: 100
   }, 'patient-medical-record')
     .then((r) => {
-      console.log('list list list', r.data)
-      rows.value = r.data.map((v) => {
-        v.format_date_of_record = moment(v.date_of_record).format('LL')
+      console.log('list list list', r)
+      rows.value = r.map((v) => {
+        v.format_date_of_record = moment(v.date_of_record).format('MM-DD-YYYY')
         return v
       })
     })
@@ -198,7 +234,7 @@ const refresh = () => {
 }
 
 const saveMedicalRecord = async () => {
-  save()
+  saveWithFile(true)
     .then((res) => {
       console.log('res', res.status)
       if (res.status === 201) {
@@ -211,7 +247,8 @@ const saveMedicalRecord = async () => {
 
 const columns = ref([
   { name: 'title', label: 'Name of Record', field: 'title', align: 'left' },
-  { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center' },
+  { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center', 
+  sortable: true, sortMethod: (a, b) => a - b, format: (val) => new Date(val).toLocaleDateString() },
   { name: 'format_age', label: 'File', field: 'format_age', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
