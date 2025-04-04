@@ -145,7 +145,7 @@
               </q-item>
               <q-item style="padding: 10px; padding-top: 5px;">
                 <q-item-section>
-                  <q-btn class="button-theme text-white" label="View Details" size="md" @click="action('edit', props.row)">
+                  <q-btn class="button-theme" label="View Details" size="md" @click="action('edit', props.row)">
                   </q-btn>
                 </q-item-section>
               </q-item>

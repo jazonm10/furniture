@@ -162,7 +162,7 @@ const {
 const pagination = ref({
   page: 1,
   rowsPerPage: 7,
-  rowsNumber: 100,
+  // rowsNumber: 100,
   descending: false,
   sortBy: null
 })

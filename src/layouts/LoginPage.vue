@@ -59,6 +59,8 @@
 </template>
 
 <script>
+import _ from 'lodash'
+import config from 'src/services/config'
 import Helper from 'src/helper/index'
 import User from 'src/services/user/index'
 import Setting from 'src/services/setting/index'
@@ -66,6 +68,7 @@ import { useSettingStore } from 'src/stores/settings'
 import { useAuthStore } from 'src/stores/auth'
 const settingStore = useSettingStore()
 const authStore = useAuthStore()
+const url = config.domain + '/drive/profile/'
 
 import { useTheme } from 'src/composables/themes'
 const {
@@ -104,7 +107,7 @@ export default {
           console.log('auth', res.data.token)
           console.log('auth', res.data.user)
           authStore.setToken(res.data.token)
-          authStore.setUser(res.data.user)
+          authStore.setUser(this.formatUser(res.data.user))
           this.$router.replace('/dashboard')
           this.defaultThemeColor()
         })
@@ -114,6 +117,26 @@ export default {
             Helper.errMessage('Some field is required.')
           }
         })
+    },
+    formatUser (user) {
+      var profile = user.profile
+      user.full_name = profile.first_name + ' ' + profile.last_name
+      user.format_url = {
+        url: '',
+        id: 0,
+        file_id: 0,
+        data: {}
+      }
+      if (!_.isEmpty(profile.media)) {
+        var m = profile.media[0]
+        user.format_url = {
+          url: url + m.id + '/' + m.file_name,
+          id: profile.id,
+          file_id: m.id,
+          data: m
+        }
+      }
+      return user
     },
     async setting () {
       Setting.get()

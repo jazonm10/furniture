@@ -37,7 +37,7 @@
               })" />
             </div>
             <div class="col-12">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="filter" @update:model-value="debounceSearch" />
+              <q-input label="Seach Patient" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="filter" @update:model-value="debounceSearch" />
             </div>
             <div class="col-12">
               <q-scroll-area style="height: 60vh;">

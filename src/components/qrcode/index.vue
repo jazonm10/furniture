@@ -5,7 +5,7 @@
         <div id="canvas" style="width: 200px;" ref="qrContainer"></div>
       </div>
       <div class="col-12  flex flex-center" style="padding-top: 20px;">
-        <q-btn-group push class="text-white button-theme">
+        <q-btn-group push class="button-theme">
           <q-btn push label="Download" icon="download" @click="download()"/>
           <q-btn push label="Send Email" icon="email" />
         </q-btn-group>

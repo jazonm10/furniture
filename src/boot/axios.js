@@ -15,10 +15,10 @@ axios.interceptors.request.use((config) => {
 )
 
 axios.interceptors.response.use((response) => {
-  console.log('axios response ====> ', response)
+  // console.log('axios response ====> ', response)
   return response
 }, function (error) {
-  console.log('axios error ====> ', error.status)
+  // console.log('axios error ====> ', error.status)
   if (error.status === 401) {
     Helper.sessionExpire()
   }

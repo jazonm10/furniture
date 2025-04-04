@@ -6,7 +6,7 @@
         <i v-else>You have no appointment today.</i>
       </div>
       <div class="col-md-6 text-right">
-        <q-btn class="text-white button-theme"
+        <q-btn class="button-theme"
         label="Add Appointment" @click="createAppointment()">
         </q-btn>
       </div>
@@ -19,7 +19,7 @@
         <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
           <q-tabs
             v-model="appointmentServingTab"
-            class="header-theme text-white"
+            class="header-theme"
             align="left"
           >
             <q-tab name="now_serving" label="Now Serving" />
@@ -104,7 +104,7 @@
         <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
           <q-tabs
             v-model="appointmentTodayPatientTab"
-            class="header-theme text-white"
+            class="header-theme"
             align="left"
             :breakpoint="400"
           >
