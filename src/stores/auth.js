@@ -6,10 +6,16 @@ export const useAuthStore = defineStore('auth', {
     token: '',
     permission: [],
     settings: {
-      theme_header: '',
-      theme_menu: '',
-      theme_button: '',
-      theme_input: '',
+      theme_header: null,
+      theme_header_text: null,
+      theme_menu: null,
+      theme_menu_text: null,
+      theme_button: null,
+      theme_button_text: null,
+      theme_input: null,
+      theme_color: null,
+      theme_component_header: null,
+      theme_component_header_text: null,
       is_dark: false
     }
   }),
@@ -49,9 +55,15 @@ export const useAuthStore = defineStore('auth', {
       this.permission = []
       this.settings = {
         theme_header: null,
+        theme_header_text: null,
         theme_menu: null,
+        theme_menu_text: null,
         theme_button: null,
+        theme_button_text: null,
         theme_input: null,
+        theme_color: null,
+        theme_component_header: null,
+        theme_component_header_text: null,
         is_dark: false
       }
     }

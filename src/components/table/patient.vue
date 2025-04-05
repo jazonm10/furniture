@@ -16,7 +16,7 @@
       <template v-slot:top>
         <div class="row full-width">
           <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;" >
-            <div class="col-md-6 text-h5 text-primary">
+            <div class="col-md-6 text-h5 header-label-theme">
               <i v-if="messageHeader">{{ messageHeader }}</i>
             </div>
           </div>

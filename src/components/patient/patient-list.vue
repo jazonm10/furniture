@@ -10,18 +10,18 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
       :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Patient Directory
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
-            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
+            <q-tooltip v-if="maximizedToggle" content-class="bg-white label-theme">Minimize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
-            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
+            <q-tooltip v-if="!maximizedToggle" content-class="bg-white label-theme">Maximize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+            <q-tooltip content-class="bg-white label-theme">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
         <q-separator :dark="dark"/>

@@ -10,7 +10,7 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 30vw;"
       :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Create Appointment
           </q-toolbar-title>

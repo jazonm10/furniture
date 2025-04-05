@@ -26,7 +26,7 @@
 
     <div style="margin: 10px;">
       <q-card class="my-card full-width" >
-        <div class="row header-theme" style="padding: 5px;">
+        <div class="row component-header-theme" style="padding: 5px;">
           <div class="col-4 text-bold text-h4 q-pl-md  q-pt-xs">
             {{ monthDay }}
           </div>
@@ -96,7 +96,7 @@
                   <q-icon v-if="event?.icon" :name="event.icon" class="q-mr-xs"></q-icon>
                   <div class="title q-calendar__ellipsis" style="font-size: 14px;">
                     {{ event.title}}
-                    <q-tooltip class="bg-white text-primary" style="min-width: 250px; border: 1px solid #000;">
+                    <q-tooltip class="bg-white label-theme" style="min-width: 250px; border: 1px solid #000;">
                       <q-list>
                         <q-item clickable v-ripple >
                           <q-item-section avatar>
@@ -134,7 +134,6 @@
 import _ from 'lodash'
 
 import {
-  QCalendarMonth,
   today
 } from '@quasar/quasar-ui-qcalendar'
 import '@quasar/quasar-ui-qcalendar/index.css'

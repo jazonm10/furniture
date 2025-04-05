@@ -49,15 +49,15 @@ const generate = (params) => {
         mode: 'Byte'
       },
       dotsOptions: {
-        color: settings.theme_input,
+        color: settings.theme_color,
         type: 'extra-rounded'
       },
       cornersSquareOptions: {
-        color: settings.theme_input,
+        color: settings.theme_color,
         type: 'extra-rounded'
       },
       cornersDotOptionsHelper: {
-        color: settings.theme_input,
+        color: settings.theme_color,
         type: 'extra-rounded'
       },
       backgroundOptions: {

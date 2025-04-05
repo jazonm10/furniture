@@ -6,12 +6,15 @@ export default defineBoot(async ({ app }) => {
     ServerTable: () => import('src/components/table/index.vue'),
     PatientTable: () => import('src/components/table/patient.vue'),
     StaticTable: () => import('src/components/table/static-table.vue'),
+    FileTable: () => import('src/components/table/file-table.vue'),
+    FileManagement: () => import('src/components/file-management/index.vue'),
     PatientCreate: () => import('src/components/patient/create.vue'),
     PatientView: () => import('src/components/patient/view.vue'),
     AppointmentCreate: () => import('src/components/appointment/create.vue'),
     PatientList: () => import('src/components/patient/patient-list.vue'),
     WebCam: () => import('src/components/web-cam/index.vue'),
-    Setting: () => import('src/components/setting/index.vue')
+    Setting: () => import('src/components/setting/index.vue'),
+    FileUpload: () => import('src/components/file-upload/index.vue')
   }
 
   for (const [name, componentImporter] of Object.entries(components)) {

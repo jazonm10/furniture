@@ -37,18 +37,18 @@ export default {
       })
     }
 
-    if (Helper.has_permission([
-      { name: 'menu user' }
-    ])) {
-      d.push({
-        name: 'User',
-        props: {
-          icon: 'people',
-          link: '/user'
-        },
-        item: []
-      })
-    }
+    // if (Helper.has_permission([
+    //   { name: 'menu user' }
+    // ])) {
+    //   d.push({
+    //     name: 'User',
+    //     props: {
+    //       icon: 'people',
+    //       link: '/user'
+    //     },
+    //     item: []
+    //   })
+    // }
 
     if (Helper.has_permission([
       { name: 'menu setting' },
@@ -72,13 +72,13 @@ export default {
             icon: 'person',
             link: '/service',
             can: Helper.has_permission([{ name: 'menu service' }])
-          },
-          {
-            name: 'Themes',
-            icon: 'laptop',
-            link: '/preference',
-            can: Helper.has_permission([{ name: 'menu setting' }])
           }
+          // {
+          //   name: 'Themes',
+          //   icon: 'laptop',
+          //   link: '/preference',
+          //   can: Helper.has_permission([{ name: 'menu setting' }])
+          // }
         ]
       })
     }

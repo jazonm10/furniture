@@ -18,7 +18,7 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 70vw;"
       :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
             User
           </q-toolbar-title>

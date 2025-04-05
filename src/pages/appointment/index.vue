@@ -1,7 +1,7 @@
 <template>
   <div class="subcontent" style="padding: 10px;">
     <div class="row" style="padding: 10px 10px 0px 10px;">
-      <div class="col-md-6 text-h5 text-primary">
+      <div class="col-md-6 text-h5 header-label-theme">
         <i v-if="patientTotal > 0">You have {{ patientTotal }} appointment today.</i>
         <i v-else>You have no appointment today.</i>
       </div>
@@ -19,7 +19,7 @@
         <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
           <q-tabs
             v-model="appointmentServingTab"
-            class="header-theme"
+            class="component-header-theme"
             align="left"
           >
             <q-tab name="now_serving" label="Now Serving" />
@@ -104,7 +104,7 @@
         <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
           <q-tabs
             v-model="appointmentTodayPatientTab"
-            class="header-theme"
+            class="component-header-theme"
             align="left"
             :breakpoint="400"
           >

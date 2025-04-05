@@ -17,18 +17,18 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
       :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Add Medical Record
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
-            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
+            <q-tooltip v-if="maximizedToggle" content-class="bg-white label-theme">Minimize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
-            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
+            <q-tooltip v-if="!maximizedToggle" content-class="bg-white label-theme">Maximize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+            <q-tooltip content-class="bg-white label-theme">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
         <q-separator :dark="dark"/>
@@ -42,7 +42,7 @@
                 <template v-slot:append>
                   <q-icon name="event" class="cursor-pointer">
                     <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                      <q-date v-model="form.date_of_record" :options="disablePastDates">
+                      <q-date v-model="form.date_of_record" >
                         <div class="row items-center justify-end">
                           <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError('date_of_record')" />
                         </div>
@@ -95,7 +95,7 @@
             <div class="col-12" style="padding: 3px;">
               <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.notes" label="Notes" :class="error.notes ? 'error-border' : ''" @update:model-value="clearError('notes')" />
             </div>
-            <div class="col-12" style="padding: 3px;">
+            <div v-if="mode === 'create'" class="col-12" style="padding: 3px;">
               <q-file :color="dark ? 'grey-4' : 'primary'" :dark="dark"
                 v-model="files"
                 label="Attach files"
@@ -129,6 +129,9 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <div v-show="false">
+      <file-management ref="fileManagementRef" @refresh="refresh"/>
+    </div>
   </div>
 </template>
 
@@ -209,6 +212,8 @@ const selectedFile = (d) => {
 
 const patientId = ref(0)
 
+const mode = ref('create')
+
 const list = async (id) => {
   patientId.value = id
   form.value.patient_id = id
@@ -247,7 +252,7 @@ const refresh = () => {
 }
 
 const saveMedicalRecord = async () => {
-  saveWithFile(true)
+  saveWithFile(true, false)
     .then((res) => {
       console.log('res', res.status)
       if (res.status === 201) {
@@ -257,7 +262,6 @@ const saveMedicalRecord = async () => {
     })
 }
 
-
 const columns = ref([
   { name: 'title', label: 'Name of Record', field: 'title', align: 'left' },
   { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center', 
@@ -266,13 +270,19 @@ const columns = ref([
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
 
+const fileManagementRef = ref(null)
+
 const action = (params) => {
+  console.log('action', params.action)
   clear()
+  mode.value = params.action
   if (params.action === 'create') {
     dialog.value = true
-  } else if (params.action === 'edit') {
+  } else if (params.action === 'view') {
     form.value = params.data
     dialog.value = true
+  } else if (params.action === 'view-file') {
+    fileManagementRef.value.viewFile(params.data)
   }
 }
 
@@ -283,6 +293,7 @@ onMounted(() => {
 defineOptions({
   inheritAttrs: false
 })
+
 defineExpose({
   list
 })

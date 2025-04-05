@@ -18,8 +18,23 @@ export function useSearch() {
     })
   }
 
+  const view = async (data, url) => {
+    return axios.request({
+      url: config.api + url,
+      method: 'POST',
+      data
+    })
+    .then((res) => {
+      return res.data
+    })
+    .catch((err) => {
+      return err
+    })
+  }
+
   return {
     search,
+    view,
     debounce
   }
 }

@@ -11,7 +11,7 @@
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 30vw;" :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Appearance
           </q-toolbar-title>
@@ -57,7 +57,44 @@
                       <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_header_text"
+                :options="themeList"
+                @filter="searchTheme"
+                @update:model-value="selectTheme('theme_header_text', select.theme_header_text)"
+                label="Header Text Color"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
                     </q-item-section>
                   </q-item>
                 </template>
@@ -92,7 +129,8 @@
                       <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
                     </q-item-section>
                   </q-item>
                 </template>
@@ -127,7 +165,44 @@
                       <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_button_text"
+                :options="themeList"
+                @filter="searchTheme"
+                @update:model-value="selectTheme('theme_button_text', select.theme_button_text)"
+                label="Button Text Color"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
                     </q-item-section>
                   </q-item>
                 </template>
@@ -162,7 +237,44 @@
                       <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_menu_text"
+                :options="themeList"
+                @filter="searchTheme"
+                @update:model-value="selectTheme('theme_menu_text', select.theme_menu_text)"
+                label="Menu Text Color"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
                     </q-item-section>
                   </q-item>
                 </template>
@@ -197,7 +309,8 @@
                       <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
                     </q-item-section>
                   </q-item>
                 </template>
@@ -232,7 +345,116 @@
                       <q-avatar :style="'background: ' + scope.opt.properties" />
                     </q-item-section>
                     <q-item-section>
-                      <q-item-label style="">{{ scope.opt.label }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_background_color"
+                :options="themeList"
+                @filter="searchTheme"
+                @update:model-value="selectTheme('theme_background_color', select.theme_background_color)"
+                label="Background Color"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_component_header"
+                :options="themeList"
+                @filter="searchTheme"
+                @update:model-value="selectTheme('theme_component_header', select.theme_component_header)"
+                label="Component Header"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </div>
+            <div class="col-12" style="padding: 3px;" >
+              <q-select :readonly="select.is_dark"
+                :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                use-input
+                hide-selected
+                fill-input
+                input-debounce="0"
+                v-model="select.theme_component_header_text"
+                :options="themeList"
+                @filter="searchTheme"
+                @update:model-value="selectTheme('theme_component_header_text', select.theme_component_header_text)"
+                label="Component Header Text"
+                outlined
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      No results
+                    </q-item-section>
+                  </q-item>
+                </template>
+                <template v-slot:option="scope">
+                  <q-item
+                    v-bind="scope.itemProps"
+                  >
+                    <q-item-section avatar>
+                      <q-avatar :style="'background: ' + scope.opt.properties" />
+                    </q-item-section>
+                    <q-item-section>
+                      <q-item-label style="">{{ scope.opt.name }}</q-item-label>
+                      <q-item-label style="">{{ scope.opt.properties }}</q-item-label>
                     </q-item-section>
                   </q-item>
                 </template>
@@ -289,10 +511,16 @@ const {
 const select = ref({
   theme_background: authStore.settings.theme_background,
   theme_header: authStore.settings.theme_header,
+  theme_header_text: authStore.settings.theme_header_text,
   theme_button: authStore.settings.theme_button,
+  theme_button_text: authStore.settings.theme_button_text,
   theme_menu: authStore.settings.theme_menu,
+  theme_menu_text: authStore.settings.theme_menu_text,
   theme_input: authStore.settings.theme_input,
   theme_color: authStore.settings.theme_color,
+  theme_background_color: authStore.settings.theme_background_color,
+  theme_component_header: authStore.settings.theme_component_header,
+  theme_component_header_text: authStore.settings.theme_component_header_text,
   is_dark: authStore.settings.is_dark
 })
 
@@ -300,10 +528,16 @@ model.value = {
   id: authStore.settings.id,
   theme_background: authStore.settings.theme_background,
   theme_header: authStore.settings.theme_header,
+  theme_header_text: authStore.settings.theme_header_text,
   theme_button: authStore.settings.theme_button,
+  theme_button_text: authStore.settings.theme_button_text,
   theme_menu: authStore.settings.theme_menu,
+  theme_menu_text: authStore.settings.theme_menu_text,
   theme_input: authStore.settings.theme_input,
   theme_color: authStore.settings.theme_color,
+  theme_background_color: authStore.settings.theme_background_color,
+  theme_component_header: authStore.settings.theme_component_header,
+  theme_component_header_text: authStore.settings.theme_component_header_text,
   is_dark: authStore.settings.is_dark
 }
 
@@ -311,10 +545,16 @@ form.value = {
   id: authStore.settings.id,
   theme_background: authStore.settings.theme_background,
   theme_header: authStore.settings.theme_header,
+  theme_header_text: authStore.settings.theme_header_text,
   theme_button: authStore.settings.theme_button,
+  theme_button_text: authStore.settings.theme_button_text,
   theme_menu: authStore.settings.theme_menu,
+  theme_menu_text: authStore.settings.theme_menu_text,
   theme_input: authStore.settings.theme_input,
   theme_color: authStore.settings.theme_color,
+  theme_background_color: authStore.settings.theme_background_color,
+  theme_component_header: authStore.settings.theme_component_header,
+  theme_component_header_text: authStore.settings.theme_component_header_text,
   is_dark: authStore.settings.is_dark
 }
 

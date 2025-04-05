@@ -74,7 +74,7 @@ import API from 'src/pages/user/data'
 import Helper from 'src/helper/index'
 
 import {
-  QCalendarMonth, parseTimestamp, addToDate
+  parseTimestamp, addToDate
 } from '@quasar/quasar-ui-qcalendar'
 import '@quasar/quasar-ui-qcalendar/index.css'
 

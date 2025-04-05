@@ -33,7 +33,7 @@
     <q-list
       style="padding-top: 0px;"
       class="">
-        <div class="row text-white" style="height: 260px; padding-top: 20px;">
+        <div class="row header-label-theme" style="height: 260px; padding-top: 20px;">
           <div class="col-12 text-center" style="padding-bottom: 0px;">
             <q-avatar size="180px" class="shadow-10">
               <img :src="user.format_url.url" >
@@ -70,7 +70,7 @@
                   <q-item-section avatar>
                     <q-icon :name="child.icon" />
                   </q-item-section>
-                  <q-item-section class="text-thin">
+                  <q-item-section>
                     <q-item-label>{{ child.name }}</q-item-label>
                     <q-item-label style="font-size:12px; font-weight:normal;" v-if="child.description">{{ child.description }}</q-item-label>
                   </q-item-section>
@@ -122,6 +122,7 @@ import DrawerMenu from 'src/helper/drawer-menu'
 import { useAuthStore } from 'src/stores/auth'
 import { useSettingStore } from 'src/stores/settings'
 import { ref, onMounted } from 'vue'
+import { useCreateUpdate } from 'src/composables/create-update'
 import Setting from 'src/components/setting/index'
 
 import Helper from 'src/helper/index'
@@ -142,6 +143,10 @@ export default {
       settings
     } = useAuthStore()
 
+    const {
+      process
+    } = useCreateUpdate()
+
     const setting = useSettingStore()
 
     const searchPatient = ref('')
@@ -156,7 +161,8 @@ export default {
       setting,
       searchPatient,
       setClear,
-      user
+      user,
+      process
     }
   },
   created () {
@@ -182,14 +188,18 @@ export default {
         persistent: true,
         cancel: true
       }).onOk(() => {
-        this.$q.loading.show({
-          message: 'Clearing ....!'
+        this.process({}, 'logout')
+        .then(() => {
+          this.$q.loading.show({
+            message: 'Clearing ....!'
+          })
+          setTimeout(() => {
+            this.$q.loading.hide()
+            this.setClear()
+            this.$router.replace('/')
+          }, 1000)
         })
-        setTimeout(() => {
-          this.$q.loading.hide()
-          this.setClear()
-          this.$router.replace('/')
-        }, 1000)
+        
       }).onCancel(() => {
         // console.log('Cancel')
       }).onDismiss(() => {

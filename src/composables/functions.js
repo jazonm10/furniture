@@ -202,7 +202,7 @@ export function useFunction(SERVICES) {
       })
   }
 
-  const saveWithFile = async (isDialog = true) => {
+  const saveWithFile = async (isDialog = true, isRefresh = true) => {
     const formData = new FormData()
     _.each(form.value, (value, index) => {
       if (index === 'files') {
@@ -216,10 +216,12 @@ export function useFunction(SERVICES) {
     return savedWithFile(formData, form.value.id)
       .then((res) => {
         console.log(res)
-        tablePaginate({
-          pagination: pagination.value,
-          filter: filter.value
-        })
+        if (isRefresh) {
+          tablePaginate({
+            pagination: pagination.value,
+            filter: filter.value
+          })
+        }
         clear()
         if (isDialog) {
           dialog.value = false

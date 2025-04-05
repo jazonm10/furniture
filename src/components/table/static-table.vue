@@ -6,7 +6,7 @@
       :columns="data.columns"
       :loading="loading"
       :filter="filter"
-      v-model:pagination="pagination"
+      :pagination="pagination"
       row-key="id"
       binary-state-sort
       class="static-header-table"
@@ -162,7 +162,6 @@ const {
 const pagination = ref({
   page: 1,
   rowsPerPage: 7,
-  rowsNumber: 100,
   descending: false,
   sortBy: null
 })
@@ -173,5 +172,9 @@ const action = (a, b) => {
     data: b
   })
 }
+
+defineOptions({
+  inheritAttrs: false
+})
 
 </script>

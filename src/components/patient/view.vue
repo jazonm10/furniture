@@ -10,18 +10,18 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 80vw;"
       :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
             Patient Data Sheet
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
-            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
+            <q-tooltip v-if="maximizedToggle" content-class="bg-white label-theme">Minimize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
-            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
+            <q-tooltip v-if="!maximizedToggle" content-class="bg-white label-theme">Maximize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+            <q-tooltip content-class="bg-white label-theme">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
         <q-separator :dark="dark"/>
@@ -31,9 +31,7 @@
               :keep-alive="true"
               v-model="tab"
               dense
-              class="text-grey"
-              active-color="primary"
-              indicator-color="primary"
+              class="label-theme"
               align="justify"
               narrow-indicator
             >
@@ -59,9 +57,9 @@
                       </div>
                       <div class="col-md-12 col-sm-12 col-xs-12" style="padding-top: 20px;">
                         <div class="row q-pb-sm">
-                          <div class="col-12 text-primary text-bold" style="padding-top: 10px;">
+                          <div class="col-12 label-theme text-bold" style="padding-top: 10px;">
                             <div class="row">
-                              <div class="col-6 p-t text-primary">
+                              <div class="col-6 p-t label-theme">
                                 Patient Information
                               </div>
                               <div class="col-6 text-right">
@@ -79,7 +77,7 @@
                               <div class="col-md-4 col-sm-12 col-xs-12">
                                 Name
                               </div>
-                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                              <div class="col-md-8 col-sm-12 col-xs-12 label-theme text-right">
                                 {{ form.full_name }}
                               </div>
                             </div>
@@ -87,7 +85,7 @@
                               <div class="col-md-4 col-sm-12 col-xs-12">
                                 Gender
                               </div>
-                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                              <div class="col-md-8 col-sm-12 col-xs-12 label-theme text-right">
                                 {{ form.gender }}
                               </div>
                             </div>
@@ -95,7 +93,7 @@
                               <div class="col-md-4 col-sm-12 col-xs-12">
                                 Date of Birth
                               </div>
-                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                              <div class="col-md-8 col-sm-12 col-xs-12 label-theme text-right">
                                 {{ form.format_date_of_birth }}
                               </div>
                             </div>
@@ -103,7 +101,7 @@
                               <div class="col-md-4 col-sm-12 col-xs-12">
                                 Place of Birth
                               </div>
-                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                              <div class="col-md-8 col-sm-12 col-xs-12 label-theme text-right">
                                 {{ form.place_of_birth || 'None' }}
                               </div>
                             </div>
@@ -111,7 +109,7 @@
                               <div class="col-md-4 col-sm-12 col-xs-12">
                                 Address
                               </div>
-                              <div class="col-md-8 col-sm-12 col-xs-12 text-primary text-right">
+                              <div class="col-md-8 col-sm-12 col-xs-12 label-theme text-right">
                                 {{ form.address || 'None' }}
                               </div>
                             </div>
@@ -122,10 +120,10 @@
                   </div>
                   <div class="col-md-6 col-sm-12 col-xs-12">
                     <div class="row q-pb-sm">
-                      <div class="col-6 text-primary text-bold p-t text-primary">
+                      <div class="col-6 label-theme text-bold p-t label-theme">
                         Guardian Information
                       </div>
-                      <div class="col-6 text-primary text-bold p-t text-right">
+                      <div class="col-6 label-theme text-bold p-t text-right">
                         <q-btn class="button-theme"
                         :loading="loading" label="Guardian"
                         icon="add" @click="addGuardian()" />

@@ -1,16 +1,22 @@
 /* app global scss */
 :root {
   --button-theme: rgba(255, 255, 255, 0.2);
+  --button-theme-text-color: #ffffff;
   --header-theme: #242526;
+  --header-theme-text-color: #ffffff;
   --input-theme: #242526;
   --menu-theme: #242526;
+  --menu-theme-text-color: #ffffff;
   --background-theme: #242526;
   --color-theme: #ffffff;
+  --background-color-theme: #ffffff;
+  --component-header-theme: #242526;
+  --component-header-theme-text-color: #ffffff;
 }
 
 .button-theme {
   background-color: var(--button-theme);
-  color: var(--color-theme);
+  color: var(--button-theme-text-color);
 }
 
 .item-list-theme {
@@ -21,7 +27,26 @@
 .header-theme {
   background-color: var(--header-theme);
   border-bottom: solid grey 1px;
+  color: var(--header-theme-text-color);
+}
+
+.header-label-theme {
   color: var(--color-theme);
+}
+
+.label-theme {
+  color: var(--color-theme);
+}
+
+.component-theme {
+  background-color: var(--background-color-theme);
+  color: var(--color-theme);
+}
+
+.component-header-theme {
+  background-color: var(--component-header-theme);
+  border-bottom: solid grey 1px;
+  color: var(--component-header-theme-text-color);
 }
 
 .input-theme {
@@ -31,35 +56,37 @@
 .menu-theme {
   background-color: var(--menu-theme);
   border-right: solid grey 1px;
-  color: var(--color-theme);
+  color: var(--menu-theme-text-color);
 }
 
 .menu-active-theme {
-  color: var(--color-theme) !important;
+  color: var(--menu-theme-text-color) !important;
 }
 
 .menu-button-theme {
   background-color: var(--menu-theme);
-  color: var(--color-theme);
+  color: var(--menu-theme-text-color);
   border-radius: 10px;
   margin: 5px;
   background: rgba(255, 255, 255, 0);
+  font-size: 18px;
 }
 
 .menu-menu-button-theme {
   background-color: var(--menu-theme);
-  color: var(--color-theme);
+  color: var(--menu-theme-text-color);
   border-radius: 10px;
   margin: 5px;
   background: rgba(255, 255, 255, 0);
+  font-size: 18px;
 }
 
 ._menu-item {
-  margin: 10px;
-  font-size: 18px;
+  margin: 5px;
+  font-size: 20px;
   font-weight: 500;
-  color: var(--color-theme) !important;
-  background-color: rgba(255, 255, 255, 0.3) !important;
+  color: var(--menu-theme-text-color) !important;
+  background-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 .background-theme {
