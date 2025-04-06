@@ -83,7 +83,7 @@
             v-ripple
             clickable
             :to="link.props.link"
-            active-class="_menu-item">
+            active-class="_menu-item shadow-10">
             <q-item-section avatar>
               <q-icon :name="link.props.icon" />
             </q-item-section>

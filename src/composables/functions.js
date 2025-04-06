@@ -1,5 +1,7 @@
 import _ from 'lodash'
 
+import moment from 'moment'
+
 import Helper from 'src/helper/index'
 
 import { useCRUD } from 'src/composables/crud'
@@ -49,6 +51,7 @@ export function useFunction(SERVICES) {
 
 
   const clear = () => {
+    console.log('model.value', model.value)
     form.value = _.clone(model.value)
   }
 
@@ -168,14 +171,16 @@ export function useFunction(SERVICES) {
     }
   }
 
-  const save = async () => {
+  const save = async (isTableRefresh = true) => {
     return saved(form.value)
       .then((res) => {
         console.log(res)
-        tablePaginate({
-          pagination: pagination.value,
-          filter: filter.value
-        })
+        if (isTableRefresh) {
+          tablePaginate({
+            pagination: pagination.value,
+            filter: filter.value
+          })
+        }
         clear()
         dialog.value = false
         $q.notify({
@@ -343,6 +348,7 @@ export function useFunction(SERVICES) {
     refreshList,
     totalData,
     tableGridView,
-    tableGridViewList
+    tableGridViewList,
+    moment
   }
 }

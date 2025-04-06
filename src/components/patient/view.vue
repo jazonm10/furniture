@@ -36,7 +36,7 @@
               narrow-indicator
             >
               <q-tab name="patient" label="Patient Profile" />
-              <q-tab name="medical_record" label="Medical Records" @click="getMedicalRecord"/>
+              <q-tab name="medical_record" label="Medical Records" />
               <q-tab name="appointment" label="Appointment" />
               <q-tab name="form" label="Form" />
               <q-tab name="fees" label="Fees" />
@@ -162,12 +162,11 @@
               </q-tab-panel>
 
               <q-tab-panel name="medical_record">
-                <MedicalRecord ref="medicalRecordRef" />
+                <MedicalRecord ref="medicalRecordRef" :patientId="form.id"  />
               </q-tab-panel>
 
               <q-tab-panel name="appointment">
-                <div class="text-h6">appointment</div>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                <Apppointment ref="appointmentRef" :patientId="form.id"  />
               </q-tab-panel>
 
               <q-tab-panel name="form">
@@ -212,6 +211,7 @@
 import Guardian from 'src/components/patient/guardian.vue'
 import Patient from 'src/components/patient/patient.vue'
 import MedicalRecord from 'src/components/patient/medical-record.vue'
+import Apppointment from 'src/components/patient/appointment-list.vue'
 
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
@@ -308,12 +308,12 @@ const savePatient = async () => {
     })
 }
 
-const medicalRecordRef = ref(null)
-const getMedicalRecord = () => {
-  setTimeout(() => {
-    medicalRecordRef.value.list(form.value.id)
-  }, 100)
-}
+// const medicalRecordRef = ref(null)
+// const getMedicalRecord = () => {
+//   setTimeout(() => {
+//     medicalRecordRef.value.list(form.value.id)
+//   }, 100)
+// }
 
 const guardian = ref(null)
 

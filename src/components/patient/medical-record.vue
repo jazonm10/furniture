@@ -1,5 +1,6 @@
 <template>
   <div>
+    patientId {{ patientId }}
     <static-table :title="'Record'"
     :data="{
       rows: rows,
@@ -7,6 +8,12 @@
     }"
     :messageHeader="'You Have No Medical Record'"
     @action="action" />
+    <q-inner-loading
+      :showing="visible"
+      label="Please wait..."
+      label-class="label-label"
+      label-style="font-size: 1.1em"
+    />
     <q-dialog
       v-model="dialog"
       persistent
@@ -146,6 +153,10 @@ import { useTheme } from 'src/composables/themes'
 import _ from 'lodash'
 
 const {
+  patientId
+} = defineProps(['patientId'])
+
+const {
   search
 } = useSearch()
 
@@ -161,7 +172,8 @@ const {
   error,
   clear,
   clearError,
-  saveWithFile
+  saveWithFile,
+  save
 } = useFunction('patient-medical-record')
 
 const rows = ref([])
@@ -210,14 +222,12 @@ const selectedFile = (d) => {
   })
 }
 
-const patientId = ref(0)
-
 const mode = ref('create')
-
+const visible = ref(false)
 const list = async (id) => {
-  patientId.value = id
   form.value.patient_id = id
   model.value.patient_id = id
+  visible.value = true
   search({
     patient_id: id,
     per_row: 100
@@ -226,6 +236,7 @@ const list = async (id) => {
       console.log('list list list', r)
       rows.value = r.map((v) => {
         v.format_date_of_record = moment(v.date_of_record).format('MM-DD-YYYY')
+        v.filter_date = moment(v.date_of_record).format('YYYY-MM-DD')
         v.file_count = _.size(v.media) ? _.size(v.media) : 'N/A'
         v.button_mode = 2
         var button = []
@@ -244,15 +255,31 @@ const list = async (id) => {
         v.button = button
         return v
       })
+      visible.value = false
     })
 }
 
 const refresh = () => {
-  list(patientId.value)
+  list(patientId)
 }
 
 const saveMedicalRecord = async () => {
-  saveWithFile(true, false)
+  if (mode.value === 'create') {
+    saveWithFile(true, false)
+      .then((res) => {
+        console.log('res', res.status)
+        if (res.status === 201) {
+          console.log('res', res.data)
+          refresh()
+        }
+      })
+  } else {
+    updateMedicalRecord()
+  }
+}
+
+const updateMedicalRecord = async () => {
+  save(false)
     .then((res) => {
       console.log('res', res.status)
       if (res.status === 201) {
@@ -264,8 +291,7 @@ const saveMedicalRecord = async () => {
 
 const columns = ref([
   { name: 'title', label: 'Name of Record', field: 'title', align: 'left' },
-  { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center', 
-  sortable: true, sortMethod: (a, b) => a - b, format: (val) => new Date(val).toLocaleDateString() },
+  { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center' },
   { name: 'file_count', label: 'File', field: 'file_count', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
@@ -287,7 +313,7 @@ const action = (params) => {
 }
 
 onMounted(() => {
-  // list(1)
+  list(patientId)
 })
 
 defineOptions({
@@ -298,6 +324,5 @@ defineExpose({
   list
 })
 </script>
-
 <style lang="css" scoped>
 </style>

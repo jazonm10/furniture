@@ -44,6 +44,9 @@
             <div class="col-12" style="padding: 3px;">
               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.description" label="Description" :class="error.description ? 'error-border' : ''" @update:model-value="clearError('description')" />
             </div>
+            <div class="col-12" style="padding: 3px;">
+              <q-input type="number" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.amount" label="Amount" :class="error.description ? 'error-border' : ''" @update:model-value="clearError('amount')" />
+            </div>
           </div>
         </q-card-section>
 
@@ -107,16 +110,19 @@ const {
 
 model.value = {
   name: '',
-  description: ''
+  description: '',
+  amount: ''
 }
 
 form.value = {
   name: '',
-  description: ''
+  description: '',
+  amount: ''
 }
 
 tableData.value.columns = [
   { name: 'name', label: 'Name', field: 'name', align: 'left' },
+  { name: 'amount', label: 'Amount', field: 'amount', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
 

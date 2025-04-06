@@ -19,19 +19,6 @@
             </div>
           </div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
-            <q-input outlined dense v-model="filterDateLabel">
-              <template v-slot:append>
-                <q-icon name="event" class="cursor-pointer">
-                  <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                    <q-date range v-model="filterDate">
-                      <div class="row items-center justify-end">
-                        <q-btn v-close-popup label="Close" color="primary" flat @click="formatDate(filterDate)" />
-                      </div>
-                    </q-date>
-                  </q-popup-proxy>
-                </q-icon>
-              </template>
-            </q-input>
           </div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <q-input outlined dense debounce="300" :dark="dark" v-model="filter">
@@ -84,11 +71,16 @@
       <template v-slot:body="props">
         <q-tr :props="props" :key="`m_${props.row.index}`">
           <q-td
-            v-for="col in props.cols.filter(col => col.name !== 'action')"
+            v-for="col in props.cols.filter(col => col.name !== 'action' && col.name !== 'status_name')"
             :key="col.name"
             :props="props"
           >
             {{ col.value }}
+          </q-td>
+          <q-td align="center" v-if="props.row.status_name" style="width: 150px;">
+            <q-chip :style="'background-color: ' + props.row.status_color" text-color="white">
+              {{ props.row.status_name }}
+            </q-chip>
           </q-td>
           <q-td auto-width
           style="text-align: center;"
@@ -126,27 +118,12 @@
 
 <script setup>
 import { ref } from 'vue'
-import moment from 'moment'
 
 const emit = defineEmits(['action'])
 
 import { useTheme } from 'src/composables/themes'
 
 const filter = ref('')
-const filterDate = ref({
-  from: moment().startOf('month').format('YYYY-MM-DD'),
-  to: moment().endOf('month').format('YYYY-MM-DD')
-})
-
-const formatDate = (params) => {
-  if (!params.from) {
-    filterDateLabel.value = 'From: ' + params + ' To: ' + params
-  } else {
-    filterDateLabel.value = 'From: ' + params.from + ' To: ' + params.to
-  }
-}
-
-const filterDateLabel = ref('From: ' + moment().startOf('month').format('YYYY-MM-DD') + ' To: ' + moment().endOf('month').format('YYYY-MM-DD'))
 
 const {
   dark
@@ -175,6 +152,9 @@ const action = (a, b) => {
 
 defineOptions({
   inheritAttrs: false
+})
+
+defineExpose({
 })
 
 </script>

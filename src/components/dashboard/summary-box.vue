@@ -1,5 +1,5 @@
 <template>
-  <div class="q-pa-sm">
+  <div class="">
     <div class="row">
       <div v-for="(n, index) in box" :key="index" class="q-pa-sm col-md-3 col-sm-12 col-xs-12">
         <div class="row component-theme">

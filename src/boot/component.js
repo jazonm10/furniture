@@ -2,7 +2,7 @@ import { defineBoot } from '#q-app/wrappers'
 
 export default defineBoot(async ({ app }) => {
   // Manually list the components you want to auto-import
-  const components = {
+  const component = {
     ServerTable: () => import('src/components/table/index.vue'),
     PatientTable: () => import('src/components/table/patient.vue'),
     StaticTable: () => import('src/components/table/static-table.vue'),
@@ -14,8 +14,17 @@ export default defineBoot(async ({ app }) => {
     PatientList: () => import('src/components/patient/patient-list.vue'),
     WebCam: () => import('src/components/web-cam/index.vue'),
     Setting: () => import('src/components/setting/index.vue'),
-    FileUpload: () => import('src/components/file-upload/index.vue')
+    FileUpload: () => import('src/components/file-upload/index.vue'),
+    SummaryBox: () => import('src/components/dashboard/summary-box.vue')
   }
+
+  const chart = {
+    BarChart: () => import('src/components/chart/bar.vue'),
+    AreaChart: () => import('src/components/chart/area.vue'),
+    SparkLine: () => import('src/components/chart/sparkline.vue')
+  }
+
+  const components = { ...component, ...chart }
 
   for (const [name, componentImporter] of Object.entries(components)) {
     const component = await componentImporter()

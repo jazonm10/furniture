@@ -29,7 +29,7 @@
           <div class="row">
             <div class="col-12">
               <div class="row">
-                <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
+                <div v-if="!isPatient" class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
                   <q-input readonly outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="patientResult" label="Choose Patient" @click="choosePatient" :class="error.patient_id ? 'error-border' : ''" />
                 </div>
                 <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
@@ -123,7 +123,7 @@
                   </q-select>
                 </div>
                 <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
-                  <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.remarks" label="Request / Remarks" :class="error.clinic_id ? 'error-border' : ''" @update:model-value="clearError('clinic_id')" />
+                  <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.remarks" label="Request / Remarks" :class="error.remarks ? 'error-border' : ''" @update:model-value="clearError('remarks')" />
                 </div>
               </div>
             </div>
@@ -175,7 +175,8 @@ const {
   error,
   clear,
   clearError,
-  save
+  save,
+  moment
 } = useFunction('appointment')
 
 const {
@@ -196,7 +197,7 @@ const patientResult = ref('')
 model.value = {
   patient_id: '',
   service_id: '',
-  appointment_date: '',
+  appointment_date: moment().format('YYYY/MM/DD'),
   appointment_type_id: 2,
   appointment_status_id: 1,
   remarks: '',
@@ -206,7 +207,7 @@ model.value = {
 form.value = {
   patient_id: '',
   service_id: '',
-  appointment_date: '',
+  appointment_date: moment().format('YYYY/MM/DD'),
   appointment_type_id: 2,
   appointment_status_id: 1,
   remarks: '',
@@ -218,12 +219,24 @@ const disablePastDates = (dateString) => {
   return dateString >= today // Only allow future dates
 }
 
+const isPatient = ref(false)
 const openDialog = () => {
   console.log('openDialog')
   service.value = ''
   clinic.value = ''
   patientResult.value = ''
   clear()
+  dialog.value = true
+}
+
+const openPatientAppointmentCreate = (patientId) => {
+  console.log('openDialog')
+  service.value = ''
+  clinic.value = ''
+  patientResult.value = ''
+  clear()
+  form.value.patient_id = patientId
+  isPatient.value = true
   dialog.value = true
 }
 
@@ -320,7 +333,8 @@ defineExpose({
   openDialog,
   debounceSearchService,
   disablePastDates,
-  createAppointment
+  createAppointment,
+  openPatientAppointmentCreate
 })
 
 defineOptions({

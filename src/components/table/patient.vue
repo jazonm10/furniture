@@ -109,9 +109,12 @@
         </q-tr>
       </template>
       <template v-slot:item="props">
-        <div
+        <!-- <div
           class="q-pa-xs col-xs-12 col-sm-6 col-md-4 col-lg-3 grid-style-transition"
           :style="props.selected ? 'transform: scale(0.95);' : ''"
+        > -->
+        <div
+          class="q-pa-xs col-xs-12 col-sm-6 col-md-4 col-lg-3"
         >
           <q-card :class="props.selected ? 'bg-grey-2' : ''">
             <q-item>
@@ -129,7 +132,7 @@
             </q-item>
             <q-separator />
             <q-list dense style="padding-top: 5px;" >
-              <q-item style="margin: 0px;" >
+              <q-item style="margin: 0px; min-height: 10vh;" >
                 <q-item-section>
                   <div class="full-width responsive-text" v-for="col in props.cols" :key="col.name">
                     <div class="row" v-if="tableGridViewList.includes(col.name)">
