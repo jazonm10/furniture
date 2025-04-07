@@ -58,7 +58,7 @@
             class="menu-button-theme"
             expand-icon-class="menu-active-theme"
             :caption="link.caption"
-            active-class="menu-active-theme shadow-10"
+            active-class="menu-active-theme shadow-3"
             exact-active-class="menu-active-theme"
             expand-separator
             v-model="expandModel[link.name]"
@@ -83,7 +83,7 @@
             v-ripple
             clickable
             :to="link.props.link"
-            active-class="_menu-item shadow-10">
+            active-class="_menu-item shadow-3">
             <q-item-section avatar>
               <q-icon :name="link.props.icon" />
             </q-item-section>

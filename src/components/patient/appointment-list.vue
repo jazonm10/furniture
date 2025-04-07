@@ -1,6 +1,5 @@
 <template>
   <div>
-    patientId {{ patientId }}
     <static-table :title="'Appointment'"
     :data="{
       rows: rows,

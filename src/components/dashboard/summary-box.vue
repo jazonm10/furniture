@@ -2,12 +2,12 @@
   <div class="">
     <div class="row">
       <div v-for="(n, index) in box" :key="index" class="q-pa-sm col-md-3 col-sm-12 col-xs-12">
-        <div class="row component-theme">
+        <div class="row summary-box-theme text-black">
           <div class="col-3 text-center">
-            <q-icon class="component-theme" style="padding: 25px 20px 20px 20px;" size="lg" :name="n.box_icon" />
+            <q-icon class="summary-box-theme-color" style="padding: 25px 20px 20px 20px;" size="lg" :name="n.box_icon" />
           </div>
           <div class="col-9" :style="{ 'background-color': n.color }">
-            <div class="row">
+            <div class="row summary-box-theme-color">
               <div class="col-9">
                 <div style="padding: 10px;">
                   <q-item-label class="text-bold text-h4">
@@ -20,7 +20,7 @@
               </div>
               <div class="col-3 text-right">
                 <div style="padding-top: 10px; padding-right: 10px;">
-                  <q-btn round class="component-theme" icon="add" @click="action({
+                  <q-btn round class="button-theme" icon="add" @click="action({
                     action: n.action
                   })" />
                 </div>
