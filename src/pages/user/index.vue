@@ -99,6 +99,9 @@
                 </div>
               </div>
               <div class="col-12" style="padding: 3px;">
+                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.job_title" label="Job Title" :class="error.job_title ? 'error-border' : ''" @update:model-value="clearError('job_title')" />
+              </div>
+              <div class="col-12" style="padding: 3px;">
                 <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
               </div>
               <div class="col-12" style="padding: 3px;">
@@ -179,6 +182,7 @@ export default {
         gender: '',
         birth_date: '',
         contact_number: '',
+        job_title: '',
         permanent_address: '',
         present_address: ''
       },
@@ -247,6 +251,7 @@ export default {
         this.form.last_name = profile.last_name
         this.form.gender = profile.gender
         this.form.birth_date = profile.birth_date
+        this.form.job_title = profile.job_title
         this.form.contact_number = profile.contact_number
         this.form.permanent_address = profile.permanent_address
         this.form.present_address = profile.present_address
@@ -323,6 +328,7 @@ export default {
         last_name: 'Escoton',
         gender: 'Male',
         birth_date: '2025/01/22',
+        job_title: '',
         contact_number: '09215128051',
         permanent_address: 'R. Quano, 6014 Mandaue City, Cebu',
         present_address: 'R. Quano, 6014 Mandaue City, Cebu'

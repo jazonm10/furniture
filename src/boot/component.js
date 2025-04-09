@@ -24,7 +24,11 @@ export default defineBoot(async ({ app }) => {
     SparkLine: () => import('src/components/chart/sparkline.vue')
   }
 
-  const components = { ...component, ...chart }
+  const chat = {
+    ChatMessage: () => import('src/components/chat/index.vue')
+  }
+
+  const components = { ...component, ...chart, ...chat }
 
   for (const [name, componentImporter] of Object.entries(components)) {
     const component = await componentImporter()

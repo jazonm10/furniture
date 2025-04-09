@@ -20,7 +20,7 @@
           </template>
         </q-input>
         <q-btn flat round icon="notifications" />
-        <q-btn flat round icon="chat" />
+        <q-btn flat round icon="chat" @click="openChat"/>
         <!-- <q-btn flat round icon="notifications" @click="toggleRightDrawer" /> -->
       </q-toolbar>
     </q-header>
@@ -112,6 +112,7 @@
     </q-page-container>
     <div v-show="false">
       <setting ref="settings" />
+      <chat-message ref="chat" />
       <patient-list ref="patientListRef" :isSelected="false" />
     </div>
   </q-layout>
@@ -208,6 +209,9 @@ export default {
     },
     isDark (params) {
       return Helper.isDarkMode(params)
+    },
+    openChat () {
+      this.$refs.chat.openChat()
     }
   },
   components: {

@@ -84,3 +84,15 @@ export function useFormatter(MODULE) {
     guardianName
   }
 }
+
+export function useFormat() {
+
+  // Create or Update
+  const fullName = (params) => {
+    return params.first_name + ' ' + params.last_name
+  }
+
+  return {
+    fullName
+  }
+}

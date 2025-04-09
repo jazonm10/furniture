@@ -1,23 +1,23 @@
 <template>
-  <div class="q-pa-sm">
-    <div class="q-gutter-md row q-col-gutter-md">
-      <q-card
-        v-for="(card, index) in cards"
-        :key="index"
-        class="col-xs-12 col-sm-6 col-md-3 q-pa-md"
-        flat
-        bordered
-      >
-        <div class="text-subtitle2 text-grey-7">{{ card.label }}</div>
-        <div class="text-h6 text-bold q-mb-sm">{{ card.value }}</div>
+  <div class="q-pa-xs">
+    <div class="row">
+      <div class="col-xs-12 col-sm-6 col-md-3" v-for="(card, index) in cards" :key="index" style="padding: 0px;">
+        <q-card
+          style="padding: 10px; margin: 5px;" class="shadow-5"
+          flat
+          bordered
+        >
+          <div class="text-subtitle2 text-grey-7">{{ card.label }}</div>
+          <div class="text-h6 text-bold q-mb-sm">{{ card.value }}</div>
 
-        <apexchart
-          type="area"
-          height="80"
-          :options="card.options"
-          :series="card.series"
-        />
-      </q-card>
+          <apexchart
+            type="area"
+            height="80"
+            :options="card.options"
+            :series="card.series"
+          />
+        </q-card>
+      </div>
     </div>
   </div>
 </template>
