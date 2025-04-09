@@ -3,8 +3,8 @@
     <q-dialog
       v-model="dialog"
       persistent
-      transition-show="slide-up"
-      transition-hide="slide-down"
+      transition-show="slide-left"
+      transition-hide="slide-right"
       position="right"
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 500px;"
@@ -14,58 +14,65 @@
           <q-toolbar-title class="text-bold text-h5">
             Contacts
           </q-toolbar-title>
-          <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+          <q-btn dense flat icon="arrow_forward" v-close-popup>
+            <q-tooltip content-class="bg-white text-primary">Hide</q-tooltip>
           </q-btn>
         </q-toolbar>
         <q-separator :dark="dark"/>
-          <div class="q-pa-sm">
-            <q-toolbar class="bg-primary text-white rounded-borders">
-              <q-btn @click="selectMode('list', [])" round dense flat icon="home" class="q-mr-xs" />
-              <q-input style="padding-left: 10px;" dark class="full-width" dense standout label="Seach Contact" v-model="filter" @update:model-value="debounceSearch">
-                <template v-slot:append>
-                  <q-icon name="search" color="white" />
-                </template>
-              </q-input>
-            </q-toolbar>
+          <div v-if="modeType === 'list'">
+            <div class="q-pa-sm">
+              <q-toolbar class="bg-primary text-white rounded-borders">
+                <q-btn @click="selectMode('list', [])" round dense flat icon="home" class="q-mr-xs" />
+                <q-input style="padding-left: 10px;" dark class="full-width" dense standout label="Seach Contact" v-model="filter" @update:model-value="debounceSearch">
+                  <template v-slot:append>
+                    <q-icon name="search" color="white" />
+                  </template>
+                </q-input>
+              </q-toolbar>
+            </div>
+            <q-scroll-area style="height: 50vh;">
+              <q-list >
+                <q-item v-for="contact in contacts" :key="contact.id" class="q-my-sm" clickable v-ripple @click="selectMode('select', contact)">
+                  <q-item-section avatar>
+                    <q-avatar color="primary" text-color="white">
+                      <img src="https://cdn.quasar.dev/img/avatar2.jpg">
+                    </q-avatar>
+                  </q-item-section>
+
+                  <q-item-section>
+                    <q-item-label>{{ contact.full_name }}</q-item-label>
+                    <q-item-label caption lines="2">
+                      <span class="text-weight-bold">Janet</span>
+                      -- I'll be in your neighborhood doing errands this
+                      weekend. Do you want to grab brunch?
+                    </q-item-label>
+                  </q-item-section>
+
+                  <q-item-section side top>
+                    
+                    <q-item-label>1 min ago</q-item-label>
+                    <q-item-label style="padding-top: 5px;">
+                      <span class="text-weight-bold" >
+                        <q-icon size="xs" name="brightness_1" color="green" />
+                      </span>
+                    </q-item-label>
+                    
+                  </q-item-section>
+
+                  <!-- <q-item-section side>
+                    <q-icon name="brightness_1" color="green" />
+                  </q-item-section> -->
+                </q-item>
+              </q-list>
+            </q-scroll-area>
           </div>
-          <q-scroll-area style="height: 70vh;" v-if="modeType === 'list'">
-            <q-list >
-              <q-item v-for="contact in contacts" :key="contact.id" class="q-my-sm" clickable v-ripple @click="selectMode('select', contact)">
-                <q-item-section avatar>
-                  <q-avatar color="primary" text-color="white">
-                    <img src="https://cdn.quasar.dev/img/avatar2.jpg">
-                  </q-avatar>
-                </q-item-section>
-
-                <q-item-section>
-                  <q-item-label>{{ contact.full_name }}</q-item-label>
-                  <q-item-label caption lines="2">
-                    <span class="text-weight-bold">Janet</span>
-                    -- I'll be in your neighborhood doing errands this
-                    weekend. Do you want to grab brunch?
-                  </q-item-label>
-                </q-item-section>
-
-                <q-item-section side top>
-                  
-                  <q-item-label>1 min ago</q-item-label>
-                  <q-item-label style="padding-top: 5px;">
-                    <span class="text-weight-bold" >
-                      <q-icon size="xs" name="brightness_1" color="green" />
-                    </span>
-                  </q-item-label>
-                  
-                </q-item-section>
-
-                <!-- <q-item-section side>
-                  <q-icon name="brightness_1" color="green" />
-                </q-item-section> -->
-              </q-item>
-            </q-list>
-          </q-scroll-area>
           <div v-if="modeType === 'select'">
-            <q-item clickable v-ripple>
+            <q-item class="shadow-5">
+              <q-item-section avatar @click="selectMode('list', [])">
+                <q-avatar class="cursor-pointer">
+                  <q-icon size="sm" name="arrow_back" />
+                </q-avatar>
+              </q-item-section>
               <q-item-section avatar>
                 <q-avatar>
                   <img src="https://cdn.quasar.dev/img/boy-avatar.png">
@@ -129,11 +136,11 @@
               </div>
             </q-scroll-area>
             <div class="q-pa-sm">
-              <q-input outlined class="full-width" label="Type Something" v-model="filter" @update:model-value="debounceSearch" type="textarea">
+              <q-input outlined v-model="text" placeholder="Type Something" :dense="dense">
+                <template v-slot:after>
+                  <q-btn round dense class="button-theme" icon="arrow_upward" />
+                </template>
               </q-input>
-            </div>
-            <div class="q-pa-sm" style="padding-top: 0px;" v-if="modeType === 'select'">
-              <q-btn size="md" @click="selectMode('list', [])" icon="send" class="button-theme full-width" />
             </div>
           </div>
       </q-card>
