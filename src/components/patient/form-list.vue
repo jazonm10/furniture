@@ -1,6 +1,6 @@
 <template>
   <div>
-    <static-table :title="'Record'"
+    <static-table :title="'Form'"
     :data="{
       rows: rows,
       columns: columns
@@ -149,6 +149,8 @@ import moment from 'moment'
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
+import { useJspdf } from 'src/components/patient/form/jspdf'
+
 import _ from 'lodash'
 
 const {
@@ -162,6 +164,10 @@ const {
 const {
   dark
 } = useTheme()
+
+const {
+  report
+} = useJspdf()
 
 const {
   model,
@@ -251,6 +257,12 @@ const list = async (id) => {
           color: 'primary',
           action: 'view-file'
         })
+        button.push({
+          label: 'Print Prescription',
+          icon: 'print',
+          color: 'primary',
+          action: 'print-prescription'
+        })
         v.button = button
         return v
       })
@@ -308,6 +320,8 @@ const action = (params) => {
     dialog.value = true
   } else if (params.action === 'view-file') {
     fileManagementRef.value.viewFile(params.data)
+  } else if (params.action === 'print-prescription') {
+    report()
   }
 }
 
