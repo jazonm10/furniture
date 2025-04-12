@@ -94,7 +94,7 @@
                   class="row justify-start items-center no-wrap my-event"
                 >
                   <q-icon v-if="event?.icon" :name="event.icon" class="q-mr-xs"></q-icon>
-                  <div class="title q-calendar__ellipsis" style="font-size: 14px;">
+                  <div class="title q-calendar__ellipsis" style="font-size: 14px;" @click="viewAppointment(event)">
                     {{ event.title}}
                     <q-tooltip class="bg-white label-theme" style="min-width: 250px; border: 1px solid #000;">
                       <q-list>
@@ -113,8 +113,8 @@
                         </q-item>
                         <q-item clickable v-ripple style="font-size: 18px;">
                           <q-item-section>
-                            <q-item-label>Service: <b>{{ event.details }}</b></q-item-label>
-                            <q-item-label>Clinic: <b>{{ event.clinic_name }}</b></q-item-label>
+                            <q-item-label><b>{{ event.type_name }} | <label class="text-primary">{{ event.details }}</label></b></q-item-label>
+                            <q-item-label><b>{{ event.clinic_name }}</b></q-item-label>
                           </q-item-section>
                         </q-item>
                       </q-list>
@@ -126,6 +126,9 @@
           </template>
         </q-calendar-month>
       </q-card>
+      <div v-show="false">
+       <appointment-view ref="appointmentViewRef" />
+      </div>
     </div>
   </div>
 </template>
@@ -153,7 +156,7 @@ const {
   patientBirthdate
 } = useFormatter('patient')
 
-const emit = defineEmits(['appointmentTotal'])
+const emit = defineEmits(['appointmentTotal', 'viewAppointment'])
 
 const appointmentMonth = async (appointmentDate) => {
   search(appointmentDate, 'appointment')
@@ -164,15 +167,17 @@ const appointmentMonth = async (appointmentDate) => {
         var patient = value.patient
         var service = value.service
         var clinic = value.clinic
+        var type = value.type
         value.full_name = patientName(patient).full_name
         value.avatar = patientGender(patient).avatar
         value.format_age = patientAge(patient).format_age
         value.format_date_of_birth = patientBirthdate(patient).format_date_of_birth
         value.title = patientName(patient).full_name
-        value.details = service.name
+        value.details = service ? service.name : ''
         value.date = moment(value.appointment_date).format('YYYY-MM-DD')
-        value.bgcolor = color[clinic.id]
-        value.clinic_name = clinic.name
+        value.bgcolor = clinic ? color[clinic.id] : ''
+        value.clinic_name = clinic ? clinic.name : ''
+        value.type_name = type ? type.name : ''
         temp.push(value)
       })
       events.value = temp
@@ -192,15 +197,17 @@ const appointmentToday = async () => {
         var patient = value.patient
         var service = value.service
         var clinic = value.clinic
+        var type = value.type
         value.full_name = patientName(patient).full_name
         value.avatar = patientGender(patient).avatar
         value.format_age = patientAge(patient).format_age
         value.format_date_of_birth = patientBirthdate(patient).format_date_of_birth
         value.title = patientName(patient).full_name
-        value.details = service.name
+        value.details = service ? service.name : ''
         value.date = moment(value.appointment_date).format('YYYY-MM-DD')
-        value.bgcolor = color[clinic.id]
-        value.clinic_name = clinic.name
+        value.bgcolor = clinic ? color[clinic.id] : ''
+        value.clinic_name = clinic ? clinic.name : ''
+        value.type_name = type ? type.name : ''
         temp.push(value)
       })
       emit('appointmentTotal', {
@@ -241,6 +248,11 @@ function badgeClasses(event) {
     [`bg-${color}`]: true,
     'q-calendar__ellipsis': true,
   }
+}
+
+const appointmentViewRef = ref(null)
+const viewAppointment = (params) => {
+  emit('viewAppointment', params)
 }
 
 const calendarRef = ref(null)

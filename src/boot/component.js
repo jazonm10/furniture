@@ -11,6 +11,7 @@ export default defineBoot(async ({ app }) => {
     PatientCreate: () => import('src/components/patient/create.vue'),
     PatientView: () => import('src/components/patient/view.vue'),
     AppointmentCreate: () => import('src/components/appointment/create.vue'),
+    AppointmentView: () => import('src/components/appointment/view.vue'),
     PatientList: () => import('src/components/patient/patient-list.vue'),
     WebCam: () => import('src/components/web-cam/index.vue'),
     Setting: () => import('src/components/setting/index.vue'),

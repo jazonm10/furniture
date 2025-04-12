@@ -329,6 +329,11 @@ const refreshGuardian = async () => {
 }
 
 
+/**
+ * Returns the list of guardians of a patient
+ * 
+ * @return {array} list of guardians
+ */
 const getGuardian = () => {
   return guardians.value
 }

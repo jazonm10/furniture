@@ -170,13 +170,11 @@
               </q-tab-panel>
 
               <q-tab-panel name="form">
-                <div class="text-h6">form</div>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                <FormList ref="formList" @refresh="refreshGuardianInformation" />
               </q-tab-panel>
 
               <q-tab-panel name="fees">
-                <div class="text-h6">fees</div>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                <Fee ref="fee" @refresh="refreshGuardianInformation" />
               </q-tab-panel>
             </q-tab-panels>
           </q-card>
@@ -212,6 +210,8 @@ import Guardian from 'src/components/patient/guardian.vue'
 import Patient from 'src/components/patient/patient.vue'
 import MedicalRecord from 'src/components/patient/medical-record.vue'
 import Apppointment from 'src/components/patient/appointment-list.vue'
+import FormList from 'src/components/patient/form-list.vue'
+import Fee from 'src/components/patient/fee.vue'
 
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'

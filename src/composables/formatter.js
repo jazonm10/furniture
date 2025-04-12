@@ -93,6 +93,7 @@ export function useFormat() {
   }
 
   return {
-    fullName
+    fullName,
+    _
   }
 }

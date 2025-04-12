@@ -13,7 +13,7 @@
     </div>
     <div class="row">
       <div class="col-md-8 col-xs-12 col-sm-12" style="padding: 5px 0px 5px 5px;">
-        <Calendar ref="calendarRef" @appointmentTotal="appointmentTotal" />
+        <Calendar ref="calendarRef" @viewAppointment="viewAppointment" @appointmentTotal="appointmentTotal" />
       </div>
       <div class="col-md-4 col-xs-12 col-sm-12" style="padding: 5px 5px 5px 0px;">
         <q-card class="my-card" style="margin: 10px 5px 10px 0px;">
@@ -31,16 +31,19 @@
             <q-tab-panel name="now_serving">
               <q-scroll-area style="height: 30vh;">
                 <q-list separator>
-                  <q-item v-for="(value, index) in patientToday.serving" :key="index" clickable v-ripple >
-                    <q-item-section avatar>
+                  <q-item v-for="(value, index) in patientToday.serving" :key="index" clickable v-ripple>
+                    <q-item-section avatar  @click="viewAppointment(value)">
                       <q-avatar rounded>
                         <img :src="value.avatar">
                       </q-avatar>
                     </q-item-section>
-                    <q-item-section>
+                    <q-item-section  @click="viewAppointment(value)">
                       <q-item-label>{{ value.full_name }}</q-item-label>
-                      <q-item-label caption>
+                      <!-- <q-item-label caption>
                         {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
+                      </q-item-label> -->
+                      <q-item-label caption>
+                        {{ value.type_name }} | <label class="text-primary">{{ value.details }}</label>
                       </q-item-label>
                     </q-item-section>
                     <q-item-section side>
@@ -57,16 +60,19 @@
             <q-tab-panel name="served" class="">
               <q-scroll-area style="height: 30vh;">
                 <q-list bordered>
-                  <q-item v-for="(value, index) in patientToday.served" :key="index" clickable v-ripple >
-                    <q-item-section avatar>
+                  <q-item v-for="(value, index) in patientToday.served" :key="index" clickable v-ripple>
+                    <q-item-section avatar  @click="viewAppointment(value)">
                       <q-avatar rounded>
                         <img :src="value.avatar">
                       </q-avatar>
                     </q-item-section>
-                    <q-item-section>
+                    <q-item-section  @click="viewAppointment(value)">
                       <q-item-label>{{ value.full_name }}</q-item-label>
-                      <q-item-label caption>
+                      <!-- <q-item-label caption>
                         {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
+                      </q-item-label> -->
+                      <q-item-label caption>
+                        {{ value.type_name }} | <label class="text-primary">{{ value.details }}</label>
                       </q-item-label>
                     </q-item-section>
                   </q-item>
@@ -77,16 +83,19 @@
             <q-tab-panel name="cancelled" class="">
               <q-scroll-area style="height: 30vh;">
                 <q-list bordered>
-                  <q-item v-for="(value, index) in patientToday.cancelled" :key="index" clickable v-ripple >
-                    <q-item-section avatar>
+                  <q-item v-for="(value, index) in patientToday.cancelled" :key="index" clickable v-ripple>
+                    <q-item-section avatar  @click="viewAppointment(value)">
                       <q-avatar rounded>
                         <img :src="value.avatar">
                       </q-avatar>
                     </q-item-section>
-                    <q-item-section>
+                    <q-item-section  @click="viewAppointment(value)">
                       <q-item-label>{{ value.full_name }}</q-item-label>
-                      <q-item-label caption>
+                      <!-- <q-item-label caption>
                         {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
+                      </q-item-label> -->
+                      <q-item-label caption>
+                        {{ value.type_name }} | <label class="text-primary">{{ value.details }}</label>
                       </q-item-label>
                     </q-item-section>
                     <q-item-section side>
@@ -115,16 +124,19 @@
             <q-tab-panel name="todays_patient">
               <q-scroll-area style="height: 30vh;">
                 <q-list separator>
-                  <q-item v-for="(value, index) in patientToday.pending" :key="index" >
-                    <q-item-section avatar>
-                      <q-avatar rounded>
+                  <q-item v-for="(value, index) in patientToday.pending" :key="index">
+                    <q-item-section avatar @click="viewAppointment(value)">
+                      <q-avatar rounded >
                         <img :src="value.avatar">
                       </q-avatar>
                     </q-item-section>
-                    <q-item-section>
+                    <q-item-section @click="viewAppointment(value)">
                       <q-item-label>{{ value.full_name }}</q-item-label>
-                      <q-item-label caption>
+                      <!-- <q-item-label caption>
                         {{ value.format_date_of_birth }} | <label class="text-primary">{{ value.format_age }}</label>
+                      </q-item-label> -->
+                      <q-item-label caption>
+                        {{ value.type_name }} | <label class="text-primary">{{ value.details }}</label>
                       </q-item-label>
                     </q-item-section>
                     <q-item-section side>
@@ -142,6 +154,7 @@
       </div>
     </div>
     <div class="row" v-show="false">
+      <appointment-view ref="appointmentViewRef" />
       <appointment-create ref="createAppointmentRef" @refresh="refreshAppointment"/>
     </div>
   </div>
@@ -202,6 +215,12 @@ const appointmentTotal = (params) => {
       patientToday.value.cancelled.push(value)
     }
   })
+}
+
+const appointmentViewRef = ref(null)
+const viewAppointment = (params) => {
+  console.log('view apppointment', params)
+  appointmentViewRef.value.viewAppointment(params)
 }
 
 const calendarRef = ref(null)
