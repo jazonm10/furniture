@@ -28,56 +28,88 @@ export function useJspdf() {
     doc.text('0916 564 0654', 50, row1 += 3, { align: 'center' })
 
     doc.setFont('helvetica', 'bold')
-    doc.text('Chong Hua Hospital Mandaue', 50, row1 += 7, { align: 'center' })
-    doc.text('Rm 642 Medical Arts Bldg.', 50, row1 += 3, { align: 'center' })
+    doc.text('Women\'s Ultrasound Center and', 50, row1 += 7, { align: 'center' })
+    doc.text('Multispcecialty Clinic (mandaue)', 50, row1 += 3, { align: 'center' })
     doc.setFont('helvetica', 'normal')
-    doc.text('Mondays to Thursdays and Saturdays 1:30 PM to 5:00 PM', 50, row1 += 3, { align: 'center' })
-    doc.text('Friday (By Appointment) 1 PM to 3 PM', 50, row1 += 3, { align: 'center' })
-    doc.text('0916 564 0654', 50, row1 += 3, { align: 'center' })
+    doc.text('Tuesdays - Thursdays - Saturdays 10:30 PM to 1 PM', 50, row1 += 3, { align: 'center' })
+    doc.text('Friday (By Appointment) 12 NN to 1 PM', 50, row1 += 3, { align: 'center' })
+    doc.text('0933 695 8984', 50, row1 += 3, { align: 'center' })
 
     var row2 = x
     doc.setFont('helvetica', 'bold')
-    doc.text('Chong Hua Hospital Mandaue', 150, row2 += 10, { align: 'center' })
-    doc.text('Rm 642 Medical Arts Bldg.', 150, row2 += 3, { align: 'center' })
+    doc.text('Chong Hua Hospital Cebu City', 150, row2 += 10, { align: 'center' })
+    doc.text('Rm 1106 Medical Mall Bldg.', 150, row2 += 3, { align: 'center' })
     doc.setFont('helvetica', 'normal')
-    doc.text('Mondays to Thursdays and Saturdays 1:30 PM to 5:00 PM', 150, row2 += 3, { align: 'center' })
-    doc.text('Friday (By Appointment) 1 PM to 3 PM', 150, row2 += 3, { align: 'center' })
+    doc.text('Mondays to Wednesdays - Fridays 8 AM to 12 NN', 150, row2 += 3, { align: 'center' })
+    doc.text('Tuesdays - Thursdays - Saturdays 8 AM to 10 NN', 150, row2 += 3, { align: 'center' })
     doc.text('0916 564 0654', 150, row2 += 3, { align: 'center' })
 
     doc.setFont('helvetica', 'bold')
-    doc.text('Chong Hua Hospital Mandaue', 150, row2 += 6, { align: 'center' })
-    doc.text('Rm 642 Medical Arts Bldg.', 150, row2 += 3, { align: 'center' })
+    doc.text('', 150, row2 += 6, { align: 'center' })
+    doc.text('Facebook Page: MARIE KRISTINE NUEVAS MD', 150, row2 += 3, { align: 'center' })
     doc.setFont('helvetica', 'normal')
-    doc.text('Mondays to Thursdays and Saturdays 1:30 PM to 5:00 PM', 150, row2 += 3, { align: 'center' })
-    doc.text('Friday (By Appointment) 1 PM to 3 PM', 150, row2 += 3, { align: 'center' })
-    doc.text('0916 564 0654', 150, row2 += 3, { align: 'center' })
+    doc.text('https://mariekristinenuevasmd.com', 150, row2 += 3, { align: 'center' })
+    doc.text('https://seriousmd.com/doc/marie-kristine-nuevas', 150, row2 += 3, { align: 'center' })
+    doc.text('', 150, row2 += 3, { align: 'center' })
 
-    // // Horizontal line
+    x = row2
+
+    // Horizontal line
     // doc.line(14, x += 10, 196, x)
+    doc.setLineWidth(1)
+    doc.line(14, x += 10, 196, x)
+    doc.setLineWidth(0.2)
 
-    // // Patient Info
-    // doc.setFontSize(12)
-    // doc.text('Patient Name: John Doe', 14, x += 10)
-    // doc.text('Age: 35', 14, x += 6)
-    // doc.text('Date: ' + new Date().toLocaleDateString(), 14, x += 6)
+    const addLabelWithLine = (doc, label, x, y, lineWidth = 100) => {
+      const textWidth = doc.getTextWidth(label)
+      doc.text(label, x, y)
+      doc.line(x + textWidth + 2, y + 1, x + textWidth + lineWidth, y + 1) // +1 for baseline
+    }
 
-    // // Prescription Table
-    // autoTable(doc, {
-    //   startY: x += 10,
-    //   head: [['Medicine', 'Dosage', 'Frequency', 'Duration']],
-    //   body: [
-    //     ['Amoxicillin', '500mg', '3 times/day', '7 days'],
-    //     ['Ibuprofen', '200mg', 'as needed', '5 days'],
-    //     ['Vitamin D', '1000 IU', '1/day', '30 days']
-    //   ],
-    //   styles: { fontSize: 10 },
-    //   headStyles: { fillColor: [0, 123, 255] }, // Optional color styling
-    // })
+    const addDynamicRightFooter = (doc, {
+      entries = [], // Array of { label, value }
+      marginRight = 70,
+      marginBottom = 20,
+      lineSpacing = 5,
+      fontSize = 11
+    } = {}) => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
 
-    // // Footer / Signature
-    // const finalY = doc.lastAutoTable.finalY + 20
-    // doc.text('Doctor Signature: ______________________', 14, finalY)
-    // doc.text('Stay hydrated and follow up in one week.', 14, finalY + 10)
+      doc.setFontSize(fontSize);
+
+      // Bottom Y position
+      const startY = pageHeight - marginBottom - ((entries.length - 1) * lineSpacing);
+
+      entries.forEach((entry, index) => {
+        var text = ''
+        if (entry.label) {
+          text = `${entry.label} ${entry.value}`;
+        } else {
+          text = `${entry.value}`;
+        }
+        const y = startY + (index * lineSpacing);
+
+        // Align text so the right edge sits at (pageWidth - marginRight)
+        doc.setFont('helvetica', entry.fontStyle)
+        doc.text(text, pageWidth - marginRight, y, { align: 'left' });
+      });
+    };
+
+    addLabelWithLine(doc, 'Patient:', 14, x += 10, 117)
+    addLabelWithLine(doc, 'Age:', 145, x, 17)
+    addLabelWithLine(doc, 'Sex:', 170, x, 17)
+
+    addLabelWithLine(doc, 'Address:', 14, x += 10, 117)
+    addLabelWithLine(doc, 'Date:', 145, x, 41)
+
+    addDynamicRightFooter(doc, {
+      entries: [
+        { label: '', value: 'Marie Kristine A. Nuevas', fontStyle: 'bold', fontSize: 12 },
+        { label: 'Lic. No.', value: '117163', fontStyle: 'normal', fontSize: 11 },
+        { label: 'S2 No.', value: '___________________', fontStyle: 'normal', fontSize: 11 }
+      ]
+    });
 
     // doc.save('prescription.pdf')
     window.open(doc.output('bloburl'))

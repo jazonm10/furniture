@@ -1,18 +1,74 @@
 <template>
   <div>
-    <static-table :title="'Form'"
-    :data="{
-      rows: rows,
-      columns: columns
-    }"
-    :messageHeader="'You Have No Medical Record'"
-    @action="action" />
-    <q-inner-loading
-      :showing="visible"
-      label="Please wait..."
-      label-class="label-label"
-      label-style="font-size: 1.1em"
-    />
+    <q-card-section>
+      <q-card flat>
+        <q-tabs
+          :keep-alive="true"
+          v-model="tab"
+          dense
+          class="component-header-theme"
+          align="justify"
+          narrow-indicator
+          inline-label
+        >
+          <q-tab name="prescription" label="Prescription" />
+          <q-tab name="medical_certificate" label="Medical Certificate" />
+          <q-tab name="laboratory_request" label="Laboratory Request" />
+        </q-tabs>
+
+        <q-separator />
+
+        <q-tab-panels v-model="tab" animated :keep-alive="true">
+          <q-tab-panel name="prescription">
+            <static-table :title="'Prescription'"
+            :data="{
+              rows: rows,
+              columns: columns
+            }"
+            :messageHeader="'You Have No Medical Record'"
+            @action="action" />
+            <q-inner-loading
+              :showing="visible"
+              label="Please wait..."
+              label-class="label-label"
+              label-style="font-size: 1.1em"
+            />
+          </q-tab-panel>
+
+          <q-tab-panel name="medical_certificate">
+            <static-table :title="'Medical Certificate'"
+            :data="{
+              rows: rows,
+              columns: columns
+            }"
+            :messageHeader="'You Have No Medical Record'"
+            @action="action" />
+            <q-inner-loading
+              :showing="visible"
+              label="Please wait..."
+              label-class="label-label"
+              label-style="font-size: 1.1em"
+            />
+          </q-tab-panel>
+
+          <q-tab-panel name="laboratory_request">
+            <static-table :title="'Laboratory Request'"
+            :data="{
+              rows: rows,
+              columns: columns
+            }"
+            :messageHeader="'You Have No Medical Record'"
+            @action="action" />
+            <q-inner-loading
+              :showing="visible"
+              label="Please wait..."
+              label-class="label-label"
+              label-style="font-size: 1.1em"
+            />
+          </q-tab-panel>
+        </q-tab-panels>
+      </q-card>
+    </q-card-section>
     <q-dialog
       v-model="dialog"
       persistent
@@ -149,9 +205,13 @@ import moment from 'moment'
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
-import { useJspdf } from 'src/components/patient/form/jspdf'
+import { usePrecription } from 'src/components/patient/form/precription'
+import { userReport } from 'src/components/patient/form/medical-certificate'
+import { useLaboratoryRequest } from 'src/components/patient/form/laboratory-request'
 
 import _ from 'lodash'
+
+const tab = ref('prescription')
 
 const {
   patientId
@@ -166,8 +226,16 @@ const {
 } = useTheme()
 
 const {
-  report
-} = useJspdf()
+  prescription
+} = usePrecription()
+
+const {
+  medicalCertificate
+} = userReport()
+
+const {
+  laboratoryRequest
+} = useLaboratoryRequest()
 
 const {
   model,
@@ -258,10 +326,22 @@ const list = async (id) => {
           action: 'view-file'
         })
         button.push({
-          label: 'Print Prescription',
+          label: 'Prescription',
           icon: 'print',
           color: 'primary',
           action: 'print-prescription'
+        })
+        button.push({
+          label: 'Medical Certificate',
+          icon: 'print',
+          color: 'primary',
+          action: 'print-medical-certificate'
+        })
+        button.push({
+          label: 'Laboratory Request',
+          icon: 'print',
+          color: 'primary',
+          action: 'print-laboratory-request'
         })
         v.button = button
         return v
@@ -321,7 +401,11 @@ const action = (params) => {
   } else if (params.action === 'view-file') {
     fileManagementRef.value.viewFile(params.data)
   } else if (params.action === 'print-prescription') {
-    report()
+    prescription()
+  } else if (params.action === 'print-medical-certificate') {
+    medicalCertificate()
+  } else if (params.action === 'print-laboratory-request') {
+    laboratoryRequest()
   }
 }
 
