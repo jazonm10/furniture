@@ -4,7 +4,7 @@ import { useJspdf, useJspdfFormat } from 'src/composables/jspdf'
 
 export function usePrecription() {
 
-  const prescription = () => {
+  const prescription = (params) => {
 
     const {
       addLabelWithLine,
@@ -34,9 +34,9 @@ export function usePrecription() {
     addLabelWithLine(doc, {
       labels: ['Patient', 'Age', 'Sex'],
       data: {
-        'Patient': 'Jason',
-        'Age': '20',
-        'Sex': 'Male' // Empty value for Date, line will auto-expand
+        'Patient': params.full_name,
+        'Age': params.format_age,
+        'Sex': params.gender // Empty value for Date, line will auto-expand
       },
       customColumnWidths: {
         'Age': 30,
@@ -57,8 +57,8 @@ export function usePrecription() {
     addLabelWithLine(doc, {
       labels: ['Address', 'Date'],
       data: {
-        'Address': 'Umapad Mandaue City',
-        'Date': '04-13-2025'
+        'Address': params.address,
+        'Date': params.format_created_at
       },
       customColumnWidths: {
         'Date': 65
@@ -73,17 +73,12 @@ export function usePrecription() {
       fontSize: 11,
       y: y += 10
     })
-
-    const medications = [
-      'Paracetamol 500mg',
-      'Paracetamol 500mg',
-      'Paracetamol 500mg'
-    ]
+  
     const lineGap = 6;
   
     y = addParagraph(doc, {
       label: 'Diagnosis:',
-      text: 'The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever.',
+      text: params.diagnosis,
       x: 14,
       y: y += 20
     });
@@ -96,19 +91,19 @@ export function usePrecription() {
 
     doc.setFont(undefined, 'normal');
     doc.setFontSize(12)
-    if (medications.length === 0) {
+    if (params.precription.length === 0) {
       doc.text('- ________________________________________', 18, y);
       y += lineGap;
     } else {
-      medications.forEach(med => {
-        doc.text(`- ${med}`, 18, y);
+      params.precription.forEach(val => {
+        doc.text(`- ${val.medicine} - ${val.instructions}`, 18, y);
         y += lineGap;
       });
     }
 
     y = addParagraph(doc, {
       label: 'Remarks:',
-      text: 'The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever.',
+      text: params.remarks,
       x: 14,
       y: y += 10
     });

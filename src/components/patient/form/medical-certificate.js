@@ -2,9 +2,9 @@ import jsPDF from 'jspdf'
 // import autoTable from 'jspdf-autotable'
 import { useJspdf, useJspdfFormat  } from 'src/composables/jspdf'
 
-export function userReport() {
+export function useMedicalCertificate() {
 
-  const medicalCertificate = () => {
+  const medicalCertificate = (params) => {
 
     const {
       addLabel,
@@ -40,7 +40,7 @@ export function userReport() {
     // labelWithLine(doc, 'Date: 2020-01-01', 100, y += 10, 30)
     addLabelWithLineAndData(doc, {
       label: 'Date',
-      value: '2020-01-01',
+      value: params.format_created_at,
       x: 120,
       y: y += 20,
       totalWidth: 72,
@@ -52,7 +52,7 @@ export function userReport() {
 
     addLabelWithLineAndData(doc, {
       label: 'This is to certify that I have seen',
-      value: 'Jason Escoton',
+      value: params.full_name,
       x: 14,
       y: y += 20,
       totalWidth: 178,
@@ -68,7 +68,7 @@ export function userReport() {
       label: 'Diagnosis:',
       startY: nextY += 10,
       fontSize: 12,
-      text: 'The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever.'
+      text: params.diagnosis
     });
 
     nextY = paragraphIndent(doc, {
@@ -76,7 +76,7 @@ export function userReport() {
       label: 'Remarks:',
       startY: nextY += 10,
       fontSize: 12,
-      text: `It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).`
+      text: params.remarks
     });
 
     // nextY = paragraphIndent(doc, {

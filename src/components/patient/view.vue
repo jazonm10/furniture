@@ -170,7 +170,7 @@
               </q-tab-panel>
 
               <q-tab-panel name="form">
-                <FormList ref="formList" @refresh="refreshGuardianInformation" />
+                <FormList ref="formList" @refresh="refreshGuardianInformation" :patientId="form.id" />
               </q-tab-panel>
 
               <q-tab-panel name="fees">

@@ -75,13 +75,22 @@ export function useFormatter(MODULE) {
     return params
   }
 
+  function getFormattedAge(birthDate) {
+    const now = new Date();
+    const birth = new Date(birthDate);
+    const diffMs = now - birth;
+    const ageInYears = diffMs / (1000 * 60 * 60 * 24 * 365.25);
+    return ageInYears < 1 ? ageInYears.toFixed(1) : Math.floor(ageInYears);
+  }
+
   return {
     patientName,
     patientAge,
     patientBirthdate,
     patientPicture,
     patientGender,
-    guardianName
+    guardianName,
+    getFormattedAge
   }
 }
 

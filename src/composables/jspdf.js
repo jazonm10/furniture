@@ -161,7 +161,8 @@ export function useJspdf() {
     const availableWidth = maxWidth - (paraX - startX);
 
     doc.setFont(undefined, 'normal');
-    const words = text.trim() ? text.trim().split(' ') : [];
+    var words = text.trim() ? text.trim().split(' ') : [];
+    words = words.trim() ? words.trim().split('\n') : [];
     let y = startY;
     let lineWords = [];
 
