@@ -45,7 +45,7 @@
                 <div class="col-md-12 col-sm-12 col-xs-12">
                   <q-checkbox v-model="value.value" :label="value.label" />
                 </div>
-                <div class="col-md-12 col-sm-12 col-xs-12" style="" v-if="value.label === 'Chex X-ray' && value.value">
+                <div class="col-md-12 col-sm-12 col-xs-12" style="" v-if="value.label === 'Chest X-ray' && value.value">
                   <div class="row" style="">
                     <div class="col-md-6 col-sm-12 col-xs-12">
                       <q-checkbox v-model="value.pal_view.value" :label="value.pal_view.label" />
@@ -126,7 +126,7 @@ const laboratoryRequestList = ref([
 ])
 
 const isBordered = (params) => {
-  var isAccept = ['Chex X-ray', 'Others']
+  var isAccept = ['Chest X-ray', 'Others']
   return (isAccept.includes(params.label) && params.value) ? 'border: 1px solid gray; margin-bottom: 25px;' : ''
 }
 
@@ -241,13 +241,13 @@ const columns = ref([
 ])
 
 const defaultLaboratoryRequest = () => {
-  form.value.prescription = []
-  for (var i = 0; i < 2; i++) {
-    form.value.prescription.push({
-      medicine: '',
-      instructions: '',
-    })
-  }
+  laboratoryRequestList.value = [
+    { label: 'CBC', value: false },
+    { label: 'Urinalysis', value: false },
+    { label: 'Stool Exam', value: false },
+    { label: 'Chest X-ray', value: false, pal_view: { label: 'PAL View', value: false }, apl_view: { label: 'APL View', value: false } },
+    { label: 'Others', value: false, remarks: '' }
+  ]
 }
 
 const action = (params) => {

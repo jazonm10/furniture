@@ -20,7 +20,7 @@
       transition-show="slide-up"
       transition-hide="slide-down"
     >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 70vw;"
+      <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
       :dark="dark"
       >
         <q-toolbar class="component-header-theme">
