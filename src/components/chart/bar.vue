@@ -4,8 +4,8 @@
       class="my-card text-white"
     >
       <q-card-section>
-        <div class="text-h6 header-label-theme">Bar Chart</div>
-        <div class="text-subtitle2 header-label-theme">This Week</div>
+        <div class="text-h6 header-label-theme">Patient</div>
+        <div class="text-subtitle2 header-label-theme">This Year</div>
       </q-card-section>
 
       <q-card-section class="q-pt-none">

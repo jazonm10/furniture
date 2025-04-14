@@ -314,7 +314,7 @@ const refresh = () => {
 }
 
 const clinicList = ref([])
-const clinic = ref('')
+const clinic = ref('All Clinic')
 const clinicId = ref(null)
 
 const debounceSearchClinic = debounce((val, update) => {
@@ -330,11 +330,16 @@ const searchClinic = async (filter) => {
     filter
   }, 'clinic')
     .then((r) => {
-      clinicList.value = r.data.map((v) => {
+      var c = r.data.map((v) => {
         v.label = v.name
         v.value = v.id
         return v
       })
+      c.unshift({
+        label: 'All Clinic',
+        value: null
+      })
+      clinicList.value = c
     })
 }
 

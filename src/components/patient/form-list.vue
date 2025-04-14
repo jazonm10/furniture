@@ -28,7 +28,7 @@
           </q-tab-panel>
 
           <q-tab-panel name="laboratory_request">
-            <Prescription ref="prescriptionRef" @refresh="refresh" :patientId="patientId"/>
+            <LaboratoryRequest ref="laboratoryRequestRef" @refresh="refresh" :patientId="patientId"/>
           </q-tab-panel>
         </q-tab-panels>
       </q-card>
@@ -44,6 +44,7 @@ import { ref, onMounted } from 'vue'
 
 import Prescription from 'src/components/patient/form/prescription.vue'
 import MedicalCertificate from 'src/components/patient/form/medical-certificate.vue'
+import LaboratoryRequest from 'src/components/patient/form/laboratory-request.vue'
 
 const tab = ref('prescription')
 

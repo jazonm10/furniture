@@ -4,7 +4,7 @@ import { useJspdf, useJspdfFormat  } from 'src/composables/jspdf'
 
 export function useLaboratoryRequest() {
 
-  const laboratoryRequest = () => {
+  const laboratoryRequest = (params) => {
 
     const {
       addLabel,
@@ -36,9 +36,9 @@ export function useLaboratoryRequest() {
     addLabelWithLine(doc, {
       labels: ['Patient', 'Age', 'Sex'],
       data: {
-        'Patient': 'Jason',
-        'Age': '20',
-        'Sex': 'Male' // Empty value for Date, line will auto-expand
+        'Patient': params.full_name,
+        'Age': params.format_age,
+        'Sex': params.gender // Empty value for Date, line will auto-expand
       },
       customColumnWidths: {
         'Age': 30,
@@ -59,8 +59,8 @@ export function useLaboratoryRequest() {
     addLabelWithLine(doc, {
       labels: ['Address', 'Date'],
       data: {
-        'Address': 'Umapad Mandaue City',
-        'Date': '04-13-2025'
+        'Address': params.address,
+        'Date': params.format_created_at
       },
       customColumnWidths: {
         'Date': 65
@@ -85,7 +85,7 @@ export function useLaboratoryRequest() {
     addRequestForLaboratory(doc, {
       y: y += 20,
       gapX: 50,
-      requests: ['CBC', 'ECG', 'Others'],
+      requests: params.request,
       fontSize: 11,
       fontStyle: 'normal'
     })

@@ -4,7 +4,7 @@
       class="my-card"
     >
       <q-card-section>
-        <div class="text-h6 header-label-theme">Area Chart</div>
+        <div class="text-h6 header-label-theme">Appointment</div>
         <div class="text-subtitle2 header-label-theme">This Week</div>
       </q-card-section>
 

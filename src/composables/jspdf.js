@@ -161,8 +161,9 @@ export function useJspdf() {
     const availableWidth = maxWidth - (paraX - startX);
 
     doc.setFont(undefined, 'normal');
+    text = text.replace('\n', ' ')
     var words = text.trim() ? text.trim().split(' ') : [];
-    words = words.trim() ? words.trim().split('\n') : [];
+
     let y = startY;
     let lineWords = [];
 
@@ -306,9 +307,10 @@ export function useJspdf() {
     fontSize = 12,
     fontStyle = 'bold'
   }) => {
+    console.log('requests', requests)
     const labOptions = [
       'CBC', 'Urinalysis',
-      'Stool Exam', 'Chest X-Ray',
+      'Stool Exam', 'Chest X-ray',
       'Others'
     ];
 
@@ -317,21 +319,31 @@ export function useJspdf() {
 
     _.each(labOptions, (val) => {
       // doc.text(val, gapX + 6, y);
+      console.log('filter', requests.filter((res) => {
+        return res.label === val && res.value
+      }))
       if (val === 'Others') {
-        paragraphIndent(doc, {
-          indent: 17,
-          label: 'Others:',
-          startX: gapX + 6,
-          startY: y,
-          fontSize: 12,
-          maxWidth: 140,
-          labelFontStyle: 'normal',
-          text: 'The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever., The patient presents with acute pharyngitis and fever.'
-        });
+        var other = requests.filter((res) => {
+          return res.label === val && res.value
+        })
+        if (!_.isEmpty(other)) {
+          paragraphIndent(doc, {
+            indent: 17,
+            label: 'Others:',
+            startX: gapX + 6,
+            startY: y,
+            fontSize: 12,
+            maxWidth: 140,
+            labelFontStyle: 'normal',
+            text: other[0].remarks
+          });
+        }
       } else {
         doc.text(val, gapX + 6, y);
       }
-      if (requests.includes(val)) {
+      if (!_.isEmpty(requests.filter((res) => {
+        return res.label === val && res.value
+      }))) {
         doc.rect(gapX, y - boxSize + 1, boxSize, boxSize, 'FD');
       } else {
         doc.rect(gapX, y - boxSize + 1, boxSize, boxSize);
