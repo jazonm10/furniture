@@ -75,13 +75,14 @@ export function usePrecription() {
     })
   
     const lineGap = 6;
-  
-    y = addParagraph(doc, {
-      label: 'Diagnosis:',
-      text: params.diagnosis,
-      x: 14,
-      y: y += 20
-    });
+    if (params.diagnosis) {
+      y = addParagraph(doc, {
+        label: 'Diagnosis:',
+        text: params.diagnosis,
+        x: 14,
+        y: y += 20
+      });
+    }
 
     // Prescription (Rx)
     doc.setFont(undefined, 'bold');
@@ -101,12 +102,14 @@ export function usePrecription() {
       });
     }
 
-    y = addParagraph(doc, {
-      label: 'Remarks:',
-      text: params.remarks,
-      x: 14,
-      y: y += 10
-    });
+    if (params.remarks) {
+      y = addParagraph(doc, {
+        label: 'Remarks:',
+        text: params.remarks,
+        x: 14,
+        y: y += 10
+      });
+    }
 
     addDynamicRightFooter(doc, {
       entries: [
