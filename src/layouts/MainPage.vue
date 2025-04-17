@@ -152,7 +152,7 @@ export default {
 
     const searchPatient = ref('')
 
-    onMounted(() => {
+    onMounted(async () => {
       Helper.setInputThemeColor(settings.theme_input)
     })
 

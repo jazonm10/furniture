@@ -1,8 +1,11 @@
 import axios from 'axios'
-import config from 'src/services/config'
-
+// import config from 'src/services/config'
+import { useConfig } from 'src/composables/config'
 export function useCRUD(module) {
-  const url = config.api + module
+
+  const { api } = useConfig()
+  
+  const url = api + module
 
   // Create or Update
   const saved = async (data, header = {}) => {
@@ -64,7 +67,7 @@ export function useCRUD(module) {
 
   const getCustom = async (params, custom) => {
     return axios.request({
-      url: config.api + custom,
+      url: api + custom,
       method: 'GET',
       params
     })

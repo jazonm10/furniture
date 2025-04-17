@@ -1,11 +1,12 @@
 import axios from 'axios'
 import config from 'src/services/config'
 export default {
-  auth (data) {
+  auth (data, headers = {}) {
     return axios.request({
       url: config.api + 'login',
       method: 'POST',
-      data
+      data,
+      headers
     })
   },
   register (data) {

@@ -176,7 +176,7 @@ const {
   _
 } = useCreateUpdate()
 
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 const createAppointmentRef = ref(null)
 
@@ -286,6 +286,9 @@ const action = (mode, data) => {
   }
   
 }
+
+onMounted(async () => {
+})
 </script>
 
 <style lang="css" scoped>

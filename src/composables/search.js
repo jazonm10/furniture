@@ -1,12 +1,12 @@
 import axios from 'axios'
-import config from 'src/services/config'
 import { debounce } from 'lodash'
+import { useConfig } from 'src/composables/config'
 export function useSearch() {
-  
+  const { api, asset } = useConfig()
 
   const search = async (params, url) => {
     return axios.request({
-      url: config.api + url,
+      url: api + url,
       method: 'GET',
       params
     })
@@ -20,7 +20,7 @@ export function useSearch() {
 
   const view = async (data, url) => {
     return axios.request({
-      url: config.api + url,
+      url: api + url,
       method: 'POST',
       data
     })
@@ -35,6 +35,8 @@ export function useSearch() {
   return {
     search,
     view,
-    debounce
+    debounce,
+    api,
+    asset
   }
 }

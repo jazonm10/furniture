@@ -31,10 +31,11 @@ export default defineConfig((ctx) => {
       'socket',
       'calendar',
       'component',
-      'composables',
       'calendar',
       'apexchart',
-      'themes'
+      'themes',
+      'env-loader',
+      'setting'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css

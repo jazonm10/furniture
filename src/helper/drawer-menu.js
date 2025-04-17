@@ -52,7 +52,8 @@ export default {
 
     if (Helper.has_permission([
       { name: 'menu setting' },
-      { name: 'menu user' }
+      { name: 'menu user' },
+      { name: 'menu license key' }
     ])) {
       d.push({
         name: 'Maintenance Panel',
@@ -61,6 +62,12 @@ export default {
           link: '/settings'
         },
         item: [
+          {
+            name: 'License Key',
+            icon: 'key',
+            link: '/license-key',
+            can: Helper.has_permission([{ name: 'menu license key' }])
+          },
           {
             name: 'User',
             icon: 'person',
