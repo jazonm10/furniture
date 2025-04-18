@@ -1,18 +1,21 @@
 <template>
   <div>
-    <patient-table
-      :title="'Patient'"
-      :data="{
-        rows: tableData.rows,
-        columns: tableData.columns
-      }"
-      @paginate="tablePaginate"
-      @action="patientAction"
-      :loading="loading"
-      :pagination="pagination"
-      :messageHeader="messageHeader"
-      :tableGridView="tableGridView"
-      :tableGridViewList="tableGridViewList"
+    <server-table :title="'License Key'"
+    :data="{
+      rows: tableData.rows,
+      columns: tableData.columns
+    }"
+    :messageHeader="'You Have No Medical Record'"
+    :loading="loading"
+    :pagination="pagination"
+    @paginate="paginate"
+    @action="action"
+    :moreFunction="moreFunction" />
+    <q-inner-loading
+      :showing="visible"
+      label="Please wait..."
+      label-class="label-label"
+      label-style="font-size: 1.1em"
     />
     <q-dialog
       v-model="dialog"
@@ -24,69 +27,102 @@
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
       :dark="dark"
       >
-        <q-toolbar class="header-theme">
+        <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Patient
+            Add Medical Record
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
-            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
+            <q-tooltip v-if="maximizedToggle" content-class="bg-white label-theme">Minimize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
-            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
+            <q-tooltip v-if="!maximizedToggle" content-class="bg-white label-theme">Maximize</q-tooltip>
           </q-btn>
           <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+            <q-tooltip content-class="bg-white label-theme">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
         <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.title" label="Name of Record" :class="error.title ? 'error-border' : ''" @update:model-value="clearError('title')" />
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.date_of_record" mask="date" label="Date of Record" :class="error.date_of_record ? 'error-border' : ''">
+                <template v-slot:append>
+                  <q-icon name="event" class="cursor-pointer">
+                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                      <q-date v-model="form.date_of_record" >
+                        <div class="row items-center justify-end">
+                          <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError('date_of_record')" />
+                        </div>
+                      </q-date>
+                    </q-popup-proxy>
+                  </q-icon>
+                </template>
+              </q-input>
             </div>
             <div class="col-12">
               <div class="row">
-                <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.first_name" label="First Name" :class="error.first_name ? 'error-border' : ''" @update:model-value="clearError('first_name')" />
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.head_size" label="Head Circumference" :class="error.head_size ? 'error-border' : ''" @update:model-value="clearError('head_size')" />
                 </div>
-                <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.middle_name" label="Middle Name" :class="error.middle_name ? 'error-border' : ''" @update:model-value="clearError('middle_name')" />
-                </div>
-                <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.last_name" label="Last Name" :class="error.last_name ? 'error-border' : ''" @update:model-value="clearError('last_name')"/>
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.age" label="Age" :class="error.age ? 'error-border' : ''" @update:model-value="clearError('age')" />
                 </div>
               </div>
             </div>
             <div class="col-12">
               <div class="row">
                 <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.gender" :options="['Male', 'Female']" label="Gender" :class="error.gender ? 'error-border' : ''" @update:model-value="clearError('gender')" />
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.height" label="Height" :class="error.height ? 'error-border' : ''" @update:model-value="clearError('height')" />
                 </div>
                 <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.birth_date" mask="date" label="Birth Date" :class="error.birth_date ? 'error-border' : ''" @update:model-value="clearError('birth_date')">
-                    <template v-slot:append>
-                      <q-icon name="event" class="cursor-pointer">
-                        <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                          <q-date v-model="form.birth_date">
-                            <div class="row items-center justify-end">
-                              <q-btn v-close-popup label="Select" color="primary" @click="clearError('birth_date')"/>
-                            </div>
-                          </q-date>
-                        </q-popup-proxy>
-                      </q-icon>
-                    </template>
-                  </q-input>
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.weight" label="Weight" :class="error.weight ? 'error-border' : ''" @update:model-value="clearError('weight')" />
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="row">
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.body_temperature" label="Body Temperature" :class="error.body_temperature ? 'error-border' : ''" @update:model-value="clearError('body_temperature')" />
+                </div>
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.heart_rate" label="Heart Rate" :class="error.heart_rate ? 'error-border' : ''" @update:model-value="clearError('heart_rate')" />
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="row">
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.respiratory_rate" label="Respiratory Temperature" :class="error.respiratory_rate ? 'error-border' : ''" @update:model-value="clearError('respiratory_rate')" />
+                </div>
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.blood_pressure" label="Blood Pressure" :class="error.blood_pressure ? 'error-border' : ''" @update:model-value="clearError('blood_pressure')" />
                 </div>
               </div>
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
+              <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.notes" label="Notes" :class="error.notes ? 'error-border' : ''" @update:model-value="clearError('notes')" />
             </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.permanent_address" label="Permanent Address" :class="error.permanent_address ? 'error-border' : ''" @update:model-value="clearError('permanent_address')" />
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
+            <div v-if="mode === 'create'" class="col-12" style="padding: 3px;">
+              <q-file :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                v-model="files"
+                label="Attach files"
+                use-chips
+                counter
+                multiple
+                clearable
+                outlined
+                append
+                accept=".jpg, .pdf, image/*"
+                hint="Accept only [.jpg, .pdf, image/*]"
+                @update:model-value="selectedFile" 
+              >
+                <template v-slot:prepend>
+                  <q-icon name="attach_file" />
+                </template>
+              </q-file>
             </div>
           </div>
         </q-card-section>
@@ -96,195 +132,99 @@
             <div class="col-xs-12 col-md-9 col-sm-12">
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
-              <q-btn class="full-width text-white"
-              :style="dark ? darkMode.button : buttonTheme"
-              :loading="loading"
-              label="Save" @click="save()">
-                <template v-slot:loading>
-                  <q-spinner-hourglass class="on-left"/>
-                  Loading...
-                </template>
-              </q-btn>
+              <q-btn class="full-width button-theme"
+              label="Save" @click="saveMedicalRecord()" />
             </div>
           </div>
         </q-card-section>
       </q-card>
     </q-dialog>
     <div v-show="false">
-      <patient-create ref="patientCreateRef" @refresh="refreshTable()" />
-      <patient-view ref="patientViewRef" @refresh="refreshTable()" />
+      <file-management ref="fileManagementRef" @refresh="refresh"/>
     </div>
   </div>
 </template>
 
 <script setup>
-import { useFunction } from 'src/composables/functions'
+import { ref, onMounted } from 'vue'
+
+import { useCreateUpdate } from 'src/composables/create-update'
 import { useTheme } from 'src/composables/themes'
 
-import { ref, onMounted, computed } from 'vue'
+
+const formatTable = (res) => {
+  console.log('formatTable', res)
+  tableData.value.rows = res.map((v) => {
+    v.is_active = v.is_active ? 'Active' : 'Inactive'
+    v.format_expire_at = moment(v.expires_at).format('LL')
+    v.button_mode = 2
+    var button = []
+    button.push({
+      label: 'View',
+      icon: 'visibility',
+      color: 'primary',
+      action: 'edit'
+    })
+    button.push({
+      label: 'Segment',
+      icon: 'visibility',
+      color: 'primary',
+      action: 'view segment'
+    })
+    button.push({
+      label: 'Print',
+      icon: 'print',
+      color: 'primary',
+      action: 'print'
+    })
+    v.button = button
+    return v
+  })
+  loading.value = false
+}
+
+const moreFunction = ref([
+  {
+    label: 'Generate Key',
+    icon: 'key',
+    color: 'primary',
+    action: 'generate_key'
+  }
+])
 
 const {
-  model,
-  form,
-  dialog,
-  maximizedToggle,
   pagination,
-  tableData,
-  tableDataCustom,
-  tableButton,
   loading,
-  error,
-  save,
-  tablePaginate,
-  clearError,
-  refresh,
-  totalData,
-  tableGridView,
-  tableGridViewList
-} = useFunction('patient')
+  tableData,
+  paginate,
+  moment
+} = useCreateUpdate({
+  moduleName: 'license',
+  formatTable
+})
 
-tableGridView.value = true
-tableGridViewList.value = [
-  'format_age',
-  'format_date_of_birth',
-  'gender'
-]
+tableData.value.columns = ref([
+  { name: 'serial_key', label: 'License Key', field: 'serial_key', align: 'left' },
+  { name: 'is_active', label: 'Active', field: 'is_active', align: 'center' },
+  { name: 'format_expire_at', label: 'Expires', field: 'format_expire_at', align: 'center' },
+  { name: 'action', label: 'Action', field: 'action', align: 'center' }
+])
 
+ 
 const {
   dark
 } = useTheme()
 
-const messageHeader = computed(() => {
-  return `You have ${totalData.value} patients on your record.`
-})
-
-pagination.value = {
-  page: 1,
-  rowsPerPage: 12,
-  rowsNumber: 100,
-  descending: false,
-  sortBy: null
-}
-
-model.value = {
-  nickname: '',
-  first_name: '',
-  middle_name: '',
-  last_name: '',
-  gender: '',
-  place_of_birth: '',
-  date_of_birth: '',
-  contact_number: '',
-  address: '',
-  guardians: []
-}
-
-form.value = {
-  nickname: '',
-  first_name: '',
-  middle_name: '',
-  last_name: '',
-  gender: '',
-  place_of_birth: '',
-  date_of_birth: '',
-  contact_number: '',
-  address: '',
-  guardians: []
-}
-
-tableDataCustom.value = {
-  format_name: {
-    is: true,
-    name: 'full_name',
-    index: [
-      'first_name',
-      'last_name'
-    ]
-  },
-  format_date: {
-    is: true,
-    name: 'format_date_of_birth',
-    index: 'date_of_birth'
-  },
-  format_link: {
-    is: true,
-    name: 'format_url',
-    index: ''
-  },
-  format_age: {
-    is: true,
-    name: 'format_age',
-    index:'date_of_birth'
-  },
-  format_avatar: {
-    is: true,
-    name: 'format_avatar',
-    index:'avatar'
-  }
-}
-
-tableData.value.columns = [
-  { name: 'full_name', label: 'Full Name', field: 'full_name', align: 'left' },
-  { name: 'avatar', label: 'Avatar', field: 'avatar', align: 'left' },
-  { name: 'format_age', label: 'Age', field: 'format_age', align: 'center' },
-  { name: 'format_date_of_birth', label: 'Birthday', field: 'format_date_of_birth', align: 'center' },
-  { name: 'gender', label: 'Gender', field: 'gender', align: 'center' },
-  { name: 'action', label: 'Action', field: 'action', align: 'center' }
-]
-
-tableData.value.rows = []
-// tableDataFormatter = (params) => {
-//   params.full_name = params.first_name + ' ' + params.middle_name + ' ' + params.last_name
-//   params.age = params.date_of_birth
-//   return params
-// }
-
-tableButton.value = [
-  {
-    has_permission: true,
-    permission: 'view service',
-    label: 'View',
-    action: 'edit',
-    icon: 'visibility',
-    color: 'primary'
-  },
-  {
-    has_permission: false,
-    permission: 'view service',
-    label: 'View',
-    action: 'edit',
-    icon: 'visibility',
-    color: 'primary'
-  }
-]
-
-const patientCreateRef = ref(null)
-const patientViewRef = ref(null)
-
-
-const patientAction = (params) => {
-  console.log('patient_action', params)
-  if (params.action === 'create') {
-    if (patientCreateRef.value) {
-      patientCreateRef.value.createPatient()
-    }
-  } else if (params.action === 'edit') {
-    if (patientViewRef.value) {
-      patientViewRef.value.viewPatient(params.data)
-    }
-  }
-}
-
-const refreshTable = () => {
-  refresh()
-}
 
 onMounted(() => {
 })
-</script>
 
-<style lang="css">
-.error-border.q-field--outlined .q-field__control:before {
-  border: 3px red solid;
-}
+defineOptions({
+  inheritAttrs: false
+})
+
+defineExpose({
+})
+</script>
+<style lang="css" scoped>
 </style>

@@ -39,29 +39,12 @@
               @click="action('create', [])"
             >
               <q-list>
-                <q-item clickable v-close-popup @click="onItemClick">
+                <q-item v-for="(value, key) in moreFunction" :key="key" clickable v-close-popup @click="action(value.action, [])">
                   <q-item-section avatar>
-                    <q-avatar icon="folder" color="primary" text-color="white" />
+                    <q-avatar :icon="value.icon" :color="value.color" text-color="white" />
                   </q-item-section>
                   <q-item-section>
-                    <q-item-label>Photos</q-item-label>
-                    <q-item-label caption>February 22, 2016</q-item-label>
-                  </q-item-section>
-                  <q-item-section side>
-                    <q-icon name="info" color="amber" />
-                  </q-item-section>
-                </q-item>
-
-                <q-item clickable v-close-popup @click="onItemClick">
-                  <q-item-section avatar>
-                    <q-avatar icon="assignment" color="secondary" text-color="white" />
-                  </q-item-section>
-                  <q-item-section>
-                    <q-item-label>Vacation</q-item-label>
-                    <q-item-label caption>February 22, 2016</q-item-label>
-                  </q-item-section>
-                  <q-item-section side>
-                    <q-icon name="info" color="amber" />
+                    <q-item-label>{{ label.value }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </q-list>
@@ -178,7 +161,7 @@ const {
   messageHeader,
   tableGridView,
   tableGridViewList
-} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList'])
+} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList', 'moreFunction'])
 
 const serverPagination = computed({
   get: () => pagination,
