@@ -169,7 +169,7 @@ const searchPatient = async (filter, update) => {
           filter
         }, 'patient')
           .then((r) => {
-            console.log('searchPatient', r.data)
+            // console.log('searchPatient', r.data)
             patientList.value = r.data.map((v) => {
               v.label = v.first_name + ' ' + v.last_name
               v.value = v.id

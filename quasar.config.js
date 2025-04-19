@@ -35,7 +35,8 @@ export default defineConfig((ctx) => {
       'apexchart',
       'themes',
       'env-loader',
-      'setting'
+      'setting',
+      'device'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css

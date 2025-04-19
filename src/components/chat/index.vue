@@ -175,7 +175,7 @@ import { ref, onMounted } from 'vue'
 
 const contacts = ref([])
 
-const dialog = ref(true)
+const dialog = ref(false)
 
 const filter = ref('')
 
@@ -193,7 +193,7 @@ const searchContact = async (filter) => {
     filter
   }, 'user')
     .then((r) => {
-      console.log('searchContact', r.data)
+      // console.log('searchContact', r.data)
       contacts.value = r.data.map((v) => {
         v.full_name = ''
         if (v.profile) {

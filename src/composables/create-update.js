@@ -7,13 +7,18 @@ import { useRouter } from 'vue-router'
 
 import { useVariable } from 'src/composables/variable'
 export function useCreateUpdate(params = {}) {
-  const { moduleName, formatTable } = params
+  const { moduleName, formatTable, actionTable } = params
   const { api, asset, domain } = useConfig()
   const {
     pagination,
     filter,
     loading,
-    tableData
+    tableData,
+    form,
+    model,
+    dialog,
+    error,
+    maximizedToggle,
   } = useVariable()
   const router = useRouter()
 
@@ -138,7 +143,55 @@ export function useCreateUpdate(params = {}) {
     })
   }
 
+  const __default = (___params = {}) => {
+    console.log('__default',  ___params)
+    const { form: ____form } = ___params
+    console.log('__default',  ____form)
+    form.value = ____form
+    model.value = _.clone(____form)
+  }
+
+  const __clear = () => {
+    form.value = _.clone(model.value)
+  }
+
+  const __clearError = (index = '') => {
+    if (index) {
+      delete error.value[index]
+    } else {
+      error.value = {}
+    }
+  }
+
+  const __action = ({ action, data }) => {
+    console.log('__action', action, data)
+    if (action === 'create') {
+      __clear()
+      dialog.value = true
+    } else if (action === 'edit') {
+      __clear()
+      form.value = data
+      dialog.value = true
+    } else {
+      if (typeof actionTable === 'function') {
+        actionTable({ action, data }) // like emit('submit')
+      }
+    }
+  }
+
+  const refresh = () => {
+    paginate({
+      pagination: pagination.value,
+      filter: filter.value
+    })
+  }
+
   return {
+    form,
+    __default,
+    __action,
+    __clear,
+    __clearError,
     saved,
     process,
     fetch,
@@ -156,6 +209,10 @@ export function useCreateUpdate(params = {}) {
     pagination,
     filter,
     loading,
-    tableData
+    tableData,
+    dialog,
+    maximizedToggle,
+    error,
+    refresh
   }
 }

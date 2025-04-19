@@ -5,18 +5,18 @@
       rows: tableData.rows,
       columns: tableData.columns
     }"
-    :messageHeader="'You Have No Medical Record'"
+    :messageHeader="''"
     :loading="loading"
     :pagination="pagination"
     @paginate="paginate"
-    @action="action"
+    @action="__action"
     :moreFunction="moreFunction" />
-    <q-inner-loading
+    <!-- <q-inner-loading
       :showing="visible"
       label="Please wait..."
       label-class="label-label"
       label-style="font-size: 1.1em"
-    />
+    /> -->
     <q-dialog
       v-model="dialog"
       persistent
@@ -29,7 +29,7 @@
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Add Medical Record
+            License Key
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white label-theme">Minimize</q-tooltip>
@@ -44,85 +44,24 @@
         <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.title" label="Name of Record" :class="error.title ? 'error-border' : ''" @update:model-value="clearError('title')" />
-            </div>
-            <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.date_of_record" mask="date" label="Date of Record" :class="error.date_of_record ? 'error-border' : ''">
+            <div v-for="(value, index) in fields" :key="index" class="col-12" style="padding: 3px;">
+              <!-- text -->
+              <q-input :readonly="value.is_disabled" v-if="value.type === 'text'" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" />
+              <!-- date -->
+              <q-input :readonly="value.is_disabled" v-if="value.type === 'date'" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form[value.field]" mask="date" :label="value.label" :class="error[value.field] ? 'error-border' : ''">
                 <template v-slot:append>
                   <q-icon name="event" class="cursor-pointer">
                     <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                      <q-date v-model="form.date_of_record" >
+                      <q-date v-model="form[value.field]" >
                         <div class="row items-center justify-end">
-                          <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError('date_of_record')" />
+                          <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError(value.field)" />
                         </div>
                       </q-date>
                     </q-popup-proxy>
                   </q-icon>
                 </template>
               </q-input>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.head_size" label="Head Circumference" :class="error.head_size ? 'error-border' : ''" @update:model-value="clearError('head_size')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.age" label="Age" :class="error.age ? 'error-border' : ''" @update:model-value="clearError('age')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.height" label="Height" :class="error.height ? 'error-border' : ''" @update:model-value="clearError('height')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.weight" label="Weight" :class="error.weight ? 'error-border' : ''" @update:model-value="clearError('weight')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.body_temperature" label="Body Temperature" :class="error.body_temperature ? 'error-border' : ''" @update:model-value="clearError('body_temperature')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.heart_rate" label="Heart Rate" :class="error.heart_rate ? 'error-border' : ''" @update:model-value="clearError('heart_rate')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.respiratory_rate" label="Respiratory Temperature" :class="error.respiratory_rate ? 'error-border' : ''" @update:model-value="clearError('respiratory_rate')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.blood_pressure" label="Blood Pressure" :class="error.blood_pressure ? 'error-border' : ''" @update:model-value="clearError('blood_pressure')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.notes" label="Notes" :class="error.notes ? 'error-border' : ''" @update:model-value="clearError('notes')" />
-            </div>
-            <div v-if="mode === 'create'" class="col-12" style="padding: 3px;">
-              <q-file :color="dark ? 'grey-4' : 'primary'" :dark="dark"
-                v-model="files"
-                label="Attach files"
-                use-chips
-                counter
-                multiple
-                clearable
-                outlined
-                append
-                accept=".jpg, .pdf, image/*"
-                hint="Accept only [.jpg, .pdf, image/*]"
-                @update:model-value="selectedFile" 
-              >
-                <template v-slot:prepend>
-                  <q-icon name="attach_file" />
-                </template>
-              </q-file>
+              <!-- year -->
             </div>
           </div>
         </q-card-section>
@@ -140,7 +79,8 @@
       </q-card>
     </q-dialog>
     <div v-show="false">
-      <file-management ref="fileManagementRef" @refresh="refresh"/>
+      <GenerateSerialKey ref="generateSerialKeyRef" @refresh="refresh" />
+      <Devices ref="devicesRef" @refresh="refresh" />
     </div>
   </div>
 </template>
@@ -151,11 +91,14 @@ import { ref, onMounted } from 'vue'
 import { useCreateUpdate } from 'src/composables/create-update'
 import { useTheme } from 'src/composables/themes'
 
+import GenerateSerialKey from 'src/pages/license-key/generate-serial-key.vue'
+import Devices from 'src/pages/license-key/devices.vue'
 
 const formatTable = (res) => {
   console.log('formatTable', res)
   tableData.value.rows = res.map((v) => {
-    v.is_active = v.is_active ? 'Active' : 'Inactive'
+    v.status_name = v.is_active ? 'ACTIVE' : 'INACTIVE'
+    v.status_color = v.is_active ? '#21BA45' : '#C10015'
     v.format_expire_at = moment(v.expires_at).format('LL')
     v.button_mode = 2
     var button = []
@@ -166,10 +109,10 @@ const formatTable = (res) => {
       action: 'edit'
     })
     button.push({
-      label: 'Segment',
+      label: 'Devices',
       icon: 'visibility',
       color: 'primary',
-      action: 'view segment'
+      action: 'view_device'
     })
     button.push({
       label: 'Print',
@@ -182,6 +125,19 @@ const formatTable = (res) => {
   })
   loading.value = false
 }
+
+const generateSerialKeyRef = ref(null)
+const devicesRef = ref(null)
+const actionTable = ({ action, data }) => {
+  if (action === 'generate_key') {
+    console.log('generate key', data)
+    generateSerialKeyRef.value.open(data)
+  } else if (action === 'view_device') {
+    console.log('generate key', data)
+    devicesRef.value.list(data.id)
+  }
+}
+
 
 const moreFunction = ref([
   {
@@ -197,26 +153,47 @@ const {
   loading,
   tableData,
   paginate,
-  moment
+  refresh,
+  moment,
+  __default,
+  __action,
+  error,
+  __clearError: clearError,
+  dialog,
+  maximizedToggle,
+  form
 } = useCreateUpdate({
   moduleName: 'license',
-  formatTable
+  formatTable,
+  actionTable
 })
 
 tableData.value.columns = ref([
   { name: 'serial_key', label: 'License Key', field: 'serial_key', align: 'left' },
-  { name: 'is_active', label: 'Active', field: 'is_active', align: 'center' },
+  { name: 'max_devices', label: 'Max Device', field: 'max_devices', align: 'center' },
+  { name: 'status_name', label: 'Active', field: 'status_name', align: 'center' },
   { name: 'format_expire_at', label: 'Expires', field: 'format_expire_at', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
 
- 
 const {
   dark
 } = useTheme()
 
+var fields = ref([
+  { label: 'Serial Key', field: 'serial_key', type: 'text', is_disabled: true },
+  { label: 'Max Devices', field: 'max_devices', type: 'date', is_disabled: true },
+  { label: 'Expired At', field: 'expires_at', type: 'date', is_disabled: true }
+])
 
 onMounted(() => {
+  __default({
+    id: null,
+    serial_key: '',
+    max_devices: 1,
+    expires_at: moment().add(1, 'year').format('YYYY-MM-DD'),
+    is_active: true
+  })
 })
 
 defineOptions({

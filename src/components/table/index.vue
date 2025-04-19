@@ -44,7 +44,7 @@
                     <q-avatar :icon="value.icon" :color="value.color" text-color="white" />
                   </q-item-section>
                   <q-item-section>
-                    <q-item-label>{{ label.value }}</q-item-label>
+                    <q-item-label>{{ value.label }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </q-list>
@@ -59,7 +59,12 @@
             :key="col.name"
             :props="props"
           >
-            {{ col.value }}
+            <q-chip v-if="col.name === 'status_name'" :style="'background-color: ' + props.row.status_color" text-color="white">
+              {{ props.row.status_name }}
+            </q-chip>
+            <div v-else>
+              {{ col.value }}
+            </div>
           </q-td>
           <q-td auto-width
           style="text-align: center;"
@@ -160,7 +165,8 @@ const {
   pagination,
   messageHeader,
   tableGridView,
-  tableGridViewList
+  tableGridViewList,
+  moreFunction
 } = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList', 'moreFunction'])
 
 const serverPagination = computed({

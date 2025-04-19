@@ -168,7 +168,7 @@ const searchPatient = async (filter) => {
     filter
   }, 'patient')
     .then((r) => {
-      console.log('searchPatient', r.data)
+      // console.log('searchPatient', r.data)
       patientList.value = r.data.map((v) => {
         v = patientName(v)
         v = patientGender(v)
@@ -177,7 +177,7 @@ const searchPatient = async (filter) => {
         v = patientPicture(v)
         return v
       })
-      console.log('patientList', patientList)
+      // console.log('patientList', patientList)
     })
 }
 

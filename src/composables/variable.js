@@ -1,6 +1,6 @@
 import { ref, reactive } from 'vue'
 export function useVariable() {
-   const model = reactive({})
+  const model = reactive({})
     
   const form = ref({})
 

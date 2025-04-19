@@ -19,6 +19,7 @@
     "apexcharts": "^4.5.0",
     "axios": "^1.2.1",
     "core-js": "^3.31.1",
+    "crypto-js": "^4.2.0",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
     "lodash": "^4.17.21",
