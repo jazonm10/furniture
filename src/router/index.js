@@ -29,10 +29,10 @@ export default defineRouter(function (/* { store, ssrContext } */) {
 
   Router.beforeEach((to, from, next) => {
     var r = Helper.drawer_menu(to)
-    var except = ['/register']
+    var except = ['/register', '/blocked']
     if (!r) {
       if (to.path !== '/') {
-        console.log('hellow')
+        console.log('hello')
         if (except.includes(to.path)) {
           next()
         } else {

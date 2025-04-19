@@ -29,7 +29,7 @@
  */
 import { contextBridge, ipcRenderer } from 'electron'
 
-contextBridge.exposeInMainWorld('electronAPI', {
+contextBridge.exposeInMainWorld('device', {
   getUUID: () =>
     new Promise((resolve) => {
       ipcRenderer.once('uuid-response', (_, uuid) => resolve(uuid))
