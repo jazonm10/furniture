@@ -105,10 +105,12 @@ const authentication = () => {
       defaultThemeColor()
     })
     .catch((err) => {
+      // console.log('err', err)
       if (err.response.status === 422) {
-        error.value = err.response.data.errors
+        error.value = err.response.data.message
         _____message('err')
       }
+      $q.loading.hide()
     })
 }
 

@@ -4,9 +4,11 @@ export function useConfig() {
   const api = window.__RUNTIME_CONFIG__.API_BASE_URL
   const asset = window.__RUNTIME_CONFIG__.API_ASSET
   const domain = window.__RUNTIME_CONFIG__.DOMAIN
+  const mainUrl = window.__RUNTIME_CONFIG__.API_MAIN_URL
   return {
     api,
     asset,
-    domain
+    domain,
+    mainUrl
   }
 }

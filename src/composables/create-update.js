@@ -8,7 +8,7 @@ import { useRouter } from 'vue-router'
 import { useVariable } from 'src/composables/variable'
 export function useCreateUpdate(params = {}) {
   const { moduleName, formatTable, actionTable } = params
-  const { api, asset, domain } = useConfig()
+  const { api, asset, domain, mainUrl } = useConfig()
   const {
     pagination,
     filter,
@@ -137,8 +137,8 @@ export function useCreateUpdate(params = {}) {
       }
     }
     $q.notify({
-      type: m[index].index,
-      message: m[index].index,
+      type: m[index].type,
+      message: m[index].message,
       position: 'bottom-left'
     })
   }
@@ -186,6 +186,66 @@ export function useCreateUpdate(params = {}) {
     })
   }
 
+  
+
+  const integrateAPI = {
+    fetch: async (params, url, id, header = {}) => {
+      $q.loading.show({
+        message: 'Please wait, saving ....'
+      })
+      if (id) {
+        return axios.request({
+          url: mainUrl + url + '/' + id,
+          method: 'GET',
+          header,
+          params
+        })
+      }
+      return axios.request({
+        url: mainUrl + url,
+        method: 'GET',
+        header,
+        params
+      })
+    },
+    saved: async (data, url, header = {}) => {
+      $q.loading.show({
+        message: 'Please wait, saving ....'
+      })
+      $q.loading.show({
+        message: 'Please wait, saving ....'
+      })
+      if (data.id) {
+        // Update
+        return axios.request({
+          url: mainUrl + url + '/' + data.id,
+          method: 'PUT',
+          header,
+          data
+        })
+      } else {
+        // Create
+        return axios.request({
+          url: mainUrl + url,
+          method: 'POST',
+          header,
+          data
+        })
+      }
+    },
+    process: async (data, url, header = {}) => {
+      $q.loading.show({
+        message: 'Please wait, saving ....'
+      })
+      return axios.request({
+        url: mainUrl + url,
+        method: 'POST',
+        header,
+        data
+      })
+    }
+  }
+
   return {
     form,
     __default,
@@ -213,6 +273,7 @@ export function useCreateUpdate(params = {}) {
     dialog,
     maximizedToggle,
     error,
-    refresh
+    refresh,
+    integrateAPI
   }
 }

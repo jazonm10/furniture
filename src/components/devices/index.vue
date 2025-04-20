@@ -46,9 +46,7 @@ import { ref, onMounted } from 'vue'
 import { useCreateUpdate } from 'src/composables/create-update'
 
 const {
-  process,
-  fetch,
-  saved,
+  integrateAPI,
   $q,
   _,
   moment,
@@ -74,7 +72,7 @@ const validateLicense = async () => {
   if ($q.platform.is.electron) {
     if (window.device?.getUUID) {
       uuid.value = await window.device.getUUID()
-      fetch({}, 'setting')
+      integrateAPI.fetch({}, 'setting')
         .then((res) => {
           console.log('setting', res.data)
           if (res.status === 200) {
@@ -83,7 +81,7 @@ const validateLicense = async () => {
               var result = decrypt(setting.license_key)
               if (result) {
                 if (uuid.value === result.uuid) {
-                  return process({
+                  return integrateAPI.process({
                     device_uuid: uuid.value,
                     serial_key: result.license_key
                   }, 'license/activate-license')
@@ -115,7 +113,7 @@ const validateLicense = async () => {
 }
 
 const validLicense = async () => {
-  fetch({}, 'setting')
+  integrateAPI.fetch({}, 'setting')
     .then((res) => {
       var { data: ____data, status } = res
       if (status === 200) {
@@ -172,7 +170,7 @@ const validLicense = async () => {
 }
 
 const checkLicense = async () => {
-  return process({
+  return integrateAPI.process({
     device_uuid: uuid.value,
     serial_key: serialNumber.value
   }, 'license/activate-license')
@@ -181,7 +179,7 @@ const checkLicense = async () => {
       if (status === 200) {
         var { valid, expires_at } = ____data
         if (valid) {
-          return saved({
+          return integrateAPI.saved({
             id: 1,
             license_key: encrypt({
               uuid: uuid.value,
