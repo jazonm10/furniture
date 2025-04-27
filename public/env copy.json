@@ -1,0 +1,10 @@
+{
+  "API_MAIN_URL": "https://backend.test/api/",
+  "API_BASE_URL": "https://backend.test/api/",
+  "API_ASSET": "https://backend.test",
+  "DOMAIN": "http://localhost:9002",
+  // API_MAIN_URL": "https://app.kristinenuevasmd.com/api/",
+  // "API_BASE_URL": "https://app.kristinenuevasmd.com/api/",
+  // "API_ASSET": "hhttps://app.kristinenuevasmd.com",
+  // "DOMAIN": "https://app.kristinenuevasmd.com"
+}

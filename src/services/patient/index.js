@@ -1,22 +1,22 @@
 import axios from 'axios'
-import config from 'src/services/config'
+import { useConfig } from 'src/composables/config.js'
 export default {
   get () {
     return axios.request({
-      url: config.api + 'branch',
+      url: useConfig().api + 'branch',
       method: 'GET'
     })
   },
   create (data) {
     return axios.request({
-      url: config.api + 'branch',
+      url: useConfig().api + 'branch',
       method: 'POST',
       data: data
     })
   },
   update (data, id) {
     return axios.request({
-      url: config.api + 'branch/' + id,
+      url: useConfig().api + 'branch/' + id,
       method: 'PUT',
       data: data
     })

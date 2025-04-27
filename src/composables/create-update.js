@@ -47,10 +47,12 @@ export function useCreateUpdate(params = {}) {
     }
   }
 
-  const process = async (data, url, header = {}) => {
-    $q.loading.show({
-      message: 'Please wait, saving ....'
-    })
+  const process = async (data, url, header = {}, _loading = true) => {
+    if (_loading) {
+      $q.loading.show({
+        message: 'Please wait, saving ....'
+      })
+    }
     return axios.request({
       url: api + url,
       method: 'POST',
@@ -73,7 +75,7 @@ export function useCreateUpdate(params = {}) {
 
   const fetch = async (params, url, id, header = {}) => {
     $q.loading.show({
-      message: 'Please wait, saving ....'
+      message: 'Please wait, retrieving data ....'
     })
     if (id) {
       return axios.request({
@@ -191,7 +193,7 @@ export function useCreateUpdate(params = {}) {
   const integrateAPI = {
     fetch: async (params, url, id, header = {}) => {
       $q.loading.show({
-        message: 'Please wait, saving ....'
+        message: 'Please wait, retrieving data ....'
       })
       if (id) {
         return axios.request({
@@ -209,9 +211,6 @@ export function useCreateUpdate(params = {}) {
       })
     },
     saved: async (data, url, header = {}) => {
-      $q.loading.show({
-        message: 'Please wait, saving ....'
-      })
       $q.loading.show({
         message: 'Please wait, saving ....'
       })
@@ -233,15 +232,24 @@ export function useCreateUpdate(params = {}) {
         })
       }
     },
-    process: async (data, url, header = {}) => {
-      $q.loading.show({
-        message: 'Please wait, saving ....'
-      })
+    process: async (data, url, header = {}, _loading = true) => {
+      if (_loading) {
+        $q.loading.show({
+          message: 'Please wait, saving ....'
+        })
+      }
       return axios.request({
         url: mainUrl + url,
         method: 'POST',
         header,
         data
+      })
+    },
+    file: async (url, header = {}) => {
+      return axios.request({
+        url,
+        method: 'GET',
+        header
       })
     }
   }

@@ -133,7 +133,6 @@ const actionTable = ({ action, data }) => {
     console.log('generate key', data)
     generateSerialKeyRef.value.open(data)
   } else if (action === 'view_device') {
-    console.log('generate key', data)
     devicesRef.value.list(data.id)
   }
 }

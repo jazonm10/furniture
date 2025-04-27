@@ -1,22 +1,22 @@
 import axios from 'axios'
-import config from 'src/services/config'
+import { useConfig } from 'src/composables/config.js'
 export default {
   get () {
     return axios.request({
-      url: config.api + 'service',
+      url: useConfig().api + 'service',
       method: 'GET'
     })
   },
   create (data) {
     return axios.request({
-      url: config.api + 'service',
+      url: useConfig().api + 'service',
       method: 'POST',
       data: data
     })
   },
   update (data, id) {
     return axios.request({
-      url: config.api + 'service/' + id,
+      url: useConfig().api + 'service/' + id,
       method: 'PUT',
       data: data
     })

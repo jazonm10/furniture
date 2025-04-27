@@ -1,9 +1,10 @@
 import axios from 'axios'
-import config from 'src/services/config'
+// import config from 'src/services/config'
+import { useConfig } from 'src/composables/config.js'
 export default {
   auth (data, headers = {}) {
     return axios.request({
-      url: config.api + 'login',
+      url: useConfig().api + 'login',
       method: 'POST',
       data,
       headers
@@ -11,14 +12,14 @@ export default {
   },
   register (data) {
     return axios.request({
-      url: config.api + 'register',
+      url: useConfig().api + 'register',
       method: 'POST',
       data
     })
   },
   get (params) {
     return axios.request({
-      url: config.api + 'user',
+      url: useConfig().api + 'user',
       method: 'GET',
       params
     })
@@ -39,7 +40,7 @@ export default {
     formData.append('permanent_address', data.permanent_address)
     formData.append('present_address', data.present_address)
     return axios.request({
-      url: config.api + 'user',
+      url: useConfig().api + 'user',
       method: 'POST',
       headers: { "Content-Type": "multipart/form-data" },
       data: formData
@@ -57,7 +58,7 @@ export default {
     formData.append('permanent_address', data.permanent_address)
     formData.append('present_address', data.present_address)
     return axios.request({
-      url: config.api + 'user/' + id,
+      url: useConfig().api + 'user/' + id,
       method: 'POST',
       headers: { "Content-Type": "multipart/form-data" },
       data: formData
@@ -65,21 +66,21 @@ export default {
   },
   role (params) {
     return axios.request({
-      url: config.api + 'user-role',
+      url: useConfig().api + 'user-role',
       method: 'GET',
       params
     })
   },
   updatePermission (data, id) {
     return axios.request({
-      url: config.api + 'user-permission/' + id,
+      url: useConfig().api + 'user-permission/' + id,
       method: 'PUT',
       data
     })
   },
   updatePassword (data, id) {
     return axios.request({
-      url: config.api + 'user-password/' + id,
+      url: useConfig().api + 'user-password/' + id,
       method: 'PUT',
       data
     })

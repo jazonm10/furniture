@@ -16,7 +16,7 @@
         </q-toolbar>
           <div class="row" style="padding: 30px;">
             <div class="col-12 text-center" style="font-size: 16px;">
-              This allows you to activate your product. You can find your activation key in the bottom of the invoice. {{ uuid }}
+              This allows you to activate your product. You can find your activation key in the bottom of the invoice.
             </div>
             <!-- <div class="col-12" style="font-size: 16px; padding-top: 50px;">
               Enter your activation key:
@@ -50,15 +50,15 @@ const {
   $q,
   _,
   moment,
-  router
+  router,
 } = useCreateUpdate()
 const dialog = ref(false)
 
 const serialNumber = ref('')
 
-const openChat = () => {
+const open = () => {
   if ($q.platform.is.electron) {
-    dialog.value = true
+    validLicense()
   }
 }
 
@@ -74,7 +74,7 @@ const validateLicense = async () => {
       uuid.value = await window.device.getUUID()
       integrateAPI.fetch({}, 'setting')
         .then((res) => {
-          console.log('setting', res.data)
+          // console.log('setting', res.data)
           if (res.status === 200) {
             if (!_.isEmpty(res.data)) {
               var setting = res.data[0]
@@ -102,7 +102,7 @@ const validateLicense = async () => {
             // if (res.status === 200) {}
             $q.loading.hide()
           })
-      console.log('window.device?.getUUID', uuid.value)
+      // console.log('window.device?.getUUID', uuid.value)
     } else {
       $q.dialog({
         title: 'Error',
@@ -121,12 +121,12 @@ const validLicense = async () => {
           if (!_.isEmpty(____data[0].license_key)) {
             try {
               var setting = JSON.parse(decrypt(____data[0].license_key))
-              console.log('setting', setting)
-              console.log('uuid 1', setting.uuid)
-              console.log('uuid 2', uuid.value)
+              // console.log('setting', setting)
+              // console.log('uuid 1', setting.uuid)
+              // console.log('uuid 2', uuid.value)
               if (uuid.value === setting.uuid) {
                 var daysLeft = moment(setting.expires_at, 'YYYY-MM-DD').diff(moment(), 'days')
-                console.log('daysLeft', daysLeft)
+                // console.log('daysLeft', daysLeft)
                 if (daysLeft < 0) {
                   $q.notify({
                     type: 'negative',
@@ -144,6 +144,7 @@ const validLicense = async () => {
                   type: 'negative',
                   message: 'Unregistered Device, Please Contact Support!'
                 })
+                router.push('/blocked')
                 dialog.value = true
               }
             } catch (err) {
@@ -152,6 +153,7 @@ const validLicense = async () => {
                 type: 'negative',
                 message: 'Unregistered Device, Please Contact Support!'
               })
+              router.push('/blocked')
               dialog.value = true
             }
           } else {
@@ -169,11 +171,21 @@ const validLicense = async () => {
     })
 }
 
+const checkValidLicense = async () => {
+  integrateAPI.file('/env.json')
+    .then((res) => {
+      console.log('res env.json', res)
+    })
+}
+
 const checkLicense = async () => {
+  $q.loading.show({
+    message: 'Please wait, validating license ....'
+  })
   return integrateAPI.process({
     device_uuid: uuid.value,
     serial_key: serialNumber.value
-  }, 'license/activate-license')
+  }, 'license/activate-license', {}, false)
     .then((result) => {``
       var { status, data: ____data } = result
       if (status === 200) {
@@ -211,6 +223,19 @@ const checkLicense = async () => {
       })
       dialog.value = !valid
       $q.loading.hide()
+    })
+    .catch((err) => {
+      $q.loading.hide()
+      if (err.response.status === 422) {
+          $q.notify({
+            type: 'negative',
+            message: err.response.data.message,
+            icon: 'warning',
+            timeout: 3000,
+            position: 'bottom-left'
+          })
+          return err.response.status
+        }
     })
 }
 
@@ -268,9 +293,10 @@ onMounted(() => {
 })
 
 defineExpose({
-  openChat,
+  open,
   createFile,
   validLicense,
-  validateLicense
+  validateLicense,
+  checkValidLicense
 })
 </script>

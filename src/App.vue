@@ -8,7 +8,8 @@ import { ref } from 'vue'
 //
 const devicesRef = ref(null)
 setTimeout(() => {
-  devicesRef.value.openChat()
+  devicesRef.value.open()
+  // devicesRef.value.checkValidLicense()
 }, 500)
 //
 </script>

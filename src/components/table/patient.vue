@@ -129,6 +129,9 @@
                   <!-- {{ props.row.format_date_of_birth }} | <label class="text-primary">{{ props.row.format_age }}</label> -->
                 </q-item-label>
               </q-item-section>
+              <q-item-section avatar side>
+                <q-btn flat class="button-theme" icon="description" @click="action('view_notes', [])" />
+              </q-item-section>
             </q-item>
             <q-separator />
             <q-list dense style="padding-top: 5px;" >

@@ -1,9 +1,9 @@
 import axios from 'axios'
-import config from 'src/services/config'
+import { useConfig } from 'src/composables/config.js'
 export default {
   get (data) {
     return axios.request({
-      url: config.api + 'setting',
+      url: useConfig().api + 'setting',
       method: 'GET',
       data
     })
