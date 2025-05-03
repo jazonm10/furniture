@@ -69,9 +69,6 @@
         <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
-          <div class="col-12">
-            <pre>{{ form }}</pre>
-          </div>
             <div class="col-12" style="padding: 3px;">
               <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.notes" label="Notes" :class="error.notes ? 'error-border' : ''" @update:model-value="clearError('notes')" />
             </div>
