@@ -263,19 +263,20 @@ const patientCreateRef = ref(null)
 const patientViewRef = ref(null)
 const patientNotesRef = ref(null)
 
-const patientAction = (params) => {
-  console.log('patient_action', params)
-  if (params.action === 'create') {
+
+const patientAction = ({ action, data }) => {
+  console.log('patient_action', )
+  if (action === 'create') {
     if (patientCreateRef.value) {
       patientCreateRef.value.createPatient()
     }
-  } else if (params.action === 'edit') {
+  } else if (action === 'edit') {
     if (patientViewRef.value) {
-      patientViewRef.value.viewPatient(params.data)
+      patientViewRef.value.viewPatient(data)
     }
-  } else if (params.action === 'view_notes') {
+  } else if (action === 'view_notes') {
     if (patientNotesRef.value) {
-      patientNotesRef.value.list(params.data.id)
+      patientNotesRef.value.list({ data, action })
     }
   }
 }

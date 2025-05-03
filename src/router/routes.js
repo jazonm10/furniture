@@ -22,6 +22,8 @@ const routes = [
       { path: 'user', name: 'user', component: () => import('pages/user/index.vue') },
       { path: 'patient', name: 'patient', component: () => import('pages/patient/index.vue') },
       { path: 'service', name: 'service', component: () => import('pages/service/index.vue') },
+      { path: 'insurance', name: 'insurance', component: () => import('pages/insurance/index.vue') },
+      { path: 'payment-type', name: 'payment-type', component: () => import('pages/payment-type/index.vue') },
       { path: 'license-key', name: 'license-key', component: () => import('pages/license-key/index.vue') }
     ],
     beforeEnter: function (to, from, next) {

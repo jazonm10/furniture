@@ -79,6 +79,18 @@ export default {
             icon: 'person',
             link: '/service',
             can: Helper.has_permission([{ name: 'menu service' }])
+          },
+          {
+            name: 'Insurance',
+            icon: 'person',
+            link: '/insurance',
+            can: Helper.has_permission([{ name: 'menu service' }])
+          },
+          {
+            name: 'Payment Type',
+            icon: 'person',
+            link: '/payment-type',
+            can: Helper.has_permission([{ name: 'menu service' }])
           }
           // {
           //   name: 'Themes',

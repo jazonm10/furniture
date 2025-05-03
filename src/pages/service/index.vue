@@ -1,13 +1,10 @@
 <template>
   <div>
     <server-table
-      :title="'Service'"
-      :data="{
-        rows: tableData.rows,
-        columns: tableData.columns
-      }"
-      @paginate="tablePaginate"
-      @action="tableAction"
+      :title="'Services'"
+      :data="data"
+      @paginate="paginate"
+      @action="actionTable"
       :loading="loading"
       :pagination="pagination"
     />
@@ -19,11 +16,10 @@
       transition-hide="slide-down"
     >
       <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
-      :dark="dark"
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Service
+            Services
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -35,36 +31,20 @@
             <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
           </q-btn>
         </q-toolbar>
-        <q-separator :dark="dark"/>
+        <q-separator :dark="isDark"/>
         <q-card-section>
           <div class="row">
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.name" label="Name" :class="error.name ? 'error-border' : ''" @update:model-value="clearError('name')" />
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.description" label="Description" :class="error.description ? 'error-border' : ''" @update:model-value="clearError('description')" />
-            </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-input type="number" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.amount" label="Amount" :class="error.description ? 'error-border' : ''" @update:model-value="clearError('amount')" />
+            <div v-for="(value, index) in fields" :key="index" class="col-12" style="padding: 3px;">
+              <q-input :dark="isDark" v-if="value.type === 'text'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" />
+
+              <q-input :dark="isDark" v-if="value.type === 'number'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" />
             </div>
           </div>
         </q-card-section>
 
         <q-card-section class="q-pt-none text-left">
           <div class="row">
-            <div class="col-xs-12 col-md-9 col-sm-12">
-            </div>
-            <div class="col-xs-12 col-md-3 col-sm-4">
-              <!-- <q-btn class="full-width text-white"
-              :style="dark ? '' : themes.button"
-              :class="dark ? 'dark-button' : ''"
-              :loading="loading"
-              label="Save" @click="save()">
-                <template v-slot:loading>
-                  <q-spinner-hourglass class="on-left"/>
-                  Loading...
-                </template>
-              </q-btn> -->
+            <div class="col-xs-12 col-md-4 col-sm-4">
               <q-btn class="full-width button-theme"
               :loading="loading"
               label="Save" @click="save()">
@@ -82,68 +62,110 @@
 </template>
 
 <script setup>
-// import API from 'src/pages/service/data'
-// import Helper from 'src/helper/index'
+import { onMounted, ref } from 'vue'
+import { useFunction } from 'src/composables/useFunction'
 
-import { useFunction } from 'src/composables/functions'
-import { useTheme } from 'src/composables/themes'
+const formatTable = (res) => {
+  console.log('formatTable', res)
+  data.value.rows = res.map((v) => {
+    v.button_mode = 2
+    var button = []
+    button.push({
+      label: 'View',
+      icon: 'visibility',
+      color: 'primary',
+      action: 'edit'
+    })
+    v.button = button
+    return v
+  })
+  loading.value = false
+}
 
 const {
-  model,
-  form,
+  loading,
+  data,
+  pagination,
+  _default,
+  paginate,
+  saved,
+  clear,
+  clearError,
+  error,
+  mode,
   dialog,
   maximizedToggle,
-  pagination,
-  tableData,
-  tableButton,
-  loading,
-  error,
-  save,
-  tableAction,
-  tablePaginate,
-  clearError
-} = useFunction('services')
+  form,
+  filter,
+  isDark,
+  handleSuccess,
+  handleError
+} = useFunction({
+  url: 'services',
+  formatTable
+})
 
-const {
-  dark
-} = useTheme()
-
-model.value = {
-  name: '',
-  description: '',
-  amount: ''
-}
-
-form.value = {
-  name: '',
-  description: '',
-  amount: ''
-}
-
-tableData.value.columns = [
+data.value.columns = [
   { name: 'name', label: 'Name', field: 'name', align: 'left' },
   { name: 'amount', label: 'Amount', field: 'amount', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
 
-tableButton.value = [
-  {
-    has_permission: true,
-    permission: 'view service',
-    label: 'View',
-    action: 'edit',
-    icon: 'visibility',
-    color: 'primary'
-  },
-  {
-    has_permission: false,
-    permission: 'view service',
-    label: 'View',
-    action: 'edit',
-    icon: 'visibility',
-    color: 'primary'
+var fields = ref([
+  { label: 'Name', field: 'name', type: 'text' },
+  { label: 'Amount', field: 'amount', type: 'number' }
+])
+
+const refresh = () => {
+  paginate({
+    pagination: pagination.value,
+    filter: filter.value
+  })
+}
+
+const save = () => {
+  saved(form.value, 'services')
+    .then(() => {
+      refresh()
+      clear()
+      handleSuccess()
+    })
+    .catch((err) => {
+      handleError(err)
+    })
+
+}
+
+const actionTable = ({ action, data }) => {
+  console.log('action 141', action, data)
+  clear()
+  mode.value = action
+  if (action === 'create') {
+    dialog.value = true
+  } else if (action === 'edit') {
+    form.value = {
+      id: data.id,
+      name: data.name,
+      amount: data.amount
+    }
+    dialog.value = true
   }
-]
+}
+
+defineOptions({
+  inheritAttrs: false
+})
+
+onMounted(() => {
+  _default({
+    form: {
+      name: '',
+      amount: 0
+    },
+    url: 'services'
+  })
+})
+
 
 </script>
 

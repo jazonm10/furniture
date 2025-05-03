@@ -26,12 +26,12 @@
         </q-toolbar>
         <q-separator :dark="dark"/>
         <q-card-section>
-          <static-table :title="'Notes'"
+          <patient-view-table :title="'Notes'"
           :data="{
             rows: rows,
             columns: columns
           }"
-          :messageHeader="'You Have No Medical Record'"
+          :patientInfo="patientInfo"
           @action="action" />
         </q-card-section>
       </q-card>
@@ -147,9 +147,18 @@ form.value = {
   notes: ''
 }
 
+const patientInfo = ref({
+  avatar: '',
+  full_name: '',
+  gender: '',
+  format_age: '',
+  format_date_of_birth: ''
+})
+
 const mode = ref('create')
 const visible = ref(false)
-const list = async (id) => {
+const list = async ({ data = {}, id = null }) => {
+  viewPatient(data)
   console.log('patient_id', id)
   form.value.patient_id = id
   model.value.patient_id = id
@@ -170,12 +179,6 @@ const list = async (id) => {
           color: 'primary',
           action: 'view'
         })
-        button.push({
-          label: 'Print',
-          icon: 'print',
-          color: 'primary',
-          action: 'print'
-        })
         v.button = button
         return v
       })
@@ -183,6 +186,17 @@ const list = async (id) => {
       dialogNote.value = true
       console.log('rows', rows.value)
     })
+}
+
+const viewPatient = (data) => {
+  console.log('data', data)
+  patientInfo.value = {
+    avatar: data.avatar,
+    full_name: data.full_name,
+    gender: data.gender,
+    format_age: data.format_age,
+    format_date_of_birth: data.format_date_of_birth
+  }
 }
 
 const refresh = () => {
@@ -214,15 +228,19 @@ const columns = ref([
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
 
-const action = (params) => {
-  console.log('action', params.action)
+const action = ({ action, data, ...params }) => {
+  console.log('action', action)
   clear()
-  mode.value = params.action
-  if (params.action === 'create') {
+  mode.value = action
+  if (action === 'create') {
     dialog.value = true
-  } else if (params.action === 'view') {
-    form.value = params.value
-  } else if (params.action === 'print') {
+  } else if (action === 'view') {
+    form.value = {
+      id: data.id,
+      notes: data.notes
+    }
+    dialog.value = true
+  } else if (action === 'print') {
     prescription(params.data)
   }
 }

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <static-table :title="'Record'"
+    <static-table :title="'Fee'"
     :data="{
       rows: rows,
       columns: columns
@@ -25,7 +25,7 @@
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Add Medical Record
+            Fee
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white label-theme">Minimize</q-tooltip>
@@ -41,84 +41,10 @@
         <q-card-section>
           <div class="row">
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.title" label="Name of Record" :class="error.title ? 'error-border' : ''" @update:model-value="clearError('title')" />
-            </div>
-            <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.date_of_record" mask="date" label="Date of Record" :class="error.date_of_record ? 'error-border' : ''">
-                <template v-slot:append>
-                  <q-icon name="event" class="cursor-pointer">
-                    <q-popup-proxy cover transition-show="scale" transition-hide="scale">
-                      <q-date v-model="form.date_of_record" >
-                        <div class="row items-center justify-end">
-                          <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError('date_of_record')" />
-                        </div>
-                      </q-date>
-                    </q-popup-proxy>
-                  </q-icon>
-                </template>
-              </q-input>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.head_size" label="Head Circumference" :class="error.head_size ? 'error-border' : ''" @update:model-value="clearError('head_size')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.age" label="Age" :class="error.age ? 'error-border' : ''" @update:model-value="clearError('age')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.height" label="Height" :class="error.height ? 'error-border' : ''" @update:model-value="clearError('height')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.weight" label="Weight" :class="error.weight ? 'error-border' : ''" @update:model-value="clearError('weight')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.body_temperature" label="Body Temperature" :class="error.body_temperature ? 'error-border' : ''" @update:model-value="clearError('body_temperature')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.heart_rate" label="Heart Rate" :class="error.heart_rate ? 'error-border' : ''" @update:model-value="clearError('heart_rate')" />
-                </div>
-              </div>
-            </div>
-            <div class="col-12">
-              <div class="row">
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.respiratory_rate" label="Respiratory Temperature" :class="error.respiratory_rate ? 'error-border' : ''" @update:model-value="clearError('respiratory_rate')" />
-                </div>
-                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
-                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.blood_pressure" label="Blood Pressure" :class="error.blood_pressure ? 'error-border' : ''" @update:model-value="clearError('blood_pressure')" />
-                </div>
-              </div>
+              <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.diagnosis" label="Diagnosis" :class="error.diagnosis ? 'error-border' : ''" @update:model-value="clearError('diagnosis')" />
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.notes" label="Notes" :class="error.notes ? 'error-border' : ''" @update:model-value="clearError('notes')" />
-            </div>
-            <div v-if="mode === 'create'" class="col-12" style="padding: 3px;">
-              <q-file :color="dark ? 'grey-4' : 'primary'" :dark="dark"
-                v-model="files"
-                label="Attach files"
-                use-chips
-                counter
-                multiple
-                clearable
-                outlined
-                append
-                accept=".jpg, .pdf, image/*"
-                hint="Accept only [.jpg, .pdf, image/*]"
-                @update:model-value="selectedFile" 
-              >
-                <template v-slot:prepend>
-                  <q-icon name="attach_file" />
-                </template>
-              </q-file>
+              <q-input type="textarea" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.remarks" label="Remarks" :class="error.remarks ? 'error-border' : ''" @update:model-value="clearError('remarks')" />
             </div>
           </div>
         </q-card-section>
@@ -129,15 +55,12 @@
             </div>
             <div class="col-xs-12 col-md-3 col-sm-4">
               <q-btn class="full-width button-theme"
-              label="Save" @click="saveMedicalRecord()" />
+              label="Save" @click="createMedicalCertificate()" />
             </div>
           </div>
         </q-card-section>
       </q-card>
     </q-dialog>
-    <div v-show="false">
-      <file-management ref="fileManagementRef" @refresh="refresh"/>
-    </div>
   </div>
 </template>
 
@@ -147,9 +70,12 @@ import { useSearch } from 'src/composables/search'
 import moment from 'moment'
 
 import { useFunction } from 'src/composables/functions'
+import { useCreateUpdate } from 'src/composables/create-update'
 import { useTheme } from 'src/composables/themes'
 
-import _ from 'lodash'
+import { useMedicalCertificate } from 'src/components/patient/form/medical-certificate'
+
+import { useFormatter } from 'src/composables/formatter'
 
 const {
   patientId
@@ -164,61 +90,45 @@ const {
 } = useTheme()
 
 const {
+  medicalCertificate
+} = useMedicalCertificate()
+
+const {
+  saved,
+  $q
+} = useCreateUpdate()
+
+const {
   model,
   form,
   dialog,
   maximizedToggle,
   error,
   clear,
-  clearError,
-  saveWithFile,
-  save
-} = useFunction('patient-medical-record')
+  clearError
+} = useFunction('patient-medical-certificate')
+
+const {
+  patientName,
+  patientGender,
+  patientBirthdate,
+  getFormattedAge
+} = useFormatter('patient')
 
 const rows = ref([])
 
 model.value = {
   id: null,
   patient_id: null,
-  title: '',
-  date_of_record: '',
-  notes: '',
-  height: '',
-  weight: '',
-  body_temperature: '',
-  heart_rate: '',
-  respiratory_rate: '',
-  blood_pressure: '',
-  head_size: '',
-  age: '',
-  files: []
+  diagnosis: '',
+  remarks: ''
 }
 
 form.value = {
   id: null,
   patient_id: null,
-  title: '',
-  date_of_record: '',
-  notes: '',
-  height: '',
-  weight: '',
-  body_temperature: '',
-  heart_rate: '',
-  respiratory_rate: '',
-  blood_pressure: '',
-  head_size: '',
-  age: '',
-  files: []
-}
-
-const files = ref([])
-
-const selectedFile = (d) => {
-  form.value.files = []
-  _.each(d, (v) => {
-    console.log('file', v)
-    form.value.files.push(v)
-  })
+  diagnosis: '',
+  remarks: ''
 }
 
 const mode = ref('create')
@@ -230,13 +140,17 @@ const list = async (id) => {
   search({
     patient_id: id,
     per_row: 100
-  }, 'patient-medical-record')
+  }, 'patient-medical-certificate')
     .then((r) => {
-      console.log('list list list', r)
       rows.value = r.map((v) => {
-        v.format_date_of_record = moment(v.date_of_record).format('MM-DD-YYYY')
-        v.filter_date = moment(v.date_of_record).format('YYYY-MM-DD')
-        v.file_count = _.size(v.media) ? _.size(v.media) : 'N/A'
+        var patient = v.patient
+        v.full_name = patientName(patient).full_name
+        v.avatar = patientGender(patient).avatar
+        v.format_age = getFormattedAge(patient.date_of_birth).toString()
+        v.format_date_of_birth = patientBirthdate(patient).format_date_of_birth
+        v.gender = patient.gender
+        v.address = patient.address
+        v.format_created_at = moment(v.created_at).format('MM-DD-YYYY')
         v.button_mode = 2
         var button = []
         button.push({
@@ -246,15 +160,16 @@ const list = async (id) => {
           action: 'view'
         })
         button.push({
-          label: 'View File',
-          icon: 'folder',
+          label: 'Print',
+          icon: 'print',
           color: 'primary',
-          action: 'view-file'
+          action: 'print'
         })
         v.button = button
         return v
       })
       visible.value = false
+      console.log('rows', rows.value)
     })
 }
 
@@ -262,40 +177,29 @@ const refresh = () => {
   list(patientId)
 }
 
-const saveMedicalRecord = async () => {
-  if (mode.value === 'create') {
-    saveWithFile(true, false)
-      .then((res) => {
-        console.log('res', res.status)
-        if (res.status === 201) {
-          console.log('res', res.data)
-          refresh()
-        }
-      })
-  } else {
-    updateMedicalRecord()
-  }
-}
-
-const updateMedicalRecord = async () => {
-  save(false)
+const createMedicalCertificate = async () => {
+  const b = {}
+  b.id = form.value.id
+  b.patient_id = form.value.patient_id
+  b.diagnosis = form.value.diagnosis
+  b.remarks = form.value.remarks
+  saved(b, 'patient-medical-certificate')
     .then((res) => {
       console.log('res', res.status)
       if (res.status === 201) {
         console.log('res', res.data)
+        clear()
         refresh()
+        dialog.value = false
+        $q.loading.hide()
       }
     })
 }
 
 const columns = ref([
-  { name: 'title', label: 'Name of Record', field: 'title', align: 'left' },
-  { name: 'format_date_of_record', label: 'Record Date', field: 'format_date_of_record', align: 'center' },
-  { name: 'file_count', label: 'File', field: 'file_count', align: 'center' },
+  { name: 'format_created_at', label: 'Date Created', field: 'format_created_at', align: 'left' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
-
-const fileManagementRef = ref(null)
 
 const action = (params) => {
   console.log('action', params.action)
@@ -304,11 +208,17 @@ const action = (params) => {
   if (params.action === 'create') {
     dialog.value = true
   } else if (params.action === 'view') {
-    form.value = params.data
-    dialog.value = true
-  } else if (params.action === 'view-file') {
-    fileManagementRef.value.viewFile(params.data)
+    viewMedicalCertificate(params.data)
+  } else if (params.action === 'print') {
+    medicalCertificate(params.data)
   }
+}
+
+const viewMedicalCertificate = (params) => {
+  form.value.id = params.id
+  form.value.diagnosis = params.diagnosis
+  form.value.remarks = params.remarks
+  dialog.value = true
 }
 
 onMounted(() => {

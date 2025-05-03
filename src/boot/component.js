@@ -30,7 +30,8 @@ export default defineBoot(async ({ app }) => {
   }
 
   const patient = {
-    PatientNotes: () => import('src/components/patient/notes.vue')
+    PatientNotes: () => import('src/components/patient/notes.vue'),
+    PatientViewTable: () => import('src/components/table/patient-view-table.vue')
   }
 
 

@@ -37,7 +37,7 @@
               split
               @click="action('create', [])"
             >
-              <q-list>
+              <q-list v-if="false">
                 <q-item clickable v-close-popup @click="onItemClick">
                   <q-item-section avatar>
                     <q-avatar icon="folder" color="primary" text-color="white" />
