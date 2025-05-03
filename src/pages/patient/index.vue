@@ -113,6 +113,7 @@
     <div v-show="false">
       <patient-create ref="patientCreateRef" @refresh="refreshTable()" />
       <patient-view ref="patientViewRef" @refresh="refreshTable()" />
+      <patient-notes ref="patientNotesRef" />
     </div>
   </div>
 </template>
@@ -260,7 +261,7 @@ tableButton.value = [
 
 const patientCreateRef = ref(null)
 const patientViewRef = ref(null)
-
+const patientNotesRef = ref(null)
 
 const patientAction = (params) => {
   console.log('patient_action', params)
@@ -271,6 +272,10 @@ const patientAction = (params) => {
   } else if (params.action === 'edit') {
     if (patientViewRef.value) {
       patientViewRef.value.viewPatient(params.data)
+    }
+  } else if (params.action === 'view_notes') {
+    if (patientNotesRef.value) {
+      patientNotesRef.value.list(params.data.id)
     }
   }
 }

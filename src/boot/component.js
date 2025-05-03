@@ -29,7 +29,12 @@ export default defineBoot(async ({ app }) => {
     ChatMessage: () => import('src/components/chat/index.vue')
   }
 
-  const components = { ...component, ...chart, ...chat }
+  const patient = {
+    PatientNotes: () => import('src/components/patient/notes.vue')
+  }
+
+
+  const components = { ...component, ...chart, ...chat, ...patient }
 
   for (const [name, componentImporter] of Object.entries(components)) {
     const component = await componentImporter()
