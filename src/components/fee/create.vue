@@ -7,7 +7,7 @@
       transition-show="slide-up"
       transition-hide="slide-down"
     >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 30vw;"
+      <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
       :dark="dark"
       >
         <q-toolbar class="component-header-theme">
@@ -36,7 +36,80 @@
                   <q-input :dark="dark" v-if="value.type === 'number'" outlined :color="dark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" :readonly="value.readonly" />
 
                   <div v-if="value.type === 'raw'">
-                    <q-btn class="button-theme full-width" icon="add" label="Payment" @click="saveAppointment" />
+                    <!-- <div>
+                      <q-btn class="button-theme full-width" icon="add" label="Payment" @click="addPaymentItem" />
+                    </div> -->
+                    <div>
+                      <div>{{ selectedButton }}</div>
+                      <div class="row no-wrap scroll-x q-pa-sm">
+                        <q-btn style="height: 80px; min-width: 100px;"
+                          v-for="(button, _index) in paymentTypeList"
+                          :key="_index"
+                          class="q-mr-sm button-theme"
+                          :class="selectedButton.includes(button.id) ? 'bg-primary' : 'button-theme'"
+                          :label="button.name" @click="addPaymentItem(button)"
+                          :text-color="selectedButton.includes(button.id) ? 'white' : 'black'"
+                          :flat="!selectedButton.includes(button.id)"
+                          :unelevated="selectedButton.includes(button.id)"
+                        />
+                      </div>
+                      <div class="row" v-for="(item, __index) in paymentItem" :key="__index">
+                        <div class="col-12" style="padding-top: 4px;" v-if="[1].includes(item.payment_type_id)">
+                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Cash" :class="error.amount ? 'error-border' : ''" />
+                        </div>
+                        <div class="col-12" style="padding-top: 4px;" v-if="[2].includes(item.payment_type_id)">
+                          <div class="row">
+                            <div class="col-4 q-pr-sm">
+                              <q-select class="primary"
+                                use-input
+                                hide-selected
+                                fill-input
+                                input-debounce="500"
+                                v-model="insurance"
+                                :options="insuranceList"
+                                @filter="searchInsurance"
+                                @update:model-value="selectInsurance(insurance, __index)"
+                                label="Insurance"
+                                outlined
+                              >
+                                <template v-slot:no-option>
+                                  <q-item>
+                                    <q-item-section class="text-grey">
+                                      No results
+                                    </q-item-section>
+                                  </q-item>
+                                </template>
+                                <template v-slot:option="scope">
+                                  <q-item
+                                    v-bind="scope.itemProps"
+                                  >
+                                    <q-item-section>
+                                      <q-item-label class="">{{ scope.opt.label }}</q-item-label>
+                                    </q-item-section>
+                                  </q-item>
+                                </template>
+                              </q-select>
+                            </div>
+                            <div class="col-4 q-pr-sm">
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" label="Reference Number" />
+                            </div>
+                            <div class="col-4">
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" />
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12" style="padding-top: 4px;" v-if="[3, 4, 5].includes(item.payment_type_id)">
+                          <div class="row">
+                            <div class="col-6 q-pr-sm">
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" :label="'Reference Number (' + item.payment_type_name + ')'" />
+                            </div>
+                            <div class="col-6">
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                   
                   <q-select class="primary" v-if="value.type === 'select'"
@@ -159,6 +232,57 @@ form.value = {
   total_amount: 0.00
 }
 
+const paymentItem = ref([])
+const paymentTypeList = ref([])
+const selectedButton = ref([])
+const insurance = ref('')
+const insuranceList = ref([])
+
+const searchInsurance = debounce((val, update) => {
+  update(() => {
+    search({
+      page: 1,
+      per_row: 20,
+      filter: val
+    }, 'insurance')
+      .then((r) => {
+        insuranceList.value = r.data.map((v) => {
+          v.label = v.name
+          v.value = v.id
+          return v
+        })
+      })
+  })
+}, 500)
+
+const selectInsurance = (val, index) => {
+  console.log('selectInsurance', val, index)
+  paymentItem.value[index].insurance_id = val.id
+  paymentItem.value[index].insurance_name = val.name
+}
+
+const addPaymentItem = (params) => {
+  const index = selectedButton.value.indexOf(params.id)
+  if (index === -1) {
+    selectedButton.value.push(params.id)
+    paymentItem.value.push({
+      payment_type_id: params.id,
+      payment_type_name: params.name,
+      reference_number: '',
+      insurance_id: '',
+      insurance_name: '',
+      amount: 0
+    })
+  } else {
+    selectedButton.value.splice(index, 1)
+    paymentItem.value.splice(index, 1)
+  }
+}
+
+// const removePaymentItem = (index) => {
+//   paymentItem.value.splice(index, 1)
+// }
+
 const isPatient = ref(false)
 const openDialog = () => {
   console.log('openDialog')
@@ -225,6 +349,16 @@ const searchAppointment = debounce((val, update) => {
     _____search(val, 'appointment', 0)
   })
 }, 500)
+
+const paymentType = async () => {
+  search({
+    page: 1,
+    per_row: 20
+  }, 'payment-type')
+    .then((r) => {
+      paymentTypeList.value = r.data
+    })
+}
 const format = (params) => {
   params.label = params.name
   params.value = params.id
@@ -335,6 +469,7 @@ const editable = (params) => {
 }
 
 onMounted(() => {
+  paymentType()
 })
 
 defineExpose({
