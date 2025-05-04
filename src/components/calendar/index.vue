@@ -102,6 +102,7 @@
                           <q-item-section avatar>
                             <q-avatar rounded>
                               <img :src="event.avatar">
+                              <!-- <q-badge rounded :color="event.is_settled ? 'positive' : 'negative'" floating></q-badge> -->
                             </q-avatar>
                           </q-item-section>
                           <q-item-section>

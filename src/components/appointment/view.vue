@@ -91,10 +91,39 @@
               </div>
             </div>
           </q-card-section>
+          <q-separator />
+          <q-card-section v-if="!form.status_name.includes(['PENDING', 'CANCELLED'])">
+            <div class="row" style="font-size: 16px;">
+              <div class="col-12">
+                <div class="row">
+                  <div class="col-12 text-bold" style="font-size: 22px;">
+                    Payment Status
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-4">
+                    Paid
+                  </div>
+                  <div class="col-8 text-bold label-theme text-right">
+                    <q-chip text-color="white" :style="'background-color: ' + (form.is_settled ? '#21BA45' : '#C10015')">
+                      {{ form.is_settled ? 'YES' : 'NO' }}
+                    </q-chip>
+                  </div>
+                </div>
+                <div class="row q-mt-md">
+                  <div class="col-12">
+                    <q-btn class="button-theme full-width"
+                    v-if="!form.is_settled" label="Proceed Payment" @click="processPayment(form)" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </q-card-section>
         </q-card>
       </q-dialog>
       <div v-show="false">
         <patient-view ref="patientViewRef" @refresh="refreshTable()" />
+        <Fee ref="feeRef" @refresh="refreshTable()" />
       </div>
   </div>
 </template>
@@ -103,6 +132,8 @@
 import { ref } from 'vue'
 
 import { useFormat, useFormatter } from 'src/composables/formatter'
+
+import Fee from 'src/components/fee/create.vue'
 
 const {
   fullName,
@@ -121,6 +152,8 @@ const dialog = ref(false)
 const maximizedToggle = ref(false)
 
 const form = ref({
+  appointment_id: null,
+  patient_id: null,
   full_name: '',
   format_date_of_birth: '',
   format_age: '',
@@ -130,13 +163,19 @@ const form = ref({
   clinic_name: '',
   name_of_guardian: '',
   relation: '',
-  mobile: ''
+  mobile: '',
+  is_settled: 0,
+  service: {},
+  clinic: {},
+  appointment: {}
 })
 
 const selectPatient = ref({})
 
 const viewAppointment = (params) => {
   console.log('view apppointment', params)
+  form.value.appointment_id = params.id
+  form.value.patient_id = params.patient_id
   form.value.full_name = params.full_name
   form.value.format_date_of_birth = params.format_date_of_birth
   form.value.format_age = params.format_age
@@ -144,10 +183,19 @@ const viewAppointment = (params) => {
   form.value.status_color = params.status ? params.status.color : ''
   form.value.transaction_name = params.service ? params.service.name : ''
   form.value.clinic_name = params.clinic_name
+  form.value.is_settled = params.is_settled
 
   form.value.name_of_guardian = ''
   form.value.relation = ''
   form.value.mobile = ''
+  form.value.service = params.service
+  form.value.clinic = params.clinic
+
+  form.value.appointment = {
+    id: params.id,
+    label: params.full_name,
+    value: params.id
+  }
   
   var patient = params.patient
   var guardian = patient.guardians
@@ -172,6 +220,12 @@ const viewPatient = () => {
   patient = patientBirthdate(patient)
   patient = patientPicture(patient)
   patientViewRef.value.viewPatient(patient)
+}
+
+const feeRef = ref(null)
+const processPayment = (params) => {
+  console.log('process payment')
+  feeRef.value.openFee(params)
 }
 
 defineExpose({

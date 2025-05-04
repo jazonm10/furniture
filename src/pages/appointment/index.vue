@@ -35,6 +35,7 @@
                     <q-item-section avatar  @click="viewAppointment(value)">
                       <q-avatar rounded>
                         <img :src="value.avatar">
+                        <q-badge rounded :color="value.is_settled ? 'positive' : 'negative'" floating></q-badge>
                       </q-avatar>
                     </q-item-section>
                     <q-item-section  @click="viewAppointment(value)">
@@ -64,6 +65,7 @@
                     <q-item-section avatar  @click="viewAppointment(value)">
                       <q-avatar rounded>
                         <img :src="value.avatar">
+                        <q-badge rounded :color="value.is_settled ? 'positive' : 'negative'" floating></q-badge>
                       </q-avatar>
                     </q-item-section>
                     <q-item-section  @click="viewAppointment(value)">
@@ -87,6 +89,7 @@
                     <q-item-section avatar  @click="viewAppointment(value)">
                       <q-avatar rounded>
                         <img :src="value.avatar">
+                        <q-badge rounded :color="value.is_settled ? 'positive' : 'negative'" floating></q-badge>
                       </q-avatar>
                     </q-item-section>
                     <q-item-section  @click="viewAppointment(value)">
@@ -128,6 +131,7 @@
                     <q-item-section avatar @click="viewAppointment(value)">
                       <q-avatar rounded >
                         <img :src="value.avatar">
+                        <!-- <q-badge rounded :color="value.is_settled ? 'positive' : 'negative'" floating></q-badge> -->
                       </q-avatar>
                     </q-item-section>
                     <q-item-section @click="viewAppointment(value)">

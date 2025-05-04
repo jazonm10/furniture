@@ -1,0 +1,351 @@
+<template>
+  <div>
+    <q-dialog
+      v-model="dialog"
+      persistent
+      :maximized="maximizedToggle"
+      transition-show="slide-up"
+      transition-hide="slide-down"
+    >
+      <q-card style="margin: 0px; border-radius: 0px; min-width: 30vw;"
+      :dark="dark"
+      >
+        <q-toolbar class="component-header-theme">
+          <q-toolbar-title class="text-bold text-h5">
+            Fee
+          </q-toolbar-title>
+          <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
+            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
+          </q-btn>
+          <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
+            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
+          </q-btn>
+          <q-btn dense flat icon="close" v-close-popup>
+            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
+          </q-btn>
+        </q-toolbar>
+        <q-separator :dark="dark"/>
+        <q-card-section>
+          <div class="row">
+            <div class="col-12">
+              <div class="row">
+                <!-- <pre>{{ form }}</pre> -->
+                <div v-for="(value, index) in selected" :key="index" class="col-12" style="padding: 3px;">
+                  <!-- <q-input :dark="dark" v-if="value.type === 'text'" outlined :color="dark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" /> -->
+
+                  <q-input :dark="dark" v-if="value.type === 'number'" outlined :color="dark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" :readonly="value.readonly" />
+
+                  <div v-if="value.type === 'raw'">
+                    <q-btn class="button-theme full-width" icon="add" label="Payment" @click="saveAppointment" />
+                  </div>
+                  
+                  <q-select class="primary" v-if="value.type === 'select'"
+                    use-input
+                    hide-selected
+                    fill-input
+                    input-debounce="500"
+                    v-model="form[value.field]"
+                    :options="value.option"
+                    @filter="value.search"
+                    @update:model-value="select(form[value.field], value.model), clearError(value.field)"
+                    :label="value.label"
+                    outlined
+                    :class="error[value.field + '_id'] ? 'error-border' : ''" :readonly="value.readonly"
+                  >
+                    <template v-slot:no-option>
+                      <q-item>
+                        <q-item-section class="text-grey">
+                          No results
+                        </q-item-section>
+                      </q-item>
+                    </template>
+                    <template v-slot:option="scope">
+                      <q-item
+                        v-bind="scope.itemProps"
+                      >
+                        <q-item-section>
+                          <q-item-label class="">{{ scope.opt.label }}</q-item-label>
+                        </q-item-section>
+                      </q-item>
+                    </template>
+                  </q-select>
+                </div>
+                <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
+                </div>
+              </div>
+            </div>
+          </div>
+        </q-card-section>
+
+        <q-card-section class="q-pt-none text-left">
+          <div class="row">
+            <div class="col-xs-12 col-md-12 col-sm-12 text-right">
+              <q-btn class="button-theme" style="width: 200px;"
+              label="Save" @click="saveAppointment" />
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+    <div v-show="false">
+      <patient-list ref="patientListRef" @selectedPatient="selectedPatient" :isSelected="true" />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { useFunction } from 'src/composables/functions'
+import { useTheme } from 'src/composables/themes'
+import { useSearch } from 'src/composables/search'
+import { useFormatter } from 'src/composables/formatter'
+
+import { ref, onMounted } from 'vue'
+
+const emit = defineEmits(['refresh'])
+
+const {
+  model,
+  maximizedToggle,
+  form,
+  dialog,
+  error,
+  clear,
+  clearError,
+  save
+} = useFunction('appointment')
+
+const {
+  dark
+} = useTheme()
+
+const {
+  search,
+  debounce
+} = useSearch()
+
+const patientResult = ref('')
+
+const {
+  patientName
+} = useFormatter('patient')
+
+model.value = {
+  patient_id: '',
+  payment_status_id: '',
+  clinic: '',
+  clinic_id: '',
+  clinic_name: '',
+  service: '',
+  service_id: '',
+  service_name: '',
+  appointment: '',
+  appointment_id: '',
+  paid_amount: 0.00,
+  total_amount: 0.00
+}
+
+form.value = {
+  patient_id: '',
+  payment_status_id: '',
+  clinic: '',
+  clinic_id: '',
+  clinic_name: '',
+  service: '',
+  service_id: '',
+  service_name: '',
+  appointment: '',
+  appointment_id: '',
+  paid_amount: 0.00,
+  total_amount: 0.00
+}
+
+const isPatient = ref(false)
+const openDialog = () => {
+  console.log('openDialog')
+  service.value = ''
+  clinic.value = ''
+  patientResult.value = ''
+  clear()
+  dialog.value = true
+}
+
+const openPatientAppointmentCreate = (patientId) => {
+  console.log('openDialog')
+  service.value = ''
+  clinic.value = ''
+  patientResult.value = ''
+  clear()
+  form.value.patient_id = patientId
+  isPatient.value = true
+  dialog.value = true
+}
+
+const createAppointment = () => {
+  console.log('openDialog')
+  service.value = ''
+  clinic.value = ''
+  patientResult.value = ''
+  clear()
+  dialog.value = true
+}
+
+const saveAppointment = () => {
+  save()
+    .then(() => {
+      emit('refresh')
+    })
+}
+
+const selectedPatient = (params) => {
+  console.log('selectedPatient', params)
+  patientResult.value = params.full_name
+  form.value.patient_id = params.id
+  clearError('patient_id')
+}
+
+const patientListRef = ref(null)
+
+const service = ref('')
+const clinic = ref('')
+
+const searchClinic = debounce((val, update) => {
+  update(() => {
+    _____search(val, 'clinic', 1)
+  })
+}, 500)
+
+const searchService = debounce((val, update) => {
+  update(() => {
+    _____search(val, 'services', 2)
+  })
+}, 500)
+
+const searchAppointment = debounce((val, update) => {
+  update(() => {
+    _____search(val, 'appointment', 0)
+  })
+}, 500)
+const format = (params) => {
+  params.label = params.name
+  params.value = params.id
+  return params
+}
+const select = (params, index) => {
+  console.log('select', params, index)
+  if (index === 'appointment') {
+
+    var patient = params.patient
+    form.value.patient_id = patient.id
+  
+    var service = params.service
+    form.value.service_id = service.id
+    form.value.service_name = service.name
+
+    var clinic = params.clinic
+    form.value.clinic_id = clinic.id
+    form.value.clinic_name = clinic.name
+
+    form.value.total_amount = parseFloat(service.amount).toFixed(2)
+    
+    form.value.clinic = format(params.clinic)
+    form.value.service = format(params.service)
+    editable('appointment')
+  } else {
+    form.value[index + '_id'] = params.value
+    form.value[index + '_name'] = params.label
+  }
+}
+
+var selected = ref([
+  // { label: 'Status', field: 'status', type: 'select' },
+  { label: 'Appointment', field: 'appointment', model: 'appointment', type: 'select', search: searchAppointment, select, option: [], readonly: false },
+  { label: 'Clinic', field: 'clinic', model: 'clinic', type: 'select', search: searchClinic, select, option: [], readonly: false },
+  { label: 'Service', field: 'service', model: 'service', type: 'select', search: searchService, select, option: [], readonly: false },
+  { label: 'Payment Method', type: 'raw', readonly: false },
+  { label: 'Amount Paid', field: 'paid_amount', type: 'number', readonly: false },
+  { label: 'Total Amount', field: 'total_amount', type: 'number', readonly: false }
+])
+
+const _____search = async (filter, ____url, _____index) => {
+  search({
+    page: 1,
+    per_row: 20,
+    filter,
+    is_settled: _____index === 0
+  }, ____url)
+    .then((r) => {
+      if (_____index === 0) {
+        selected.value[_____index].option = r.map((v) => {
+          v.label = patientName(v.patient).full_name
+          v.value = v.id
+          return v
+        })
+      } else {
+        console.log('filter', r.data, _____index)
+        selected.value[_____index].option = r.data.map((v) => {
+          v.label = v.name
+          v.value = v.id
+          return v
+        })
+      }
+    })
+}
+
+const openFee = (params) => {
+  console.log('openFee', params)
+  // service.value = ''
+  // clinic.value = ''
+  // patientResult.value = ''
+  // clear()
+  
+  form.value.appointment_id = params.appointment_id
+  form.value.appointment = params.appointment
+  
+  form.value.patient_id = params.patient_id
+  
+  var service = params.service
+  form.value.service_id = service.id
+  form.value.service_name = service.name
+
+  var clinic = params.clinic
+  form.value.clinic_id = clinic.id
+  form.value.clinic_name = clinic.name
+
+  form.value.total_amount = parseFloat(service.amount)
+
+  form.value.clinic = format(params.clinic)
+  form.value.service = format(params.service)
+  console.log('form', form.value)
+  editable('direct')
+  dialog.value = true
+}
+
+const editable = (params) => {
+  if (params === 'direct') {
+    selected.value[0].readonly = true
+    selected.value[1].readonly = true
+    selected.value[2].readonly = true
+    selected.value[4].readonly = true
+  }
+  if (params === 'appointment') {
+    selected.value[1].readonly = true
+    selected.value[2].readonly = true
+    selected.value[4].readonly = true
+  }
+}
+
+onMounted(() => {
+})
+
+defineExpose({
+  openDialog,
+  createAppointment,
+  openPatientAppointmentCreate,
+  openFee
+})
+
+defineOptions({
+  inheritAttrs: false
+})
+
+</script>
