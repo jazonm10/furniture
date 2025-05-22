@@ -63,6 +63,9 @@
               <div class="col-12" style="padding: 3px;">
                 <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
               </div>
+              <div class="col-12" style="padding: 3px;">
+                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.name" label="Username" :class="error.name ? 'error-border' : ''" @update:model-value="clearError('name')" />
+              </div>
               <div class="col-12">
                 <div class="row">
                   <div class="col-md-4 col-sm-12 col-xs-12" style="padding: 3px;">
@@ -321,17 +324,17 @@ export default {
     },
     clear () {
       this.form = {
-        email: 'jazonm10@gmail.com',
-        name: 'jason_escoton',
-        first_name: 'Jason',
+        email: '',
+        name: '',
+        first_name: '',
         middle_name: '',
-        last_name: 'Escoton',
-        gender: 'Male',
-        birth_date: '2025/01/22',
+        last_name: '',
+        gender: 'Female',
+        birth_date: '1990/01/22',
         job_title: '',
-        contact_number: '09215128051',
-        permanent_address: 'R. Quano, 6014 Mandaue City, Cebu',
-        present_address: 'R. Quano, 6014 Mandaue City, Cebu'
+        contact_number: '',
+        permanent_address: 'Cebu City',
+        present_address: 'Cebu City'
       }
       this.url = ''
       this.error = {}

@@ -1,10 +1,16 @@
 
 export default {
-  api: 'https://app.kristinenuevasmd.com/api/', // Production
-  static: 'https://app.kristinenuevasmd.com/document/',
-  domain: 'https://app.kristinenuevasmd.com',
-  url: 'https://app.kristinenuevasmd.com',
-  main_url: 'https://app.kristinenuevasmd.com',
+  // api: 'https://app.kristinenuevasmd.com/api/', // Production
+  // static: 'https://app.kristinenuevasmd.com/document/',
+  // domain: 'https://app.kristinenuevasmd.com',
+  // url: 'https://app.kristinenuevasmd.com',
+  // main_url: 'https://app.kristinenuevasmd.com',
+  // weather_api: '264a466e63dc4b15b1651013211707',
+  api: 'https://mknportal.kristinenuevasmd.com/api/', // Production
+  static: 'https://mknportal.kristinenuevasmd.com/document/',
+  domain: 'https://mknportal.kristinenuevasmd.com',
+  url: 'https://mknportal.kristinenuevasmd.com',
+  main_url: 'https://mknportal.kristinenuevasmd.com',
   weather_api: '264a466e63dc4b15b1651013211707',
   // api: 'https://backend.test/api/', // Production
   // static: 'https://backend.test/document/',
