@@ -123,7 +123,7 @@
       </q-dialog>
       <div v-show="false">
         <patient-view ref="patientViewRef" @refresh="refreshTable()" />
-        <Fee ref="feeRef" @isSettled="isSettled()" />
+        <patient-fee ref="feeRef" @isSettled="isSettled()" />
       </div>
   </div>
 </template>
@@ -132,8 +132,6 @@
 import { ref } from 'vue'
 
 import { useFormat, useFormatter } from 'src/composables/formatter'
-
-import Fee from 'src/components/fee/create.vue'
 
 const {
   fullName,
@@ -229,7 +227,7 @@ const viewPatient = () => {
 const feeRef = ref(null)
 const processPayment = (params) => {
   console.log('process payment')
-  feeRef.value.openFee(params)
+  feeRef.value.openFee(params, 'direct')
 }
 
 defineExpose({

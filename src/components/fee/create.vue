@@ -112,7 +112,7 @@
                     </div>
                   </div>
                   
-                  <q-select class="primary" v-if="value.type === 'select'"
+                  <q-select class="primary" v-if="value.type === 'select' && value.show"
                     use-input
                     hide-selected
                     fill-input
@@ -151,7 +151,7 @@
         </q-card-section>
 
         <q-card-section class="q-pt-none text-left">
-          <div class="row">
+          <div class="row" v-if="!['view'].includes(__mode)">
             <div class="col-xs-12 col-md-12 col-sm-12 text-right">
               <q-btn class="button-theme" style="width: 200px;"
               label="Save" @click="savePayment" />
@@ -189,7 +189,8 @@ const {
 
 const {
   saved,
-  $q
+  $q,
+  _
 } = useCreateUpdate()
 
 const {
@@ -242,6 +243,8 @@ const paymentTypeList = ref([])
 const selectedButton = ref([])
 const insurance = ref('')
 const insuranceList = ref([])
+
+const __mode = ref('create')
 
 import Decimal from 'decimal.js'
 const calculate = () => {
@@ -303,28 +306,7 @@ const addPaymentItem = (params) => {
 //   paymentItem.value.splice(index, 1)
 // }
 
-const isPatient = ref(false)
 const openDialog = () => {
-  console.log('openDialog')
-  service.value = ''
-  clinic.value = ''
-  patientResult.value = ''
-  clear()
-  dialog.value = true
-}
-
-const openPatientAppointmentCreate = (patientId) => {
-  console.log('openDialog')
-  service.value = ''
-  clinic.value = ''
-  patientResult.value = ''
-  clear()
-  form.value.patient_id = patientId
-  isPatient.value = true
-  dialog.value = true
-}
-
-const createAppointment = () => {
   console.log('openDialog')
   service.value = ''
   clinic.value = ''
@@ -450,12 +432,12 @@ const select = (params, index) => {
 
 var selected = ref([
   // { label: 'Status', field: 'status', type: 'select' },
-  { label: 'Appointment', field: 'appointment', model: 'appointment', type: 'select', search: searchAppointment, select, option: [], readonly: false },
-  { label: 'Clinic', field: 'clinic', model: 'clinic', type: 'select', search: searchClinic, select, option: [], readonly: false },
-  { label: 'Service', field: 'service', model: 'service', type: 'select', search: searchService, select, option: [], readonly: false },
-  { label: 'Payment Method', type: 'raw', readonly: false },
-  { label: 'Amount Paid', field: 'paid_amount', type: 'number', readonly: false },
-  { label: 'Total Amount', field: 'total_amount', type: 'number', readonly: false }
+  { label: 'Appointment', field: 'appointment', model: 'appointment', type: 'select', search: searchAppointment, select, option: [], readonly: false, show: true },
+  { label: 'Clinic', field: 'clinic', model: 'clinic', type: 'select', search: searchClinic, select, option: [], readonly: false, show: true },
+  { label: 'Service', field: 'service', model: 'service', type: 'select', search: searchService, select, option: [], readonly: false, show: true },
+  { label: 'Payment Method', type: 'raw', readonly: false, show: true },
+  { label: 'Amount Paid', field: 'paid_amount', type: 'number', readonly: false, show: true },
+  { label: 'Total Amount', field: 'total_amount', type: 'number', readonly: false, show: true }
 ])
 
 const _____search = async (filter, ____url, _____index) => {
@@ -483,12 +465,12 @@ const _____search = async (filter, ____url, _____index) => {
     })
 }
 
-const openFee = (params) => {
+const openFee = (params, mode = 'direct') => {
   console.log('openFee', params)
   // service.value = ''
   // clinic.value = ''
   // patientResult.value = ''
-  // clear()
+  clear()
   paymentItem.value = []
   selectedButton.value = []
   insurance.value = ''
@@ -498,26 +480,72 @@ const openFee = (params) => {
   form.value.appointment = params.appointment
   
   form.value.patient_id = params.patient_id
-  
-  var service = params.service
-  form.value.service_id = service.id
-  form.value.service_name = service.name
+  editable(mode)
+  const direct = ['direct']
+  if (direct.includes(mode)) {
+    var service = params.service
+    form.value.service_id = service.id
+    form.value.service_name = service.name
 
-  var clinic = params.clinic
-  form.value.clinic_id = clinic.id
-  form.value.clinic_name = clinic.name
+    var clinic = params.clinic
+    form.value.clinic_id = clinic.id
+    form.value.clinic_name = clinic.name
 
-  form.value.total_amount = parseFloat(service.amount)
+    form.value.total_amount = parseFloat(service.amount)
 
-  form.value.clinic = format(params.clinic)
-  form.value.service = format(params.service)
+    form.value.clinic = format(params.clinic)
+    form.value.service = format(params.service)
+  }
+  const view = ['view']
+  if (view.includes(mode)) {
+    form.value.service_id = params.service_id
+    form.value.service_name = params.service_name
+
+    form.value.clinic_id = params.clinic_id
+    form.value.clinic_name = params.clinic_name
+
+    form.value.total_amount = parseFloat(params.total_amount)
+
+    form.value.clinic = {
+      label: params.clinic_name,
+      value: params.clinic_id
+    }
+    form.value.service = {
+      label: params.service_name,
+      value: params.service_id
+    }
+
+    if (params.appointment_id) {
+      selected.value[0].show = false
+    }
+
+    // form.value.paid_amount = params.paid_amount.map((v) => {
+    //   v.insurance
+    //   return v
+    // })
+
+    const insuranceFilter = _.chain(params.payment_item)
+      .filter(p => p.payment_type_id === 2)
+      .map(p => ({
+        label: p.insurance_name,
+        value: p.insurance_id
+      }))
+      .value()
+
+    insurance.value = insuranceFilter.length ? insuranceFilter[0] : null
+    paymentItem.value = params.payment_item
+    calculate()
+
+    selectedButton.value = params.payment_item.map((v) => v.payment_type_id)
+  }
+  __mode.value = mode
   console.log('form', form.value)
-  editable('direct')
   dialog.value = true
 }
 
 const editable = (params) => {
   if (params === 'direct') {
+    selected.value[0].show = true
     selected.value[0].readonly = true
     selected.value[1].readonly = true
     selected.value[2].readonly = true
@@ -528,6 +556,20 @@ const editable = (params) => {
     selected.value[2].readonly = true
     selected.value[4].readonly = true
   }
+  if (params === 'indirect') {
+    selected.value[0].show = false
+    selected.value[0].readonly = true
+    selected.value[1].readonly = false
+    selected.value[2].readonly = false
+    selected.value[4].readonly = true
+  }
+  if (params === 'view') {
+    selected.value[0].readonly = true
+    selected.value[1].readonly = true
+    selected.value[2].readonly = true
+    selected.value[3].readonly = true
+    selected.value[4].readonly = true
+  }
 }
 
 onMounted(() => {
@@ -536,8 +578,6 @@ onMounted(() => {
 
 defineExpose({
   openDialog,
-  createAppointment,
-  openPatientAppointmentCreate,
   openFee
 })
 

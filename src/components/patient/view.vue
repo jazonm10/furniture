@@ -178,7 +178,7 @@
               </q-tab-panel>
 
               <q-tab-panel name="fees">
-                <Fee ref="fee" @refresh="refreshGuardianInformation" />
+                <Fee ref="fee" @refresh="refreshGuardianInformation"  :patientId="form.id" />
               </q-tab-panel>
             </q-tab-panels>
           </q-card>

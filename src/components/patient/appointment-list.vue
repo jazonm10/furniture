@@ -125,6 +125,7 @@
       </q-card>
     </q-dialog>
     <div v-show="false">
+      <appointment-view ref="appointmentViewRef" />
       <appointment-create ref="createAppointmentRef" @refresh="refresh"/>
     </div>
   </div>
@@ -274,6 +275,11 @@ const columns = ref([
 ])
 
 const createAppointmentRef = ref(null)
+const appointmentViewRef = ref(null)
+const viewAppointment = (params) => {
+  console.log('view apppointment', params)
+  appointmentViewRef.value.viewAppointment(params)
+}
 
 const action = (params) => {
   console.log('action', params.action)
@@ -282,8 +288,7 @@ const action = (params) => {
   if (params.action === 'create') {
     createAppointmentRef.value.openPatientAppointmentCreate(patientId)
   } else if (params.action === 'view') {
-    form.value = params.data
-    dialog.value = true
+    viewAppointment(params.data)
   }
 }
 

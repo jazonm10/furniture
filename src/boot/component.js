@@ -16,7 +16,8 @@ export default defineBoot(async ({ app }) => {
     WebCam: () => import('src/components/web-cam/index.vue'),
     Setting: () => import('src/components/setting/index.vue'),
     FileUpload: () => import('src/components/file-upload/index.vue'),
-    SummaryBox: () => import('src/components/dashboard/summary-box.vue')
+    SummaryBox: () => import('src/components/dashboard/summary-box.vue'),
+    PatientFee: () => import('src/components/fee/create.vue')
   }
 
   const chart = {

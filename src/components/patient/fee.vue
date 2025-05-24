@@ -61,6 +61,9 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <div v-show="false">
+      <patient-fee ref="feeRef" />
+    </div>
   </div>
 </template>
 
@@ -74,8 +77,6 @@ import { useCreateUpdate } from 'src/composables/create-update'
 import { useTheme } from 'src/composables/themes'
 
 import { useMedicalCertificate } from 'src/components/patient/form/medical-certificate'
-
-import { useFormatter } from 'src/composables/formatter'
 
 const {
   patientId
@@ -108,13 +109,6 @@ const {
   clearError
 } = useFunction('patient-medical-certificate')
 
-const {
-  patientName,
-  patientGender,
-  patientBirthdate,
-  getFormattedAge
-} = useFormatter('patient')
-
 const rows = ref([])
 
 model.value = {
@@ -127,8 +121,8 @@ model.value = {
 form.value = {
   id: null,
   patient_id: null,
-  diagnosis: '',
-  remarks: ''
+  appointment: null,
+  appointment_name: ''
 }
 
 const mode = ref('create')
@@ -140,16 +134,10 @@ const list = async (id) => {
   search({
     patient_id: id,
     per_row: 100
-  }, 'patient-medical-certificate')
+  }, 'payment')
     .then((r) => {
-      rows.value = r.map((v) => {
-        var patient = v.patient
-        v.full_name = patientName(patient).full_name
-        v.avatar = patientGender(patient).avatar
-        v.format_age = getFormattedAge(patient.date_of_birth).toString()
-        v.format_date_of_birth = patientBirthdate(patient).format_date_of_birth
-        v.gender = patient.gender
-        v.address = patient.address
+      console.log('payment', r)
+      rows.value = r.data.map((v) => {
         v.format_created_at = moment(v.created_at).format('MM-DD-YYYY')
         v.button_mode = 2
         var button = []
@@ -158,12 +146,6 @@ const list = async (id) => {
           icon: 'visibility',
           color: 'primary',
           action: 'view'
-        })
-        button.push({
-          label: 'Print',
-          icon: 'print',
-          color: 'primary',
-          action: 'print'
         })
         v.button = button
         return v
@@ -197,28 +179,31 @@ const createMedicalCertificate = async () => {
 }
 
 const columns = ref([
+  { name: 'service_name', label: 'Service', field: 'service_name', align: 'left' },
+  { name: 'clinic_name', label: 'Clinic', field: 'clinic_name', align: 'left' },
+  { name: 'paid_amount', label: 'Paid Amount', field: 'paid_amount', align: 'center' },
+  { name: 'total_amount', label: 'Total Amount', field: 'total_amount', align: 'center' },
   { name: 'format_created_at', label: 'Date Created', field: 'format_created_at', align: 'left' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])
 
+const feeRef = ref(null)
+const processPayment = (params, mode) => {
+  console.log('process payment')
+  feeRef.value.openFee(params, mode)
+}
+
 const action = (params) => {
-  console.log('action', params.action)
+  console.log('action', params)
   clear()
   mode.value = params.action
   if (params.action === 'create') {
-    dialog.value = true
+    processPayment(form.value, 'indirect')
   } else if (params.action === 'view') {
-    viewMedicalCertificate(params.data)
+    processPayment(params.data, 'view')
   } else if (params.action === 'print') {
     medicalCertificate(params.data)
   }
-}
-
-const viewMedicalCertificate = (params) => {
-  form.value.id = params.id
-  form.value.diagnosis = params.diagnosis
-  form.value.remarks = params.remarks
-  dialog.value = true
 }
 
 onMounted(() => {
