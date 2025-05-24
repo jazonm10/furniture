@@ -36,7 +36,8 @@ export default defineConfig((ctx) => {
       'themes',
       'env-loader',
       'setting',
-      'device'
+      'device',
+      'permission'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css

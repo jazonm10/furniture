@@ -40,7 +40,7 @@
                       <q-btn class="button-theme full-width" icon="add" label="Payment" @click="addPaymentItem" />
                     </div> -->
                     <div>
-                      <div>{{ selectedButton }}</div>
+                      <!-- <div>{{ selectedButton }}</div> -->
                       <div class="row no-wrap scroll-x q-pa-sm">
                         <q-btn style="height: 80px; min-width: 100px;"
                           v-for="(button, _index) in paymentTypeList"
@@ -55,7 +55,7 @@
                       </div>
                       <div class="row" v-for="(item, __index) in paymentItem" :key="__index">
                         <div class="col-12" style="padding-top: 4px;" v-if="[1].includes(item.payment_type_id)">
-                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Cash" :class="error.amount ? 'error-border' : ''" />
+                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Cash" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
                         </div>
                         <div class="col-12" style="padding-top: 4px;" v-if="[2].includes(item.payment_type_id)">
                           <div class="row">
@@ -94,7 +94,7 @@
                               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" label="Reference Number" />
                             </div>
                             <div class="col-4">
-                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" />
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
                             </div>
                           </div>
                         </div>
@@ -104,7 +104,7 @@
                               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" :label="'Reference Number (' + item.payment_type_name + ')'" />
                             </div>
                             <div class="col-6">
-                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" />
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
                             </div>
                           </div>
                         </div>
@@ -154,7 +154,7 @@
           <div class="row">
             <div class="col-xs-12 col-md-12 col-sm-12 text-right">
               <q-btn class="button-theme" style="width: 200px;"
-              label="Save" @click="saveAppointment" />
+              label="Save" @click="savePayment" />
             </div>
           </div>
         </q-card-section>
@@ -171,10 +171,11 @@ import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 import { useSearch } from 'src/composables/search'
 import { useFormatter } from 'src/composables/formatter'
+import { useCreateUpdate } from 'src/composables/create-update'
 
 import { ref, onMounted } from 'vue'
 
-const emit = defineEmits(['refresh'])
+const emit = defineEmits(['refresh', 'isSettled'])
 
 const {
   model,
@@ -183,9 +184,13 @@ const {
   dialog,
   error,
   clear,
-  clearError,
-  save
+  clearError
 } = useFunction('appointment')
+
+const {
+  saved,
+  $q
+} = useCreateUpdate()
 
 const {
   dark
@@ -237,6 +242,21 @@ const paymentTypeList = ref([])
 const selectedButton = ref([])
 const insurance = ref('')
 const insuranceList = ref([])
+
+import Decimal from 'decimal.js'
+const calculate = () => {
+  // form.value.paid_amount = paymentItem.value.reduce((sum, p) => {
+  //   const val = parseFloat(p.amount)
+  //   return isNaN(val) ? sum : sum + val
+  // }, 0)
+
+  const total = paymentItem.value.reduce((sum, p) => {
+    const val = new Decimal(p.amount || 0)
+    return val.isNaN() ? sum : sum.plus(val)
+  }, new Decimal(0))
+
+  form.value.paid_amount = total.toFixed(2)
+}
 
 const searchInsurance = debounce((val, update) => {
   update(() => {
@@ -313,11 +333,49 @@ const createAppointment = () => {
   dialog.value = true
 }
 
-const saveAppointment = () => {
-  save()
-    .then(() => {
-      emit('refresh')
-    })
+const savePayment = async () => {
+  const hasInvalidAmount = paymentItem.value.some(p => {
+    return !p.amount && p.amount !== 0
+  })
+  if (hasInvalidAmount) {
+    $q.notify({
+      color: 'negative',
+      message: 'Please enter amount paid for each payment type.',
+      icon: 'warning',
+      position: 'bottom'
+    });
+    return
+  } else {
+    const b = {}
+    b.patient_id = form.value.patient_id
+    b.payment_status_id = 2
+    b.payment_item = paymentItem.value
+    b.appointment_id = form.value.appointment_id
+    b.clinic_id = form.value.clinic_id
+    b.clinic_name = form.value.clinic_name
+    b.service_id = form.value.service_id
+    b.service_name = form.value.service_name
+    b.paid_amount = form.value.paid_amount
+    b.total_amount = form.value.total_amount
+    console.log('create', b)
+    saved(b, 'payment')
+      .then((res) => {
+        console.log('res', res.status)
+        if (res.status === 201) {
+          console.log('res', res.data)
+          clear()
+          emit('isSettled')
+          dialog.value = false
+          $q.notify({
+            color: 'positive',
+            message: 'Successfully saved.',
+            icon: 'check',
+            position: 'top'
+          });
+          $q.loading.hide()
+        }
+      })
+  }
 }
 
 const selectedPatient = (params) => {
@@ -431,7 +489,11 @@ const openFee = (params) => {
   // clinic.value = ''
   // patientResult.value = ''
   // clear()
-  
+  paymentItem.value = []
+  selectedButton.value = []
+  insurance.value = ''
+  insuranceList.value = []
+
   form.value.appointment_id = params.appointment_id
   form.value.appointment = params.appointment
   

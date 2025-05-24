@@ -83,8 +83,8 @@ const {
 } = useCreateUpdate()
 
 const login = ref({
-  email: 'super_admin@btcpower.com',
-  password: 'password'
+  email: '',
+  password: ''
 })
 
 let error = ref({})

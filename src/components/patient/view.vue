@@ -36,9 +36,11 @@
               narrow-indicator
             >
               <q-tab name="patient" label="Patient Profile" />
-              <q-tab name="medical_record" label="Medical Records" />
+              <q-tab name="medical_record" label="Medical Records" v-if="$q.has_permission('menu patient medical record')" />
               <q-tab name="appointment" label="Appointment" />
-              <q-tab name="form" label="Form" />
+              <q-tab name="form" label="Form" v-if="$q.has_permission([
+                'menu medical certificate', 'menu prescription', 'menu laboratory request'
+              ])" />
               <q-tab name="fees" label="Fees" />
             </q-tabs>
 
@@ -161,7 +163,7 @@
                 </div>
               </q-tab-panel>
 
-              <q-tab-panel name="medical_record">
+              <q-tab-panel name="medical_record" v-if="$q.has_permission('menu patient medical record')">
                 <MedicalRecord ref="medicalRecordRef" :patientId="form.id"  />
               </q-tab-panel>
 
@@ -169,7 +171,9 @@
                 <Apppointment ref="appointmentRef" :patientId="form.id"  />
               </q-tab-panel>
 
-              <q-tab-panel name="form">
+              <q-tab-panel name="form" v-if="$q.has_permission([
+                  'menu medical certificate', 'menu prescription', 'menu laboratory request'
+                ])">
                 <FormList ref="formList" @refresh="refreshGuardianInformation" :patientId="form.id" />
               </q-tab-panel>
 

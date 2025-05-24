@@ -6,6 +6,15 @@ export default {
     p.user = ['menu user', 'create user', 'edit user', 'view user', 'manage user password', 'manage user permission']
     p.appointment = ['menu appointment', 'create appointment', 'edit appointment', 'view appointment']
     p.patient = ['menu patient', 'create patient', 'edit patient', 'view patient']
+    p.patient_medical_record = ['menu patient medical record', 'create patient medical record', 'edit patient medical record', 'view patient medical record']
+    p.patient_notes = ['menu patient notes', 'create patient notes', 'edit patient notes', 'view patient notes']
+    p.fee = ['menu fee', 'create fee', 'edit fee', 'view fee']
+    p.patient_fee = ['menu patient fee', 'create patient fee', 'edit patient fee', 'view patient fee']
+    p.insurance = ['menu insurance', 'create insurance', 'edit insurance', 'view insurance']
+    p.medical_certificate = ['menu medical certificate', 'create medical certificate', 'edit medical certificate', 'view medical certificate']
+    p.prescription = ['menu prescription', 'create prescription', 'edit prescription', 'view prescription']
+    p.laboratory_request = ['menu laboratory request', 'create laboratory request', 'edit laboratory request', 'view laboratory request']
+    p.payment_type = ['menu payment type', 'create payment type', 'edit payment type', 'view payment type']
     p.service = ['menu service', 'create service', 'edit service', 'view service']
     p.setting = ['menu setting', 'create setting', 'edit setting', 'view setting']
     return p
@@ -17,6 +26,13 @@ export default {
     d.Appointment = this.has_permission(p.appointment, permission, b)
     d.Service = this.has_permission(p.service, permission, b)
     d.Patient = this.has_permission(p.patient, permission, b)
+    d['Patient Medical Record'] = this.has_permission(p.patient_medical_record, permission, b)
+    d['Patient Notes'] = this.has_permission(p.patient_notes, permission, b)
+    d['Patient Fee'] = this.has_permission(p.patient_fee, permission, b)
+    d.Insurance = this.has_permission(p.insurance, permission, b)
+    d['Medical Certificate'] = this.has_permission(p.medical_certificate, permission, b)
+    d.Prescription = this.has_permission(p.prescription, permission, b)
+    d['Laboratory Request'] = this.has_permission(p.laboratory_request, permission, b)
     d.Setting = this.has_permission(p.setting, permission, b)
 
     var format = {}

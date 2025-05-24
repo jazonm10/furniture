@@ -11,9 +11,9 @@
           narrow-indicator
           inline-label
         >
-          <q-tab name="prescription" label="Prescription" />
-          <q-tab name="medical_certificate" label="Medical Certificate" />
-          <q-tab name="laboratory_request" label="Laboratory Request" />
+          <q-tab name="prescription" label="Prescription" v-if="$q.has_permission('menu prescription')" />
+          <q-tab name="medical_certificate" label="Medical Certificate" v-if="$q.has_permission('menu medical certificate')" />
+          <q-tab name="laboratory_request" label="Laboratory Request" v-if="$q.has_permission('menu laboratory request')" />
         </q-tabs>
 
         <q-separator />

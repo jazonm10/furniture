@@ -130,7 +130,7 @@
                 </q-item-label>
               </q-item-section>
               <q-item-section avatar side>
-                <q-btn flat class="button-theme" icon="description" @click="action('view_notes', props.row)" />
+                <q-btn v-if="$q.has_permission('menu patient notes')" flat class="button-theme" icon="description" @click="action('view_notes', props.row)" />
               </q-item-section>
             </q-item>
             <q-separator />

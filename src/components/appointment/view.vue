@@ -123,7 +123,7 @@
       </q-dialog>
       <div v-show="false">
         <patient-view ref="patientViewRef" @refresh="refreshTable()" />
-        <Fee ref="feeRef" @refresh="refreshTable()" />
+        <Fee ref="feeRef" @isSettled="isSettled()" />
       </div>
   </div>
 </template>
@@ -169,6 +169,10 @@ const form = ref({
   clinic: {},
   appointment: {}
 })
+
+const isSettled = () => {
+  form.value.is_settled = 1
+}
 
 const selectPatient = ref({})
 

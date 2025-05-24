@@ -17,9 +17,11 @@ export const useAuthStore = defineStore('auth', {
       theme_component_header: null,
       theme_component_header_text: null,
       is_dark: false
-    }
+    },
+    permissions: []
   }),
   getters: {
+    permissionName: (state) => state.permissions.map(p => p.name),
     getToken (state) {
       return state.token
     },
@@ -42,6 +44,7 @@ export const useAuthStore = defineStore('auth', {
       console.log('user', data)
       this.user = data
       this.permission = data.permissions
+      this.permissions = data.permissions
       data.settings.is_dark = data.settings.is_dark === 1
       this.settings = data.settings
     },
@@ -53,6 +56,7 @@ export const useAuthStore = defineStore('auth', {
       this.user = ''
       this.token = ''
       this.permission = []
+      this.permissions = []
       this.settings = {
         theme_header: null,
         theme_header_text: null,
