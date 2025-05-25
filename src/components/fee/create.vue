@@ -324,7 +324,7 @@ const savePayment = async () => {
       color: 'negative',
       message: 'Please enter amount paid for each payment type.',
       icon: 'warning',
-      position: 'bottom'
+      position: 'bottom-left'
     });
     return
   } else {
@@ -352,7 +352,7 @@ const savePayment = async () => {
             color: 'positive',
             message: 'Successfully saved.',
             icon: 'check',
-            position: 'top'
+            position: 'bottom-left'
           });
           $q.loading.hide()
         }
@@ -427,6 +427,11 @@ const select = (params, index) => {
   } else {
     form.value[index + '_id'] = params.value
     form.value[index + '_name'] = params.label
+    const accept = ['service']
+    if (accept) {
+      form.value.total_amount = parseFloat(params.amount).toFixed(2)
+      calculate()
+    }
   }
 }
 
@@ -514,11 +519,8 @@ const openFee = (params, mode = 'direct') => {
       label: params.service_name,
       value: params.service_id
     }
-
-    if (params.appointment_id) {
-      selected.value[0].show = false
-    }
-
+    
+    selected.value[0].show = false
     // form.value.paid_amount = params.paid_amount.map((v) => {
     //   v.insurance
     //   return v

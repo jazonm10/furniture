@@ -27,6 +27,8 @@ export default {
   create (data) {
     const formData = new FormData()
     formData.append('file', data.file)
+    formData.append('clinic_id', data.clinic_id)
+    formData.append('user_type', data.user_type)
     formData.append('name', data.name)
     formData.append('email', data.email)
     formData.append('password', data.password)
@@ -49,6 +51,8 @@ export default {
   update (data, id) {
     const formData = new FormData()
     formData.append('file', data.file)
+    formData.append('clinic_id', data.clinic_id)
+    formData.append('user_type', data.user_type)
     formData.append('first_name', data.first_name)
     formData.append('middle_name', data.middle_name)
     formData.append('last_name', data.last_name)

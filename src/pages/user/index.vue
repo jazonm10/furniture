@@ -35,6 +35,9 @@
         <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
+            <div class="col-12">
+              <pre>{{ form }}</pre>
+            </div>
             <div class="col-md-4 col-sm-12 col-xs-12">
               <div class="row">
                 <div class="col-12 flex flex-center">
@@ -61,10 +64,10 @@
             </div>
             <div class="col-md-8 col-sm-12 col-xs-12">
               <div class="col-12" style="padding: 3px;">
-                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
+                <q-input :readonly="!editProfile" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email" label="Email" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')" />
               </div>
               <div class="col-12" style="padding: 3px;">
-                <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.name" label="Username" :class="error.name ? 'error-border' : ''" @update:model-value="clearError('name')" />
+                <q-input :readonly="!editProfile" outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.name" label="Username" :class="error.name ? 'error-border' : ''" @update:model-value="clearError('name')" />
               </div>
               <div class="col-12">
                 <div class="row">
@@ -113,6 +116,20 @@
               <div class="col-12" style="padding: 3px;">
                 <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.present_address" label="Present Address" :class="error.present_address ? 'error-border' : ''" @update:model-value="clearError('present_address')" />
               </div>
+              <div class="col-12" style="padding: 3px;">
+                <q-select v-model="accessType"
+                outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                :options="accessTypeList"
+                @update:model-value="selectAccessType(accessType)"
+                label="User Type"  :readonly="!editProfile" />
+              </div>
+              <div class="col-12" style="padding: 3px;">
+                <q-select v-model="clinic"
+                outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                :options="clinicList"
+                @update:model-value="selectClinic(clinic)"
+                label="Clinic" />
+              </div>
             </div>
           </div>
         </q-card-section>
@@ -155,6 +172,7 @@ import { useAuthStore } from 'src/stores/auth'
 const authStore = useAuthStore()
 
 import { useTheme } from 'src/composables/themes'
+import { _ } from 'core-js'
 
 export default {
   name: 'userPage',
@@ -167,6 +185,8 @@ export default {
     }
   },
   created () {
+    this.getClinic()
+    this.getAcessType()
   },
   data () {
     return {
@@ -177,6 +197,9 @@ export default {
         columns: API.columns
       },
       form: {
+        clinic_id: '',
+        user_type: 'secretary',
+        user_type_label: 'Secretary',
         email: '',
         name: '',
         first_name: '',
@@ -202,7 +225,16 @@ export default {
       error: {},
       file: null,
       pictureType: '',
-      url: ''
+      url: '',
+      clinicId: null,
+      accessType: {
+        value: 'secretary',
+        label: 'secretary'
+      },
+      accessTypeList: [],
+      clinic: '',
+      clinicList: [],
+      editProfile: true
     }
   },
   methods: {
@@ -233,11 +265,13 @@ export default {
     action (a) {
       console.log('branch action', a)
       this.mode = a.action
+      this.editProfile = true
       if (a.action === 'create') {
         this.clear()
         this.dialog = true
       } else if (a.action === 'edit') {
         this.clear()
+        this.editProfile = false
         this.view(a.data)
       } else if (a.action === 'manage_permission') {
         this.$refs.permissions.show(a.data)
@@ -248,6 +282,7 @@ export default {
     view (params) {
       var profile = params.profile
       this.form.email = params.email
+      this.form.name = params.name
       if (profile) {
         this.form.first_name = profile.first_name
         this.form.middle_name = profile.middle_name
@@ -258,6 +293,15 @@ export default {
         this.form.contact_number = profile.contact_number
         this.form.permanent_address = profile.permanent_address
         this.form.present_address = profile.present_address
+      }
+      if (!_.isEmpty(params.roles)) {
+        this.viewRole(params.roles[0])
+      }
+      if (!_.isEmpty(params.clinic)) {
+        this.clinic = {
+          value: params.clinic.id,
+          label: params.clinic.name
+        }
       }
       this.form.id = params.id
       this.url = params.format_url.url
@@ -271,6 +315,26 @@ export default {
       } else if (m === 'edit') {
         this.update()
       }
+    },
+    viewRole (r) {
+      this.accessType = {
+        value: r.id,
+        label: r.name
+      }
+    },
+    async getAcessType () {
+      this.accessTypeList = await API.role()
+    },
+    selectAccessType (d) {
+      console.log('select access type', d)
+      this.form.user_type = d.value
+      this.form.user_type_label = d.label
+    },
+    async getClinic () {
+      this.clinicList = await API.getClinic()
+    },
+    async selectClinic (d) {
+      this.form.clinic_id = d.value
     },
     async save () {
       this.loading = true
@@ -301,6 +365,7 @@ export default {
         })
     },
     async update () {
+      console.log('----> update')
       this.loading = true
       var d = this.form
       d.file = this.file
@@ -324,6 +389,9 @@ export default {
     },
     clear () {
       this.form = {
+        clinic_id: '',
+        user_type: 'secretary',
+        user_type_label: 'secretary',
         email: '',
         name: '',
         first_name: '',
@@ -336,10 +404,16 @@ export default {
         permanent_address: 'Cebu City',
         present_address: 'Cebu City'
       }
+      this.accessType = {
+        value: 'secretary',
+        label: 'secretary'
+      }
+      this.clinic = ''
       this.url = ''
       this.error = {}
       this.file = null
       this.pictureType = ''
+      this.clinicId = null
     },
     clearError (index = '') {
       if (index) {

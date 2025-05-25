@@ -18,7 +18,8 @@ export const useAuthStore = defineStore('auth', {
       theme_component_header_text: null,
       is_dark: false
     },
-    permissions: []
+    permissions: [],
+    clinic: null
   }),
   getters: {
     permissionName: (state) => state.permissions.map(p => p.name),
@@ -33,9 +34,15 @@ export const useAuthStore = defineStore('auth', {
     },
     getIsDark () {
       return this.settings.is_dark
+    },
+    getClinic (state) {
+      return state.clinic
     }
   },
   actions: {
+    setClinic (data) {
+      this.clinic = data.clinic_id
+    },
     setToken (data) {
       console.log('token', data)
       this.token = data

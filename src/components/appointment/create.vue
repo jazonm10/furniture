@@ -91,7 +91,7 @@
                   </div>
                 </div>
                 <div class="col-md-12 col-sm-12 col-xs-12 q-pa-xs">
-                  <q-select class="primary"
+                  <q-select class="primary" v-if="!defaultClinidId"
                     use-input
                     hide-selected
                     fill-input
@@ -158,11 +158,19 @@ import { useTheme } from 'src/composables/themes'
 import { useSearch } from 'src/composables/search'
 // import { useFormatter } from 'src/composables/formatter'
 
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 
 import { date } from 'quasar'
 
 const emit = defineEmits(['refresh'])
+
+import { useAuthStore } from 'src/stores/auth'
+const authStore = useAuthStore()
+
+const defaultClinidId = computed(() => {
+  return authStore.clinic
+})
+
 // const {
 //   search
 // } = useSearch()
@@ -201,7 +209,7 @@ model.value = {
   appointment_type_id: 2,
   appointment_status_id: 1,
   remarks: '',
-  clinic_id: ''
+  clinic_id: defaultClinidId.value ? defaultClinidId.value : ''
 }
 
 form.value = {
@@ -211,7 +219,7 @@ form.value = {
   appointment_type_id: 2,
   appointment_status_id: 1,
   remarks: '',
-  clinic_id: ''
+  clinic_id: defaultClinidId.value ? defaultClinidId.value : ''
 }
 
 const disablePastDates = (dateString) => {

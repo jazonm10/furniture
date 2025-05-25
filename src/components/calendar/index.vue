@@ -31,7 +31,7 @@
             {{ monthDay }}
           </div>
           <div class="col-6 q-pt-xs">
-            <q-select class="bg-white"
+            <q-select v-if="!defaultClinidId" class="bg-white"
               use-input dense
               hide-selected
               fill-input
@@ -137,6 +137,8 @@
 <script setup>
 import _ from 'lodash'
 
+import { computed } from 'vue'
+
 import {
   today
 } from '@quasar/quasar-ui-qcalendar'
@@ -144,6 +146,13 @@ import '@quasar/quasar-ui-qcalendar/index.css'
 
 import { useFormatter } from 'src/composables/formatter'
 import { useSearch } from 'src/composables/search'
+
+import { useAuthStore } from 'src/stores/auth'
+const authStore = useAuthStore()
+
+const defaultClinidId = computed(() => {
+  return authStore.clinic
+})
 
 const {
   search,
@@ -187,7 +196,7 @@ const appointmentMonth = async (appointmentDate) => {
 const appointmentToday = async () => {
   search({
     today: moment().format('YYYY-MM-DD'),
-    clinic_id: clinicId.value
+    clinic_id: defaultClinidId.value ? defaultClinidId.value : clinicId.value
   }, 'appointment')
     .then((r) => {
       console.log('appointmentToday', r)
@@ -279,7 +288,7 @@ function onChange(data) {
       start: moment(data.start).format('YYYY-MM-DD'),
       end: moment(data.end).format('YYYY-MM-DD')
     },
-    clinic_id: clinicId.value
+    clinic_id: defaultClinidId.value ? defaultClinidId.value : clinicId.value
   })
   filterDate.value = data
 }
@@ -309,7 +318,7 @@ const refresh = () => {
       start: moment(filterDate.value.start).format('YYYY-MM-DD'),
       end: moment(filterDate.value.end).format('YYYY-MM-DD')
     },
-    clinic_id: clinicId.value
+    clinic_id: defaultClinidId.value ? defaultClinidId.value : clinicId.value
   })
   appointmentToday()
 }

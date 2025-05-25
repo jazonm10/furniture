@@ -62,7 +62,7 @@
       </q-card>
     </q-dialog>
     <div v-show="false">
-      <patient-fee ref="feeRef" />
+      <patient-fee ref="feeRef" @isSettled="refresh" />
     </div>
   </div>
 </template>
@@ -139,6 +139,7 @@ const list = async (id) => {
       console.log('payment', r)
       rows.value = r.data.map((v) => {
         v.format_created_at = moment(v.created_at).format('MM-DD-YYYY')
+        v.is_appointment = v.appointment_id ? 'Yes' : 'No'
         v.button_mode = 2
         var button = []
         button.push({
@@ -183,6 +184,7 @@ const columns = ref([
   { name: 'clinic_name', label: 'Clinic', field: 'clinic_name', align: 'left' },
   { name: 'paid_amount', label: 'Paid Amount', field: 'paid_amount', align: 'center' },
   { name: 'total_amount', label: 'Total Amount', field: 'total_amount', align: 'center' },
+  { name: 'is_appointment', label: 'Appointment', field: 'is_appointment', align: 'center' },
   { name: 'format_created_at', label: 'Date Created', field: 'format_created_at', align: 'left' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ])

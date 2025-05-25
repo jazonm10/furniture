@@ -4,12 +4,15 @@ import Helper from 'src/helper'
 
 import config from 'src/services/config'
 var url = config.domain + '/drive/profile/'
+
+import ___API from 'src/services/api'
 export default {
   columns: [
     { name: 'email', label: 'Email', field: 'email', align: 'left' },
     { name: 'full_name', label: 'Name', field: 'full_name', align: 'left' },
     { name: 'address', label: 'Address', field: 'address', align: 'left' },
-    { name: 'conctact', label: 'Conctact', field: 'conctact', align: 'left' },
+    { name: 'contact', label: 'Contact', field: 'contact', align: 'left' },
+    { name: 'clinic_name', label: 'Clinic', field: 'clinic_name', align: 'center' },
     // { name: 'status', label: 'Status', field: 'status', align: 'center' },
     { name: 'action', label: 'Action', field: 'action', align: 'center' }
   ],
@@ -36,6 +39,7 @@ export default {
     var temp = []
     _.each(res.data, (v) => {
       var profile = v.profile
+      v.clinic_name = v.clinic ? v.clinic.name : 'NOT ASSIGNED'
       if (profile) {
         v.first_name = profile.first_name
         v.middle_name = profile.middle_name
@@ -126,11 +130,26 @@ export default {
     _.each(r.data, (v) => {
       temp.push({
         label: v.name,
-        value: v.id,
+        value: v.name,
         data: v
       })
     })
     return temp
+  },
+  async getClinic (filter) {
+    return ___API.get({
+      per_row: 999,
+      filter
+    }, 'clinic')
+      .then((res) => {
+        console.log('clinic list', res.data.data)
+        const data = res.data.data
+        return data.map((v) => {
+          v.label = v.name
+          v.value = v.id
+          return v
+        })
+      })
   },
   async updatePermission (data, id) {
     return API.updatePermission(data, id)

@@ -91,7 +91,8 @@ let error = ref({})
 
 const {
   setToken,
-  setUser
+  setUser,
+  setClinic
 } = useAuthStore()
 
 const authentication = () => {
@@ -99,6 +100,7 @@ const authentication = () => {
     .then((res) => {
       setToken(res.data.token)
       setUser(formatUser(res.data.user))
+      setClinic(res.data.user)
       router.replace('/dashboard')
       _____message('success')
       $q.loading.hide()

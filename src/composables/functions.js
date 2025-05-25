@@ -172,6 +172,9 @@ export function useFunction(SERVICES) {
   }
 
   const save = async (isTableRefresh = true) => {
+    $q.loading.show({
+      message: 'Please wait, saving ....'
+    })
     return saved(form.value)
       .then((res) => {
         console.log(res)
@@ -183,6 +186,7 @@ export function useFunction(SERVICES) {
         }
         clear()
         dialog.value = false
+        $q.loading.hide()
         $q.notify({
           type: 'positive',
           message: 'Successfully saved',
@@ -191,6 +195,7 @@ export function useFunction(SERVICES) {
         return res
       })
       .catch((err) => {
+        $q.loading.hide()
         if (err.response.status === 422) {
           error.value = err.response.data.errors
           loading.value = false
