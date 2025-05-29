@@ -283,10 +283,10 @@ const savePatient = async () => {
       console.log('res', res.status)
       if (res.status === 201) {
         emit('refresh')
-        setTimeout(() => {
-          loading.value = false
-        }, 1000)
       }
+      setTimeout(() => {
+        loading.value = false
+      }, 1000)
     })
     .catch((err) => {
       console.log('err', err)
