@@ -273,6 +273,7 @@ export function useFunction(SERVICES) {
         return res
       })
       .catch((err) => {
+        $q.loading.hide()
         if (err.response.status === 422) {
           error.value = err.response.data.errors
           loading.value = false
