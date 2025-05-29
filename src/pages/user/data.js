@@ -2,8 +2,8 @@ import API from 'src/services/user'
 import _ from 'lodash'
 import Helper from 'src/helper'
 
-import config from 'src/services/config'
-var url = config.domain + '/drive/profile/'
+// import config from 'src/services/config'
+// var url = config.domain + '/drive/profile/'
 
 import ___API from 'src/services/api'
 export default {
@@ -59,7 +59,7 @@ export default {
         if (!_.isEmpty(profile.media)) {
           var m = profile.media[0]
           v.format_url = {
-            url: url + m.id + '/' + m.file_name,
+            url: m.original_url,
             id: profile.id,
             file_id: m.id,
             data: m

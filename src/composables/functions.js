@@ -71,21 +71,46 @@ export function useFunction(SERVICES) {
   const tableDataCustom = ref({})
 
   const tableDataCustomFormat = (params) => {
-    const formatName = (indexes, params) => {
-      var temp = ''
-      _.each(indexes, (value, index) => {
-        if (index === indexes.length - 1) {
-          temp += params[value]
-        } else {
-          temp += params[value] + ' '
-        }
-      })
-      return temp
+    const formatName = (data, index) => {
+
+      const [lastKey, firstKey, middleKey] = index
+
+      const lastName = data[lastKey]?.trim?.()
+      const firstName = data[firstKey]?.trim?.()
+      const middleName = data[middleKey]?.trim?.()
+
+      const nameParts = []
+
+      if (lastName) nameParts.push(lastName)
+
+      if (firstName || middleName) {
+        const firstMiddle = [firstName, middleName].filter(Boolean).join(' ')
+        nameParts.push(firstMiddle)
+      }
+
+      return nameParts.join(', ')
     }
+    // const formatName = (indexes, params) => {
+    //   var temp = ''
+    //   _.each(indexes, (value, index) => {
+    //     if (index === indexes.length - 1) {
+    //       temp += params[value]
+    //     } else {
+    //       if (index === 0) {
+    //         temp += params[value] + ', '
+    //       } else {
+    //         if (params[value] && params[value] !== '') {
+    //           temp += params[value] + ' '
+    //         }
+    //       }
+    //     }
+    //   })
+    //   return temp
+    // }
     _.each(tableDataCustom.value, (value, index) => {
       if (index === 'format_name') {
         if (value.is) {
-          params[value.name] = formatName(value.index, params)
+          params[value.name] = formatName(params, value.index)
         }
       }
       if (index === 'format_date') {
@@ -223,6 +248,9 @@ export function useFunction(SERVICES) {
         formData.append(index, value)
       }
     })
+    $q.loading.show({
+      message: 'Please wait, saving ....'
+    })
     return savedWithFile(formData, form.value.id)
       .then((res) => {
         console.log(res)
@@ -241,6 +269,7 @@ export function useFunction(SERVICES) {
           message: 'Successfully saved',
           position: 'bottom-left'
         })
+        $q.loading.hide()
         return res
       })
       .catch((err) => {

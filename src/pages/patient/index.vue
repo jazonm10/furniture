@@ -198,8 +198,9 @@ tableDataCustom.value = {
     is: true,
     name: 'full_name',
     index: [
+      'last_name',
       'first_name',
-      'last_name'
+      'middle_name'
     ]
   },
   format_date: {

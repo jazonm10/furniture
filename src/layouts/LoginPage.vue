@@ -92,7 +92,8 @@ let error = ref({})
 const {
   setToken,
   setUser,
-  setClinic
+  setClinic,
+  setClinicDetails
 } = useAuthStore()
 
 const authentication = () => {
@@ -101,6 +102,7 @@ const authentication = () => {
       setToken(res.data.token)
       setUser(formatUser(res.data.user))
       setClinic(res.data.user)
+      setClinicDetails(res.data.user)
       router.replace('/dashboard')
       _____message('success')
       $q.loading.hide()
@@ -122,7 +124,7 @@ const register = () => {
 
 const formatUser = (params) => {
 
-  var url = ____url.asset + '/drive/profile/' 
+  // var url = ____url.asset + '/drive/profile/' 
   var profile = params.profile
   params.full_name = profile.first_name + ' ' + profile.last_name
   params.format_url = {
@@ -134,7 +136,7 @@ const formatUser = (params) => {
   if (!_.isEmpty(profile.media)) {
     var m = profile.media[0]
     params.format_url = {
-      url: url + m.id + '/' + m.file_name,
+      url: m.original_url,
       id: profile.id,
       file_id: m.id,
       data: m

@@ -140,6 +140,7 @@
                               <th class="text-left p-table">Name</th>
                               <th class="text-center p-table">Relation</th>
                               <th class="text-center p-table">Contact</th>
+                              <th class="text-right p-table">Email</th>
                               <th class="text-right p-table">Address</th>
                               <th class="text-right p-table">Action</th>
                             </tr>
@@ -149,6 +150,7 @@
                               <td class="text-left p-table">{{ value.full_name }}</td>
                               <td class="text-center p-table">{{ value.relation }}</td>
                               <td class="text-center p-table">{{ value.contact_number }}</td>
+                              <td class="text-right p-table">{{ value.email_address }}</td>
                               <td class="text-right p-table">{{ value.address }}</td>
                               <td class="text-right p-table">
                                 <q-btn color="primary" flat

@@ -17,7 +17,7 @@
               <th class="text-left">Name</th>
               <th class="text-right">Gender</th>
               <th class="text-right">Relation</th>
-              <th class="text-right">Place of Birth</th>
+              <!-- <th class="text-right">Place of Birth</th> -->
               <th class="text-right">Date of Birth</th>
               <th class="text-right">Contact</th>
               <th class="text-right">Address</th>
@@ -29,7 +29,7 @@
               <td class="text-left">{{ value.first_name + ' ' + value.last_name }}</td>
               <td class="text-right">{{ value.gender }}</td>
               <td class="text-right">{{ value.relation }}</td>
-              <td class="text-right">{{ value.place_of_birth }}</td>
+              <!-- <td class="text-right">{{ value.place_of_birth }}</td> -->
               <td class="text-right">{{ value.date_of_birth }}</td>
               <td class="text-right">{{ value.contact_number }}</td>
               <td class="text-right">{{ value.address }}</td>
@@ -107,14 +107,21 @@
             <div class="col-12" style="padding: 3px;">
               <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.relation" :options="relationship" label="Relationship" :class="error.relation ? 'error-border' : ''" @update:model-value="clearError('relation')" />
             </div>
-            <div class="col-12" style="padding: 3px;">
+            <div v-if="false" class="col-12" style="padding: 3px;">
               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.place_of_birth" label="Place of Birth" :class="error.place_of_birth ? 'error-border' : ''" @update:model-value="clearError('place_of_birth')" />
             </div>
-            <div class="col-12" style="padding: 3px;">
-              <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_type" :options="contactType" label="Contact Type" :class="error.contact_type ? 'error-border' : ''" @update:model-value="clearError('contact_type')" />
+            <div class="col-12">
+              <div class="row">
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-select outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_type" :options="contactType" label="Contact Type" :class="error.contact_type ? 'error-border' : ''" @update:model-value="clearError('contact_type')" />
+                </div>
+                <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;">
+                  <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
+                </div>
+              </div>
             </div>
             <div class="col-12" style="padding: 3px;">
-              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.contact_number" label="Contact Number" :class="error.contact_number ? 'error-border' : ''" @update:model-value="clearError('contact_number')" />
+              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.email_address" label="Email Address" :class="error.email_address ? 'error-border' : ''" @update:model-value="clearError('email_address')" />
             </div>
             <div class="col-12" style="padding: 3px;">
               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="form.address" label="Address" :class="error.address ? 'error-border' : ''" @update:model-value="clearError('address')" />
@@ -205,6 +212,7 @@ model.value = {
   date_of_birth: '',
   contact_type: 'Mobile',
   contact_number: '',
+  email_address: '',
   address: ''
 }
 
@@ -219,6 +227,7 @@ form.value = {
   place_of_birth: '',
   date_of_birth: '',
   contact_number: '',
+  email_address: '',
   address: '',
   guardians: []
 }

@@ -19,7 +19,13 @@ export const useAuthStore = defineStore('auth', {
       is_dark: false
     },
     permissions: [],
-    clinic: null
+    clinic: null,
+    clinicDetails: {
+      name: 'Marie Kristine Nuevas MD',
+      address: '',
+      phone: '',
+      email: ''
+    }
   }),
   getters: {
     permissionName: (state) => state.permissions.map(p => p.name),
@@ -37,11 +43,17 @@ export const useAuthStore = defineStore('auth', {
     },
     getClinic (state) {
       return state.clinic
+    },
+    getClinicDetails (state) {
+      return state.clinicDetails
     }
   },
   actions: {
     setClinic (data) {
       this.clinic = data.clinic_id
+    },
+    setClinicDetails (data) {
+      this.clinicDetails = data.clinic
     },
     setToken (data) {
       console.log('token', data)

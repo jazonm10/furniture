@@ -35,9 +35,6 @@
         <q-separator :dark="dark"/>
         <q-card-section>
           <div class="row">
-            <div class="col-12">
-              <pre>{{ form }}</pre>
-            </div>
             <div class="col-md-4 col-sm-12 col-xs-12">
               <div class="row">
                 <div class="col-12 flex flex-center">

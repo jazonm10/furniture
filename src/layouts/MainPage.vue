@@ -12,7 +12,7 @@
         />
 
         <q-toolbar-title>
-          {{ getSettings.name }}
+          {{ getClinicDetails ? getClinicDetails.name : getSettings.name }}
         </q-toolbar-title>
         <q-input style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary" label-color="primary" outlined v-model="searchPatient" label="Search Patient" @click="viewPatient()">
           <template v-slot:append>
@@ -225,6 +225,9 @@ export default {
     },
     getSettings () {
       return settingStore.getSetting
+    },
+    getClinicDetails () {
+      return useAuthStore().getClinicDetails
     }
   }
 }

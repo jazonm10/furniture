@@ -127,7 +127,7 @@
               <q-stepper-navigation>
                 <div class="row text-right">
                   <div class="col-12">
-                    <q-btn @click="nextStep()" :label="step === 2 ? 'Save' : 'Continue'"  class="button-theme" />
+                    <q-btn @click="nextStep()" :label="step === 2 ? 'Save' : 'Continue'"  class="button-theme" :loading="loading" />
                     <q-btn v-if="step > 1" flat @click="$refs.stepper.previous()" label="Back" class="q-ml-sm button-theme" />
                   </div>
                 </div>
@@ -170,7 +170,6 @@ import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
 import { ref } from 'vue'
-
 const $q = useQuasar()
 
 const emit = defineEmits(['refresh'])
@@ -222,6 +221,8 @@ const webcam = ref(null)
 const url = ref('')
 const file = ref(null)
 const pictureType = ref('camera')
+
+const loading = ref(false)
 
 const openCamera = (props) => {
   webcam.value.startCamera(props)
@@ -276,12 +277,20 @@ const nextStep = () => {
 const savePatient = async () => {
   form.value.file = file.value
   form.value.guardians = JSON.stringify(guardian.value.getGuardian())
+  loading.value = true
   saveWithFile(true)
     .then((res) => {
       console.log('res', res.status)
       if (res.status === 201) {
         emit('refresh')
+        setTimeout(() => {
+          loading.value = false
+        }, 1000)
       }
+    })
+    .catch((err) => {
+      console.log('err', err)
+      loading.value = false
     })
 }
 

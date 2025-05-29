@@ -59,7 +59,7 @@
                         </div>
                         <div class="col-12" style="padding-top: 4px;" v-if="[2].includes(item.payment_type_id)">
                           <div class="row">
-                            <div class="col-4 q-pr-sm">
+                            <div class="col-6 q-pr-sm">
                               <q-select class="primary"
                                 use-input
                                 hide-selected
@@ -90,10 +90,10 @@
                                 </template>
                               </q-select>
                             </div>
-                            <div class="col-4 q-pr-sm">
+                            <div class="col-6">
                               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" label="Reference Number" />
                             </div>
-                            <div class="col-4">
+                            <div class="col-4" v-if="false">
                               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
                             </div>
                           </div>
