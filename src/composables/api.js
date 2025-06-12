@@ -51,10 +51,22 @@ export function useApi() {
     })
   }
 
+  const deleted = async (id, url, header = {}) => {
+    $q.loading.show({
+      message: 'Please wait, deleting ....'
+    })
+    return axios.request({
+      url: config.api + url + '/' + id,
+      method: 'DELETE',
+      header
+    })
+  }
+
   return {
     saved,
     fetch,
     process,
+    deleted,
     $q,
     _,
     moment

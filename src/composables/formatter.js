@@ -14,6 +14,26 @@ export function useFormatter(MODULE) {
     return params
   }
 
+  const formatName = (data, index) => {
+
+    const [lastKey, firstKey, middleKey] = index
+
+    const lastName = data[lastKey]?.trim?.()
+    const firstName = data[firstKey]?.trim?.()
+    const middleName = data[middleKey]?.trim?.()
+
+    const nameParts = []
+
+    if (lastName) nameParts.push(lastName)
+
+    if (firstName || middleName) {
+      const firstMiddle = [firstName, middleName].filter(Boolean).join(' ')
+      nameParts.push(firstMiddle)
+    }
+
+    return nameParts.join(', ')
+  }
+
   const guardianName = (params) => {
     params.full_name = params.first_name + ' ' + params.last_name
     return params
@@ -90,7 +110,8 @@ export function useFormatter(MODULE) {
     patientPicture,
     patientGender,
     guardianName,
-    getFormattedAge
+    getFormattedAge,
+    formatName
   }
 }
 

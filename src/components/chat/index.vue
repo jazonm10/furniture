@@ -12,7 +12,7 @@
       >
         <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Contacts
+            Contacts {{ onlineUsers }}
           </q-toolbar-title>
           <q-btn dense flat icon="arrow_forward" v-close-popup>
             <q-tooltip content-class="bg-white text-primary">Hide</q-tooltip>
@@ -31,29 +31,34 @@
               </q-toolbar>
             </div>
             <q-scroll-area style="height: 50vh;">
+              <!-- <div><pre>{{ usersWithOnlineStatus }}</pre></div> -->
               <q-list >
-                <q-item v-for="contact in contacts" :key="contact.id" class="q-my-sm" clickable v-ripple @click="selectMode('select', contact)">
+                <q-item v-for="contact in usersWithOnlineStatus" :key="contact.id" class="q-my-sm" clickable v-ripple @click="selectMode('select', contact)">
                   <q-item-section avatar>
-                    <q-avatar color="primary" text-color="white">
+                    <!-- <q-avatar color="primary" text-color="white">
                       <img src="https://cdn.quasar.dev/img/avatar2.jpg">
+                    </q-avatar> -->
+                    <q-avatar color="primary" text-color="white">
+                      {{ capitalizeFirst(contact.user.full_name) }}
                     </q-avatar>
                   </q-item-section>
 
                   <q-item-section>
-                    <q-item-label>{{ contact.full_name }}</q-item-label>
+                    <q-item-label>{{ contact.user.full_name }}</q-item-label>
                     <q-item-label caption lines="2">
-                      <span class="text-weight-bold">Janet</span>
+                      {{ contact.latest_message || 'No Message Yet' }}
+                      <!-- <span class="text-weight-bold">Janet</span>
                       -- I'll be in your neighborhood doing errands this
-                      weekend. Do you want to grab brunch?
+                      weekend. Do you want to grab brunch? -->
                     </q-item-label>
                   </q-item-section>
 
                   <q-item-section side top>
                     
-                    <q-item-label>1 min ago</q-item-label>
+                    <q-item-label>{{ contact.sent_date ? formatTimeAgo(contact.sent_date) : '' }}</q-item-label>
                     <q-item-label style="padding-top: 5px;">
                       <span class="text-weight-bold" >
-                        <q-icon size="xs" name="brightness_1" color="green" />
+                        <q-icon size="xs" name="brightness_1" :color="contact.is_online ? 'green' : 'negative'" />
                       </span>
                     </q-item-label>
                     
@@ -74,71 +79,48 @@
                 </q-avatar>
               </q-item-section>
               <q-item-section avatar>
-                <q-avatar>
+                <!-- <q-avatar>
                   <img src="https://cdn.quasar.dev/img/boy-avatar.png">
-                </q-avatar>
+                </q-avatar> -->
+                <q-avatar color="primary" text-color="white">{{ capitalizeFirst(userDetails.full_name) }}</q-avatar>
               </q-item-section>
               <q-item-section>
-                <q-item-label>{{ profile.full_name }}</q-item-label>
-                <q-item-label>{{ profile.full_name }}</q-item-label>
+                <q-item-label>{{ userDetails.full_name }}</q-item-label>
+                <!-- <q-item-label>{{ profile.full_name }}</q-item-label> -->
               </q-item-section>
               <q-item-section side top>
                 <q-item-label style="padding-top: 5px;">
                   <span class="text-weight-bold" >
-                    <q-icon size="xs" name="brightness_1" color="green" />
+                    <q-icon size="xs" name="brightness_1" :color="userDetails.is_online ? 'green' : 'negative'" />
                   </span>
                 </q-item-label>
               </q-item-section>
             </q-item>
-            <q-scroll-area style="height: 35vh; margin: 20px;" >
-              <div class="q-pa-sm row justify-center">
-                <div style="width: 100%">
-                  <q-chat-message
-                    name="me"
-                    avatar="https://cdn.quasar.dev/img/avatar4.jpg"
-                    :text="['hey, how are you?']"
-                    sent
-                    stamp="7 minutes ago"
-                  />
-                  <q-chat-message
-                    name="Jane"
-                    avatar="https://cdn.quasar.dev/img/avatar3.jpg"
-                    :text="[`doing fine, how r you?`]"
-                    stamp="4 minutes ago"
-                  />
-                  <q-chat-message
-                    name="me"
-                    avatar="https://cdn.quasar.dev/img/avatar4.jpg"
-                    :text="['hey, how are you?']"
-                    sent
-                    stamp="7 minutes ago"
-                  />
-                  <q-chat-message
-                    name="Jane"
-                    avatar="https://cdn.quasar.dev/img/avatar3.jpg"
-                    :text="[`doing fine, how r you?`]"
-                    stamp="4 minutes ago"
-                  />
-                  <q-chat-message
-                    name="me"
-                    avatar="https://cdn.quasar.dev/img/avatar4.jpg"
-                    :text="['hey, how are you?']"
-                    sent
-                    stamp="7 minutes ago"
-                  />
-                  <q-chat-message
-                    name="Jane"
-                    avatar="https://cdn.quasar.dev/img/avatar3.jpg"
-                    :text="[`doing fine, how r you?`]"
-                    stamp="4 minutes ago"
-                  />
-                </div>
+            <div class="q-pa-sm row justify-center">
+              <div ref="chatContainer" class="q-pa-md scroll" style="height: 50vh; width: 100%; overflow-y: auto;">
+                <q-infinite-scroll @load="onLoad" reverse>
+                  <template v-slot:loading>
+                    <div class="row justify-center q-my-md">
+                      <q-spinner color="primary" name="dots" size="40px" />
+                    </div>
+                  </template>
+                  <q-chat-message v-for="(data , index) in messages" :key="index"
+                    :text="[data.message]"
+                    :sent="data.is_me"
+                    :stamp="formatTimeAgo(data.created_at)"
+                  >
+                    <template v-slot:name>{{ data.is_me ? 'Me' : userDetails.full_name }}</template>
+                    <template v-slot:avatar>
+                        <q-avatar style="font-size: 40px; margin-left: 10px; margin-right: 10px;" color="primary" text-color="white">{{ capitalizeFirst(data.is_me ? 'Me' : userDetails.full_name) }}</q-avatar>
+                    </template>
+                  </q-chat-message>
+                </q-infinite-scroll>
               </div>
-            </q-scroll-area>
+            </div>
             <div class="q-pa-sm">
-              <q-input outlined v-model="text" placeholder="Type Something" :dense="dense">
+              <q-input outlined v-model="textMessage" placeholder="Type Something" >
                 <template v-slot:after>
-                  <q-btn round dense class="button-theme" icon="arrow_upward" />
+                  <q-btn @click="sendMessage(textMessage)" round dense class="button-theme" icon="arrow_upward" />
                 </template>
               </q-input>
             </div>
@@ -157,21 +139,29 @@ const {
 
 import { useSearch } from 'src/composables/search'
 
+import moment from 'moment'
+
+function formatTimeAgo(date) {
+  return moment(date).fromNow()
+}
+
 const {
-  search
+  search,
+  fetch,
+  process
 } = useSearch()
 
-import { useFormat } from 'src/composables/formatter'
+// import { useFormat } from 'src/composables/formatter'
 
-const {
-  fullName
-} = useFormat()
+// const {
+//   fullName
+// } = useFormat()
 
 
 import { debounce } from 'lodash'
 
 
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed  } from 'vue'
 
 const contacts = ref([])
 
@@ -180,6 +170,10 @@ const dialog = ref(false)
 const filter = ref('')
 
 const modeType = ref('list')
+
+const textMessage = ref('')
+
+import { socket } from 'boot/socket'
 
 const profile = ref({
   full_name: '',
@@ -191,17 +185,135 @@ const searchContact = async (filter) => {
     page: 1,
     per_row: 20,
     filter
-  }, 'user')
+  }, 'conversations')
     .then((r) => {
-      // console.log('searchContact', r.data)
-      contacts.value = r.data.map((v) => {
-        v.full_name = ''
-        if (v.profile) {
-          v.full_name = fullName(v.profile)
-        }
+      console.log('searchContact', r)
+      contacts.value = r.map((v) => {
+        v.is_online = false
         return v
       })
+      // setTimeout(() => {
+      //   setUserOnline()
+      // }, 100)
     })
+}
+
+const messages = ref([])
+const conversationSelectedId = ref(null)
+// const page = ref(2)
+const totalPage = ref(0)
+
+function capitalizeFirst (str) {
+  return str.charAt(0).toUpperCase()
+}
+
+const conversation = async (conversationId) => {
+  console.log('conversation', conversationId)
+  fetch({}, 'conversations/' + conversationId + '/messages')
+    .then((r) => {
+      console.log('conversation', r)
+      messages.value = r.messages.data
+      conversationSelectedId.value = conversationId
+      totalPage.value = r.messages.last_page
+      setTimeout(() => {
+        scrollToBottom()
+      }, 100)
+    })
+}
+
+const hasMoreConversation = async (_index) => {
+  if (conversationSelectedId.value) {
+    return fetch({
+      page: _index + 1
+    }, 'conversations/' + conversationSelectedId.value + '/messages')
+      .then((r) => {
+        console.log('conversation', r)
+        const moreMessages = r.messages.data
+        moreMessages.forEach((v) => {
+          messages.value.push(v)
+        })
+        totalPage.value = r.messages.last_page
+        return r
+      })
+  }
+}
+
+const fetchOrCreate = async (userId) => {
+  process({
+    user_id: userId
+  }, 'conversations/fetch-or-create')
+    .then((r) => {
+      console.log('fetchOrCreate', r)
+      conversationId.value = r.conversation_id
+      return conversation(r.conversation_id)
+    })
+}
+const conversationId = ref(null)
+const sendMessage = (message) => {
+  if (!message.trim()) return
+  process({
+    message: message,
+    type: 'text'
+  }, `conversations/${conversationSelectedId.value}/messages`)
+    .then((r) => {
+      console.log('fetchOrCreate', r)
+      
+      socket.emit('chat:send', {
+        conversationId: r.conversation_id,
+        receiver_id: r.receiver_id,
+        message,
+        is_me: false
+      })
+      messages.value.push({ is_me: true, message, created_at: new Date() })
+      textMessage.value = ''
+      setTimeout(() => {
+        scrollToBottom()
+      }, 100)
+      // return conversation(conversationSelectedId.value)
+    })
+}
+
+const chatContainer = ref(null)
+
+const onLoad = async (index, done) => {
+  if (index > totalPage.value) {
+    done(); // Must call done to end loading, but stop further attempts
+    return;
+  }
+  hasMoreConversation(index)
+    .then(() => {
+      setTimeout(() => {
+        done()
+      }, 2000)
+    })
+
+  // console.log('isFinished', isFinished)
+
+  // if (isFinished) {
+  //   done(true);
+  //   return;
+  // }
+
+  // console.log('response', response)
+
+  // if (!response) {
+  //   done(); // Signal done = finished loading
+  // }
+
+  // if (response.length === 0) {
+  //   // No more data
+  //   done(); // Signal done = finished loading
+  // }
+  // setTimeout(() => {
+  //   done()
+  // }, 2000)
+}
+
+const scrollToBottom = () => {
+  const container = chatContainer.value
+  if (container) {
+    container.scrollTop = container.scrollHeight
+  }
 }
 
 const debounceSearch = debounce(() => {
@@ -212,18 +324,85 @@ const openChat = () => {
   dialog.value = true
   modeType.value = 'list'
 }
+const userDetails = ref({
+  full_name: '',
+  is_online: false
+})
 
 const selectMode = (mode, data) => {
   console.log('select mode', mode, data)
   profile.value = data
   modeType.value = mode
+  if (mode === 'select') {
+    if (data.conversation_id) {
+      conversationId.value = data.conversation_id
+      conversation(data.conversation_id)
+    } else {
+      if (data.user_id) {
+        fetchOrCreate(data.user_id)
+      }
+    }
+    userDetails.value = {
+      full_name: data.user.full_name,
+      is_online: data.is_online
+    }
+  }
 }
 
 defineExpose({
   openChat
 })
 
+import { useChatStore } from 'stores/chat'
+
+const chatStore = useChatStore()
+
+const onlineUsers = computed(() => {
+  return chatStore.onlineUsers
+})
+
+import { useAuthStore } from 'src/stores/auth'
+
+const authStore = useAuthStore()
+
+const userId = computed(() => {
+  return authStore.user.id
+})
+
+const usersWithOnlineStatus = computed(() => {
+  if (!contacts.value || !Array.isArray(contacts.value)) return []
+
+  const online = Array.isArray(onlineUsers.value) ? onlineUsers.value : []
+
+  return contacts.value.map(user => ({
+    ...user,
+    is_online: online.includes(user.user_id)
+  }))
+})
+
 onMounted(() => {
+  // const isOnline = (userId) => onlineUsers.value.includes(userId)
+  console.log('onlineUsers', useChatStore().onlineUsers)
+  // useChatStore().onlineUsers = ['hellow', 'world']
+
   searchContact(filter.value)
+  // socket.emit('join', { conversationSelectedId })
+
+  socket.on('chat:message', (params) => {
+    console.log('chat:message', params)
+    if (conversationId.value === params.conversationId) {
+      if (userId.value === params.receiver_id) {
+        messages.value.push(params)
+        setTimeout(() => {
+          scrollToBottom()
+        }, 100)
+      }
+    }
+  })
+})
+
+onUnmounted(() => {
+  socket.emit('leave', { conversationSelectedId })
+  socket.off('message.new')
 })
 </script>

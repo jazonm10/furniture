@@ -168,9 +168,9 @@ export default {
   },
   created () {
     // Helper.setInputThemeColor(settings.theme_input)
-    this.$socket.on('message', (msg) => {
-      console.log('socket on', msg)
-    })
+    // this.$socket.on('message', (msg) => {
+    //   console.log('socket on', msg)
+    // })
   },
   data () {
     return {
@@ -193,6 +193,10 @@ export default {
         .then(() => {
           this.$q.loading.show({
             message: 'Clearing ....!'
+          })
+          this.$socket.emit('disconnected', {
+            id: this.getUserDetails.id,
+            full_name: this.getUserDetails.full_name
           })
           setTimeout(() => {
             this.$q.loading.hide()
@@ -228,6 +232,9 @@ export default {
     },
     getClinicDetails () {
       return useAuthStore().getClinicDetails
+    },
+    getUserDetails () {
+      return useAuthStore().user
     }
   }
 }

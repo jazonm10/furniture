@@ -149,11 +149,17 @@ import moment from 'moment'
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
+import { useApi } from 'src/composables/useAPI'
+
 import _ from 'lodash'
 
 const {
   patientId
 } = defineProps(['patientId'])
+
+const {
+  deleted
+} = useApi()
 
 const {
   search
@@ -172,7 +178,8 @@ const {
   clear,
   clearError,
   saveWithFile,
-  save
+  save,
+  $q
 } = useFunction('patient-medical-record')
 
 const rows = ref([])
@@ -251,6 +258,12 @@ const list = async (id) => {
           color: 'primary',
           action: 'view-file'
         })
+        button.push({
+          label: 'Delete',
+          icon: 'delete',
+          color: 'primary',
+          action: 'delete'
+        })
         v.button = button
         return v
       })
@@ -266,6 +279,7 @@ const saveMedicalRecord = async () => {
   if (mode.value === 'create') {
     saveWithFile(true, false)
       .then((res) => {
+        $q.loading.hide()
         console.log('res', res.status)
         if (res.status === 201) {
           console.log('res', res.data)
@@ -308,7 +322,39 @@ const action = (params) => {
     dialog.value = true
   } else if (params.action === 'view-file') {
     fileManagementRef.value.viewFile(params.data)
+  } else if (params.action === 'delete') {
+    $q.dialog({
+      title: 'Are you sure?',
+      message: 'This action cannot be undone. Do you really want to delete this record?',
+      persistent: true,
+      ok: {
+        label: 'Delete',
+        color: 'negative'
+      },
+      cancel: {
+        label: 'Cancel',
+        flat: true
+      }
+    }).onOk(() => {
+      // Proceed with deletion
+      deleteMedicalRecord(params.data.id)
+    }).onCancel(() => {
+      // Optional: handle cancel
+    })
   }
+}
+
+const deleteMedicalRecord = async (id) => {
+  deleted(id , 'patient-medical-record')
+    .then(() => {
+      refresh()
+      $q.notify({
+        type: 'positive',
+        message: 'Successfully deleted!',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
+    })
 }
 
 onMounted(() => {

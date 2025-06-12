@@ -130,7 +130,10 @@
                 </q-item-label>
               </q-item-section>
               <q-item-section avatar side>
-                <q-btn v-if="$q.has_permission('menu patient notes')" flat class="button-theme" icon="description" @click="action('view_notes', props.row)" />
+                <div class="q-pa-sm q-gutter-sm">
+                  <q-btn push v-if="$q.has_permission('menu patient notes')" class="bg-negative text-white" icon="delete" @click="action('delete', props.row)" />
+                  <q-btn push v-if="$q.has_permission('menu patient notes')" class="button-theme" icon="description" @click="action('view_notes', props.row)" />
+                </div>
               </q-item-section>
             </q-item>
             <q-separator />
@@ -151,7 +154,7 @@
               </q-item>
               <q-item style="padding: 10px; padding-top: 5px;">
                 <q-item-section>
-                  <q-btn class="button-theme" label="View Details" size="md" @click="action('edit', props.row)">
+                  <q-btn push class="button-theme" label="View Details" size="md" @click="action('edit', props.row)">
                   </q-btn>
                 </q-item-section>
               </q-item>

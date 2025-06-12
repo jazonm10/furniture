@@ -357,6 +357,7 @@ export function useFunction(SERVICES) {
   const tableGridViewList = ref([])
 
   return {
+    $q,
     model,
     form,
     dialog,
@@ -384,6 +385,7 @@ export function useFunction(SERVICES) {
     totalData,
     tableGridView,
     tableGridViewList,
-    moment
+    moment,
+    patientGender
   }
 }

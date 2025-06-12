@@ -28,7 +28,6 @@ export default defineConfig((ctx) => {
     boot: [
       'i18n',
       'axios',
-      'socket',
       'calendar',
       'component',
       'calendar',
@@ -37,7 +36,8 @@ export default defineConfig((ctx) => {
       'env-loader',
       'setting',
       'device',
-      'permission'
+      'permission',
+      'socket'
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css

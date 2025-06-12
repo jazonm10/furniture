@@ -55,6 +55,7 @@ const list = async () => {
       console.log('list', r)
       box.value[0].value = r.patient
       box.value[1].value = r.appointment
+      box.value[3].value = r.fee
     })
 }
 

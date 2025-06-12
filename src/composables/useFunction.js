@@ -2,6 +2,7 @@ import _ from 'lodash'
 import { ref, computed } from 'vue'
 import { useApi } from 'src/composables/useAPI'
 import { Dark } from 'quasar'
+import moment from 'moment'
 export function useFunction({
   url, formatTable
 }) {
@@ -106,7 +107,8 @@ export function useFunction({
 
   const paginate = async ({
     pagination: _pagination,
-    filter: _filter
+    filter: _filter,
+    filter_date: _filter_date
   }) => {
     // console.log('filter', filter)
     loading.value = true
@@ -114,7 +116,8 @@ export function useFunction({
     return fetch({
       page: page.page,
       per_row: page.rowsPerPage,
-      filter: _filter
+      filter: _filter,
+      filter_date: _filter_date
     }, url)
       .then((res) => {
         const { data: _data, current_page, per_page, total } = res.data
@@ -184,6 +187,7 @@ export function useFunction({
     saved,
     handleError,
     handleSuccess,
-    isDark
+    isDark,
+    moment
   }
 }

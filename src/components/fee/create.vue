@@ -42,7 +42,7 @@
                     <div>
                       <!-- <div>{{ selectedButton }}</div> -->
                       <div class="row no-wrap scroll-x q-pa-sm">
-                        <q-btn style="height: 80px; min-width: 100px;"
+                        <q-btn style="height: 80px; min-width: 100px; max-width: 250px;"
                           v-for="(button, _index) in paymentTypeList"
                           :key="_index"
                           class="q-mr-sm button-theme"
@@ -56,6 +56,12 @@
                       <div class="row" v-for="(item, __index) in paymentItem" :key="__index">
                         <div class="col-12" style="padding-top: 4px;" v-if="[1].includes(item.payment_type_id)">
                           <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Cash" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
+                        </div>
+                        <div class="col-12" style="padding-top: 4px;" v-if="[6].includes(item.payment_type_id)">
+                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Free Charge" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
+                        </div>
+                        <div class="col-12" style="padding-top: 4px;" v-if="[7].includes(item.payment_type_id)">
+                          <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Serious MD/Now Serving" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
                         </div>
                         <div class="col-12" style="padding-top: 4px;" v-if="[2].includes(item.payment_type_id)">
                           <div class="row">
@@ -98,12 +104,53 @@
                             </div>
                           </div>
                         </div>
-                        <div class="col-12" style="padding-top: 4px;" v-if="[3, 4, 5].includes(item.payment_type_id)">
+                        <div class="col-12" style="padding-top: 4px;" v-if="[3, 4].includes(item.payment_type_id)">
                           <div class="row">
                             <div class="col-6 q-pr-sm">
                               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" :label="'Reference Number (' + item.payment_type_name + ')'" />
                             </div>
                             <div class="col-6">
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-12" style="padding-top: 4px;" v-if="[5].includes(item.payment_type_id)">
+                          <div class="row">
+                            <div class="col-4 q-pr-sm">
+                              <q-select class="primary"
+                                use-input
+                                hide-selected
+                                fill-input
+                                input-debounce="500"
+                                v-model="bank"
+                                :options="bankList"
+                                @filter="searchBank"
+                                @update:model-value="selectBank(bank, __index)"
+                                label="Bank"
+                                outlined
+                              >
+                                <template v-slot:no-option>
+                                  <q-item>
+                                    <q-item-section class="text-grey">
+                                      No results
+                                    </q-item-section>
+                                  </q-item>
+                                </template>
+                                <template v-slot:option="scope">
+                                  <q-item
+                                    v-bind="scope.itemProps"
+                                  >
+                                    <q-item-section>
+                                      <q-item-label class="">{{ scope.opt.label }}</q-item-label>
+                                    </q-item-section>
+                                  </q-item>
+                                </template>
+                              </q-select>
+                            </div>
+                            <div class="col-4 q-pr-sm">
+                              <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.reference_number" :label="'Reference Number (' + item.payment_type_name + ')'" />
+                            </div>
+                            <div class="col-4">
                               <q-input outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark" v-model="item.amount" label="Amount" :class="error.amount ? 'error-border' : ''" @update:model-value="calculate()" />
                             </div>
                           </div>
@@ -243,6 +290,8 @@ const paymentTypeList = ref([])
 const selectedButton = ref([])
 const insurance = ref('')
 const insuranceList = ref([])
+const bank = ref('')
+const bankList = ref([])
 
 const __mode = ref('create')
 
@@ -284,6 +333,29 @@ const selectInsurance = (val, index) => {
   paymentItem.value[index].insurance_name = val.name
 }
 
+const searchBank = debounce((val, update) => {
+  update(() => {
+    search({
+      page: 1,
+      per_row: 20,
+      filter: val
+    }, 'bank')
+      .then((r) => {
+        bankList.value = r.data.map((v) => {
+          v.label = v.name
+          v.value = v.id
+          return v
+        })
+      })
+  })
+}, 500)
+
+const selectBank = (val, index) => {
+  console.log('selectBank', val, index)
+  paymentItem.value[index].bank_id = val.id
+  paymentItem.value[index].bank_name = val.name
+}
+
 const addPaymentItem = (params) => {
   const index = selectedButton.value.indexOf(params.id)
   if (index === -1) {
@@ -294,6 +366,8 @@ const addPaymentItem = (params) => {
       reference_number: '',
       insurance_id: '',
       insurance_name: '',
+      bank_id: '',
+      bank_name: '',
       amount: 0
     })
   } else {
@@ -534,7 +608,16 @@ const openFee = (params, mode = 'direct') => {
       }))
       .value()
 
+    const bankFilter = _.chain(params.payment_item)
+      .filter(p => p.payment_type_id === 5)
+      .map(p => ({
+        label: p.bank_name,
+        value: p.bank_id
+      }))
+      .value()
+
     insurance.value = insuranceFilter.length ? insuranceFilter[0] : null
+    bank.value = bankFilter.length ? bankFilter[0] : null
     paymentItem.value = params.payment_item
     calculate()
 

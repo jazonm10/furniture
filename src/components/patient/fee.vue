@@ -77,6 +77,12 @@ import { useCreateUpdate } from 'src/composables/create-update'
 import { useTheme } from 'src/composables/themes'
 
 import { useMedicalCertificate } from 'src/components/patient/form/medical-certificate'
+import { useApi } from 'src/composables/useAPI'
+
+const {
+  deleted
+} = useApi()
+
 
 const {
   patientId
@@ -148,6 +154,12 @@ const list = async (id) => {
           color: 'primary',
           action: 'view'
         })
+        button.push({
+          label: 'Delete',
+          icon: 'delete',
+          color: 'primary',
+          action: 'delete'
+        })
         v.button = button
         return v
       })
@@ -205,7 +217,39 @@ const action = (params) => {
     processPayment(params.data, 'view')
   } else if (params.action === 'print') {
     medicalCertificate(params.data)
+  } else if (params.action === 'delete') {
+    $q.dialog({
+      title: 'Are you sure?',
+      message: 'This action cannot be undone. Do you really want to delete this record?',
+      persistent: true,
+      ok: {
+        label: 'Delete',
+        color: 'negative'
+      },
+      cancel: {
+        label: 'Cancel',
+        flat: true
+      }
+    }).onOk(() => {
+      // Proceed with deletion
+      deleteFee(params.data.id)
+    }).onCancel(() => {
+      // Optional: handle cancel
+    })
   }
+}
+
+const deleteFee = async (id) => {
+  deleted(id , 'payment')
+    .then(() => {
+      refresh()
+      $q.notify({
+        type: 'positive',
+        message: 'Successfully deleted!',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
+    })
 }
 
 onMounted(() => {

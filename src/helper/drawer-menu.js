@@ -37,6 +37,19 @@ export default {
       })
     }
 
+    if (Helper.has_permission([
+      { name: 'menu fee' }
+    ])) {
+      d.push({
+        name: 'Fee',
+        props: {
+          icon: 'receipt_long',
+          link: '/fee'
+        },
+        item: []
+      })
+    }
+
     // if (Helper.has_permission([
     //   { name: 'menu user' }
     // ])) {

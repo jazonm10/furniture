@@ -121,6 +121,7 @@
 <script setup>
 import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
+import { useApi } from 'src/composables/useAPI'
 
 import { ref, onMounted, computed } from 'vue'
 
@@ -141,8 +142,13 @@ const {
   refresh,
   totalData,
   tableGridView,
-  tableGridViewList
+  tableGridViewList,
+  $q
 } = useFunction('patient')
+
+const {
+  deleted
+} = useApi('patient')
 
 tableGridView.value = true
 tableGridViewList.value = [
@@ -266,7 +272,7 @@ const patientNotesRef = ref(null)
 
 
 const patientAction = ({ action, data }) => {
-  console.log('patient_action', )
+  console.log('patient_action', action)
   if (action === 'create') {
     if (patientCreateRef.value) {
       patientCreateRef.value.createPatient()
@@ -279,7 +285,39 @@ const patientAction = ({ action, data }) => {
     if (patientNotesRef.value) {
       patientNotesRef.value.list({ data, action })
     }
+  } else if (action === 'delete') {
+    $q.dialog({
+      title: 'Are you sure?',
+      message: 'This action cannot be undone. Do you really want to delete this record?',
+      persistent: true,
+      ok: {
+        label: 'Delete',
+        color: 'negative'
+      },
+      cancel: {
+        label: 'Cancel',
+        flat: true
+      }
+    }).onOk(() => {
+      // Proceed with deletion
+      deletePatient(data.id)
+    }).onCancel(() => {
+      // Optional: handle cancel
+    })
   }
+}
+
+const deletePatient = async (id) => {
+  deleted(id , 'patient')
+    .then(() => {
+      refreshTable()
+      $q.notify({
+        type: 'positive',
+        message: 'Successfully deleted!',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
+    })
 }
 
 const refreshTable = () => {

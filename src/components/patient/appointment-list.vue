@@ -140,6 +140,13 @@ import { useFunction } from 'src/composables/functions'
 import { useTheme } from 'src/composables/themes'
 
 import { useFormatter } from 'src/composables/formatter'
+import { useApi } from 'src/composables/useAPI'
+
+const {
+  deleted,
+  $q
+} = useApi()
+
 
 import _ from 'lodash'
 
@@ -255,6 +262,12 @@ const list = async (id) => {
           color: 'primary',
           action: 'view'
         })
+        button.push({
+          label: 'Delete',
+          icon: 'delete',
+          color: 'primary',
+          action: 'delete'
+        })
         v.button = button
         return v
       })
@@ -289,7 +302,39 @@ const action = (params) => {
     createAppointmentRef.value.openPatientAppointmentCreate(patientId)
   } else if (params.action === 'view') {
     viewAppointment(params.data)
+  } else if (params.action === 'delete') {
+    $q.dialog({
+      title: 'Are you sure?',
+      message: 'This action cannot be undone. Do you really want to delete this record?',
+      persistent: true,
+      ok: {
+        label: 'Delete',
+        color: 'negative'
+      },
+      cancel: {
+        label: 'Cancel',
+        flat: true
+      }
+    }).onOk(() => {
+      // Proceed with deletion
+      deleteFee(params.data.id)
+    }).onCancel(() => {
+      // Optional: handle cancel
+    })
   }
+}
+
+const deleteFee = async (id) => {
+  deleted(id , 'appointment')
+    .then(() => {
+      refresh()
+      $q.notify({
+        type: 'positive',
+        message: 'Successfully deleted!',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
+    })
 }
 
 onMounted(() => {

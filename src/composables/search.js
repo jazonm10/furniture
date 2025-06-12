@@ -18,7 +18,35 @@ export function useSearch() {
     })
   }
 
+  const fetch = async (params, url) => {
+    return axios.request({
+      url: api + url,
+      method: 'GET',
+      params
+    })
+      .then((res) => {
+        return res.data
+      })
+      .catch((err) => {
+        return err
+      })
+  }
+
   const view = async (data, url) => {
+    return axios.request({
+      url: api + url,
+      method: 'POST',
+      data
+    })
+    .then((res) => {
+      return res.data
+    })
+    .catch((err) => {
+      return err
+    })
+  }
+
+  const process = async (data, url) => {
     return axios.request({
       url: api + url,
       method: 'POST',
@@ -37,6 +65,8 @@ export function useSearch() {
     view,
     debounce,
     api,
-    asset
+    asset,
+    process,
+    fetch
   }
 }

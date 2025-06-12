@@ -1,57 +1,90 @@
 <template>
-  <div style="">
-    <div class="row" style="height: 100vh;">
+  <div class="bg">
+    <!-- <video autoplay muted loop playsinline class="video-fit">
+      <source src="video-login.mp4" type="video/mp4" />
+      Your browser does not support HTML5 video.
+    </video> -->
+    <div class="row" style="">
       <!-- <div class="col-md-8">
         <div class="row flex flex-center">
           <div class="col-4 text-h5">
           </div>
         </div>
       </div> -->
-      <div class="col-md-8 col-sm-12 col-xs-12 text-center bg-red" style="padding: 10px;">
+      <div v-if="false" class="col-md-8 col-sm-12 col-xs-12 text-center" style="padding: 10px;">
+        <video v-if="false" autoplay muted loop playsinline class="video-bg">
+          <source src="video-login.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+        </video>
+        <div class="embed-container" v-if="false">
+          <iframe
+            :src="`https://www.youtube.com/embed?listType=playlist&list=${playlistId}&autoplay=1&loop=1&mute=1`"
+            frameborder="0"
+            allow="autoplay; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        </div>
       </div>
-      <div class="col-md-4 col-sm-12 col-xs-12 text-center flex flex-center" style="padding: 10px; background-color: #ffd1dc; height: 100vh;">
-        <div class="row shadow-5" style="padding: 30px; margin: 10px; background-color: #ffffff; border-radius: 10px; color: #fc6c85;">
-          <div class="col-12 text-h4 text-bold">
-            {{ getSetting.name }}
-          </div>
-          <div class="col-12" style="padding-top: 70px;">
-            <q-input color="pink-3" outlined v-model="login.email" label="Email Address" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')">
-              <template v-slot:prepend>
-                <q-icon color="pink-3" name="email" />
-              </template>
+      <div class="col-md-8 col-sm-12 col-xs-12 flex flex-center" style="height: 95vh;">
+        <div class="video-wrapper">
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            class="absolute-full"
+            style="object-fit: cover;"
+          >
+            <source src="video-login.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-12 col-xs-12 text-center flex flex-center" style="padding: 10px; background-color: rgba(255, 255, 255, 0); height: 95vh;">
+        <div>
+          <div class="row shadow-5" style="padding: 30px; margin: 10px; background-color: rgba(255, 255, 255, 0.9); border-radius: 30px; color: #fc6c85;">
+            <div class="col-12 text-h4 text-bold">
+              {{ getSetting.name }}
+            </div>
+            <div class="col-12" style="padding-top: 30px;">
+              <q-input color="pink-3" outlined v-model="login.email" label="Email Address" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')">
+                <template v-slot:prepend>
+                  <q-icon color="pink-3" name="email" />
+                </template>
 
-              <template v-slot:hint>
-                Field hint
-              </template>
-            </q-input>
-          </div>
-          <div class="col-12" style="padding-top: 10px;">
-            <q-input type="password" color="pink-3" outlined v-model="login.password" label="Password" :class="error.password ? 'error-border' : ''" @update:model-value="clearError('password')">
-              <template v-slot:prepend>
-                <q-icon color="pink-3" name="vpn_key" />
-              </template>
-              <template v-slot:append>
-                <q-icon color="pink-3" name="close" @click="text = ''" class="cursor-pointer" />
-              </template>
+                <template v-slot:hint>
+                  Field hint
+                </template>
+              </q-input>
+            </div>
+            <div class="col-12" style="padding-top: 10px;">
+              <q-input type="password" color="pink-3" outlined v-model="login.password" label="Password" :class="error.password ? 'error-border' : ''" @update:model-value="clearError('password')">
+                <template v-slot:prepend>
+                  <q-icon color="pink-3" name="vpn_key" />
+                </template>
+                <template v-slot:append>
+                  <q-icon color="pink-3" name="close" @click="text = ''" class="cursor-pointer" />
+                </template>
 
-              <template v-slot:hint>
-                Field hint
-              </template>
-            </q-input>
-          </div>
-          <div class="col-12" style="padding-top: 20px;">
-            <div class="row">
-              <div class="col-12">
-                <q-btn class="full-width" style="background-color: #ffd1dc; color: #002855;" label="Login" @click="authentication()" />
-              </div>
-              <div class="col-12" style="padding-top: 10px; color: #002855;"  v-if="false">
-                <div class="cursor-pointer text-h6" @click="register" style="text-decoration: underline;">
-                Don't have an account? Sign up
+                <template v-slot:hint>
+                  Field hint
+                </template>
+              </q-input>
+            </div>
+            <div class="col-12" style="padding-top: 20px;">
+              <div class="row">
+                <div class="col-12">
+                  <q-btn class="full-width" style="background-color: #ffd1dc; color: #002855;" label="Login" @click="authentication()" />
                 </div>
+                <div class="col-12" style="padding-top: 10px; color: #002855;"  v-if="false">
+                  <div class="cursor-pointer text-h6" @click="register" style="text-decoration: underline;">
+                  Don't have an account? Sign up
+                  </div>
+                </div>
+                <!-- <div class="col-12">
+                  <q-btn class="full-width shadow-5" style="border-radius: 20px;" size="lg" color="primary" label="GET_SETTING" @click="get_setting()" />
+                </div> -->
               </div>
-              <!-- <div class="col-12">
-                <q-btn class="full-width shadow-5" style="border-radius: 20px;" size="lg" color="primary" label="GET_SETTING" @click="get_setting()" />
-              </div> -->
             </div>
           </div>
         </div>
@@ -63,15 +96,20 @@
 <script setup>
 import { useAuthStore } from 'src/stores/auth'
 import { useCreateUpdate } from 'src/composables/create-update'
-import { ref } from 'vue'
+import { ref, getCurrentInstance, onMounted } from 'vue'
+const { appContext } = getCurrentInstance()
 
 import { useSettingStore } from 'src/stores/settings'
 const { getSetting } = useSettingStore()
 
 import { useTheme } from 'src/composables/themes'
+
 const {
   defaultThemeColor
 } = useTheme()
+
+// const videoId = '6coKrcREW-I?si=nfkjBxfKAwlwFFHo'
+const playlistId = 'PLFvdLj-YsQQDPq5AZsPHsNoRL8-DdgJvi'
 
 const {
   auth,
@@ -96,6 +134,21 @@ const {
   setClinicDetails
 } = useAuthStore()
 
+const socket = appContext.config.globalProperties.$socket
+socket.connect()
+
+function onLoginSuccess(user) {
+  console.log('socket', socket)
+  if (!socket.connected) {
+    socket.connect();
+  } else {
+    socket.emit('authenticate', {
+      id: user.id,
+      full_name: user.full_name
+    }); // Already connected
+  }
+}
+
 const authentication = () => {
   auth(login.value, 'login')
     .then((res) => {
@@ -103,13 +156,17 @@ const authentication = () => {
       setUser(formatUser(res.data.user))
       setClinic(res.data.user)
       setClinicDetails(res.data.user)
-      router.replace('/dashboard')
-      _____message('success')
-      $q.loading.hide()
-      defaultThemeColor()
+      onLoginSuccess(res.data.user)
+      const s = true
+      if (s) {
+        router.replace('/dashboard')
+        _____message('success')
+        $q.loading.hide()
+        defaultThemeColor()
+      }
     })
     .catch((err) => {
-      // console.log('err', err)
+      console.log('err', err)
       if (err.response.status === 422) {
         error.value = err.response.data.message
         _____message('err')
@@ -153,4 +210,88 @@ const clearError = (index = '') => {
   }
 }
 
+onMounted(() => {
+  console.log('authenticate', socket)
+  // socket.emit('authenticate', 'Hello World')
+})
 </script>
+
+<style scoped>
+.embed-container {
+  margin-top: 50px;
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.embed-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video-fit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3;
+}
+
+.video-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 0, 0, 0.5); /* Semi-transparent red */
+  z-index: -1;
+}
+
+.bg {
+  /* The image used */
+  background-image: url('app/public/image-login.png');
+
+  /* Full height */
+  height: 99vh;
+
+  /* Center and scale the image nicely */
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.8;
+}
+
+.video-wrapper {
+  position: relative;
+  width: 95%;            /* Optional: Adjust to control video width */
+  padding-top: 45%;      /* 16:9 ratio = 9/16 = 0.5625 => 56.25% padding-top, this is tighter */
+  border-radius: 20px;
+  background-color: #6ab04c; /* fallback for green area */
+}
+
+.absolute-full {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  border-radius: 20px;
+}
+</style>

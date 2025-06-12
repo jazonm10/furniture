@@ -110,7 +110,9 @@
                     </q-chip>
                   </div>
                 </div>
-                <div class="row q-mt-md">
+                <div class="row q-mt-md" v-if="$q.has_permission([
+                    'menu fee'
+                  ])">
                   <div class="col-12">
                     <q-btn class="button-theme full-width"
                     v-if="!form.is_settled" label="Proceed Payment" @click="processPayment(form)" />

@@ -14,9 +14,9 @@
           </div>
         </div>
       </div>
-      <div class="col-12">
+      <!-- <div class="col-12">
         <spark-line />
-      </div>
+      </div> -->
     </div>
   </q-page>
 </template>

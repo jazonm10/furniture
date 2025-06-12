@@ -41,7 +41,9 @@
               <q-tab name="form" label="Form" v-if="$q.has_permission([
                 'menu medical certificate', 'menu prescription', 'menu laboratory request'
               ])" />
-              <q-tab name="fees" label="Fees" />
+              <q-tab name="fees" label="Fees" v-if="$q.has_permission([
+                'menu patient fee'
+              ])"/>
             </q-tabs>
 
             <q-separator />
@@ -234,7 +236,8 @@ const {
   dialog,
   maximizedToggle,
   saveWithFile,
-  loading
+  loading,
+  patientGender
 } = useFunction('patient')
 
 const {
@@ -295,7 +298,7 @@ const refreshPatientInformation = (params) => {
   tab.value = 'patient'
   form.value = params
   dialog.value = true
-  url.value = params.format_url.url
+  url.value = params.format_url.url ? params.format_url.url : patientGender(params).avatar
 }
 
 const refreshGuardianInformation = (params) => {
@@ -367,7 +370,7 @@ const viewPatient = (params) => {
   tab.value = 'patient'
   form.value = params
   dialog.value = true
-  url.value = params.format_url.url
+  url.value = params.format_url.url ? params.format_url.url : params.avatar
   guardians.value = params.guardians.map((v) => {
     v.full_name = v.first_name + ' ' + v.last_name
     return v
