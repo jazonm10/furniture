@@ -12,7 +12,7 @@
       >
         <q-toolbar class="header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Contacts {{ onlineUsers }}
+            Chat
           </q-toolbar-title>
           <q-btn dense flat icon="arrow_forward" v-close-popup>
             <q-tooltip content-class="bg-white text-primary">Hide</q-tooltip>
@@ -20,7 +20,7 @@
         </q-toolbar>
         <q-separator :dark="dark"/>
           <div v-if="modeType === 'list'">
-            <div class="q-pa-sm">
+            <div class="q-pa-sm" v-if="false">
               <q-toolbar class="bg-primary text-white rounded-borders">
                 <q-btn @click="selectMode('list', [])" round dense flat icon="home" class="q-mr-xs" />
                 <q-input style="padding-left: 10px;" dark class="full-width" dense standout label="Seach Contact" v-model="filter" @update:model-value="debounceSearch">
@@ -33,6 +33,42 @@
             <q-scroll-area style="height: 50vh;">
               <!-- <div><pre>{{ usersWithOnlineStatus }}</pre></div> -->
               <q-list >
+                <q-item v-for="other in otherConversation" :key="other.conversation_id" class="q-my-sm" clickable v-ripple @click="selectMode('select', other)">
+                  <q-item-section avatar>
+                    <!-- <q-avatar color="primary" text-color="white">
+                      <img src="https://cdn.quasar.dev/img/avatar2.jpg">
+                    </q-avatar> -->
+                    <q-avatar :color="other.color" text-color="white">
+                      {{ capitalizeFirst(other.label) }}
+                    </q-avatar>
+                  </q-item-section>
+
+                  <q-item-section>
+                    <q-item-label>{{ other.label }}</q-item-label>
+                    <q-item-label caption lines="2">
+                      <!-- {{ contact.latest_message || 'No Message Yet' }} -->
+                      <!-- <span class="text-weight-bold">Janet</span>
+                      -- I'll be in your neighborhood doing errands this
+                      weekend. Do you want to grab brunch? -->
+                    </q-item-label>
+                  </q-item-section>
+
+                  <q-item-section side >
+                    
+                    <!-- <q-item-label>Date</q-item-label> -->
+                    <q-item-label style="padding-top: 5px;">
+                      <span class="text-weight-bold" >
+                        <q-icon size="xs" name="brightness_1" :color="other.color" />
+                      </span>
+                    </q-item-label>
+                    
+                  </q-item-section>
+
+                  <!-- <q-item-section side>
+                    <q-icon name="brightness_1" color="green" />
+                  </q-item-section> -->
+                </q-item>
+                <q-separator />
                 <q-item v-for="contact in usersWithOnlineStatus" :key="contact.id" class="q-my-sm" clickable v-ripple @click="selectMode('select', contact)">
                   <q-item-section avatar>
                     <!-- <q-avatar color="primary" text-color="white">
@@ -46,7 +82,7 @@
                   <q-item-section>
                     <q-item-label>{{ contact.user.full_name }}</q-item-label>
                     <q-item-label caption lines="2">
-                      {{ contact.latest_message || 'No Message Yet' }}
+                      {{ contact.user.clinic_name || '' }}
                       <!-- <span class="text-weight-bold">Janet</span>
                       -- I'll be in your neighborhood doing errands this
                       weekend. Do you want to grab brunch? -->
@@ -109,9 +145,9 @@
                     :sent="data.is_me"
                     :stamp="formatTimeAgo(data.created_at)"
                   >
-                    <template v-slot:name>{{ data.is_me ? 'Me' : userDetails.full_name }}</template>
+                    <template v-slot:name>{{ data.is_me ? 'Me' : data.full_name }}</template>
                     <template v-slot:avatar>
-                        <q-avatar style="font-size: 40px; margin-left: 10px; margin-right: 10px;" color="primary" text-color="white">{{ capitalizeFirst(data.is_me ? 'Me' : userDetails.full_name) }}</q-avatar>
+                        <q-avatar style="font-size: 40px; margin-left: 10px; margin-right: 10px;" color="primary" text-color="white">{{ capitalizeFirst(data.full_name) }}</q-avatar>
                     </template>
                   </q-chat-message>
                 </q-infinite-scroll>
@@ -175,6 +211,8 @@ const textMessage = ref('')
 
 import { socket } from 'boot/socket'
 
+import _ from 'lodash'
+
 const profile = ref({
   full_name: '',
   avatar: ''
@@ -207,12 +245,24 @@ function capitalizeFirst (str) {
   return str.charAt(0).toUpperCase()
 }
 
+const formatParticipant = (data) => {
+  if (_.isEmpty(data)) return []
+  return data.map((v) => {
+    const profile = v.sender.profile
+    const clinic = v.sender.clinic || { name: '' }
+    v.is_me = v.sender.id === userId.value
+    v.full_name = profile.first_name + ' ' + profile.last_name
+    v.clinic_name = clinic.name
+    return v
+  })
+}
 const conversation = async (conversationId) => {
   console.log('conversation', conversationId)
   fetch({}, 'conversations/' + conversationId + '/messages')
     .then((r) => {
-      console.log('conversation', r)
-      messages.value = r.messages.data
+      const clean = formatParticipant(r.messages.data)
+      console.log('conversation clean', clean)
+      messages.value = _.isEmpty(clean) ? [] : _.reverse([...clean])
       conversationSelectedId.value = conversationId
       totalPage.value = r.messages.last_page
       setTimeout(() => {
@@ -224,13 +274,14 @@ const conversation = async (conversationId) => {
 const hasMoreConversation = async (_index) => {
   if (conversationSelectedId.value) {
     return fetch({
-      page: _index + 1
+      page: _index
     }, 'conversations/' + conversationSelectedId.value + '/messages')
       .then((r) => {
         console.log('conversation', r)
-        const moreMessages = r.messages.data
+        const moreMessages = formatParticipant(r.messages.data)
+        // const moreMessages = r.messages.data
         moreMessages.forEach((v) => {
-          messages.value.push(v)
+          messages.value.unshift(v)
         })
         totalPage.value = r.messages.last_page
         return r
@@ -256,15 +307,23 @@ const sendMessage = (message) => {
     type: 'text'
   }, `conversations/${conversationSelectedId.value}/messages`)
     .then((r) => {
-      console.log('fetchOrCreate', r)
+      console.log('sendMessage', r)
       
       socket.emit('chat:send', {
         conversationId: r.conversation_id,
         receiver_id: r.receiver_id,
         message,
-        is_me: false
+        is_me: false,
+        full_name: fullName.value,
+        clinic_name: clinicName.value
       })
-      messages.value.push({ is_me: true, message, created_at: new Date() })
+      messages.value.push({
+        full_name: fullName.value,
+        clinic_name: clinicName.value,
+        is_me: true,
+        message,
+        created_at: new Date()
+      })
       textMessage.value = ''
       setTimeout(() => {
         scrollToBottom()
@@ -309,6 +368,11 @@ const onLoad = async (index, done) => {
   // }, 2000)
 }
 
+const otherConversation = ref([
+  { label: 'General', conversation_id: 1, color: 'purple', full_name: 'General' },
+  { label: 'Announcement', conversation_id: 2, color: 'green', full_name: 'Announcement' }
+])
+
 const scrollToBottom = () => {
   const container = chatContainer.value
   if (container) {
@@ -343,7 +407,7 @@ const selectMode = (mode, data) => {
       }
     }
     userDetails.value = {
-      full_name: data.user.full_name,
+      full_name: data.user ? data.user.full_name : data.full_name,
       is_online: data.is_online
     }
   }
@@ -367,6 +431,14 @@ const authStore = useAuthStore()
 
 const userId = computed(() => {
   return authStore.user.id
+})
+
+const fullName = computed(() => {
+  return authStore.user.full_name
+})
+
+const clinicName = computed(() => {
+  return authStore.user.clinic ? authStore.user.clinic.name : 'Owner'
 })
 
 const usersWithOnlineStatus = computed(() => {
@@ -397,6 +469,12 @@ onMounted(() => {
           scrollToBottom()
         }, 100)
       }
+    }
+    if ([1, 2].includes(params.conversationId)) {
+      messages.value.push(params)
+      setTimeout(() => {
+        scrollToBottom()
+      }, 100)
     }
   })
 })
