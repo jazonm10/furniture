@@ -1,7 +1,7 @@
 import axios from 'axios'
 import config from 'src/services/config'
 import { useQuasar } from 'quasar'
-import _ from 'lodash'
+import _, { debounce } from 'lodash'
 import moment from 'moment'
 
 export function useApi() {
@@ -51,6 +51,18 @@ export function useApi() {
     })
   }
 
+  const generated = async (data, url, header = {}) => {
+    $q.loading.show({
+      message: 'Please wait, generating report ....'
+    })
+    return axios.request({
+      url: config.api + url,
+      method: 'POST',
+      header,
+      data
+    })
+  }
+
   const deleted = async (id, url, header = {}) => {
     $q.loading.show({
       message: 'Please wait, deleting ....'
@@ -67,8 +79,10 @@ export function useApi() {
     fetch,
     process,
     deleted,
+    generated,
     $q,
     _,
-    moment
+    moment,
+    debounce
   }
 }

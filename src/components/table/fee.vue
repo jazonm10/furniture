@@ -19,6 +19,35 @@
             <div class="col-md-6 text-h5 text-primary">
               <i v-if="messageHeader">{{ messageHeader }}</i>
             </div>
+            <q-select class="primary"
+              use-input dense
+              hide-selected
+              fill-input
+              input-debounce="500"
+              v-model="clinic"
+              :options="clinicList"
+              @filter="debounceSearchClinic"
+              @update:model-value="selectClinic(clinic)"
+              label="Select Clinic"
+              outlined
+            >
+              <template v-slot:no-option>
+                <q-item>
+                  <q-item-section class="text-grey">
+                    No results
+                  </q-item-section>
+                </q-item>
+              </template>
+              <template v-slot:option="scope">
+                <q-item
+                  v-bind="scope.itemProps"
+                >
+                  <q-item-section>
+                    <q-item-label class="">{{ scope.opt.label }}</q-item-label>
+                  </q-item-section>
+                </q-item>
+              </template>
+            </q-select>
           </div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
           <!-- filterDate {{ filterDate }} {{ filterDateLabel }} -->
@@ -52,7 +81,7 @@
               class="button-theme full-width"
               label="Generate Report"
               split
-              @click="action('generate_report', [])"
+              @click="action('generate_report', data.rows)"
             >
               <q-list>
                 <q-item v-for="(value, key) in moreFunction" :key="key" clickable v-close-popup @click="action(value.action, [])">
@@ -218,6 +247,52 @@ const action = (a, b) => {
 const onRequest = (value) => {
   console.log('onRequest', value)
   emit('paginate', value)
+}
+
+import { useApi } from 'src/composables/api'
+
+const {
+  fetch,
+  debounce
+} = useApi()
+
+const clinicList = ref([])
+const clinic = ref('')
+
+const debounceSearchClinic = debounce((val, update) => {
+  update(() => {
+    searchClinic(val)
+  })
+}, 500)
+
+const searchClinic = async (filter) => {
+  fetch({
+    page: 1,
+    per_row: 20,
+    filter
+  }, 'clinic')
+    .then((r) => {
+      console.log('searchClinic', r)
+      clinicList.value = r.data.data.map((v) => {
+        v.label = v.name
+        v.value = v.id
+        return v
+      })
+      clinicList.value.unshift({
+        label: 'All Clinic',
+        value: ''
+      })
+    })
+}
+
+const selectClinic = (params) => {
+  console.log('selectClinic', params)
+  action(
+    'clinic_type',
+    {
+      clinic_id: params.id
+    }
+  )
 }
 
 </script>

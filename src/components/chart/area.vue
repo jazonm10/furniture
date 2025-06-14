@@ -1,16 +1,15 @@
 <template>
   <div id="chart" class="q-pa-sm">
     <q-card
-      class="my-card"
+      class="my-card  shadow-2 rounded-borders"
     >
       <q-card-section>
-        <div class="text-h6 header-label-theme">Appointment</div>
-        <div class="text-subtitle2 header-label-theme">This Week</div>
+        <div class="text-h6 header-label-theme">{{ data.title }}</div>
+        <div class="text-subtitle2 header-label-theme">This Year</div>
       </q-card-section>
 
       <q-card-section class="q-pt-none">
         <apexchart
-          type="area"
           height="350"
           :options="chartOptions"
           :series="series"
@@ -23,27 +22,42 @@
 
 <script setup>
 import { ref } from 'vue'
-function getRandomArrayFromSet(length, allowedValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]) {
-  return Array.from({ length }, () => {
-    const randomIndex = Math.floor(Math.random() * allowedValues.length)
-    return allowedValues[randomIndex]
-  })
-}
-const series = ref([{
-  name: 'Chonghua Hospital Mandaue Room 643 Medical Arts Building',
-  data: getRandomArrayFromSet(7)
-}, {
-  name: 'ChongHua Hospital Cebu Room 1106 Medical Mall Building',
-  data: getRandomArrayFromSet(7)
-}, {
-  name: 'Womens Ultrasound Center & Multispecialty Clinic AWPM Building Mandaue',
-  data: getRandomArrayFromSet(7)
-}])
+import _ from 'lodash'
+const isLoad = ref(false)
+
+const data = ref({
+  title: '',
+  data: []
+})
+
+// function getRandomArrayFromSet(length, allowedValues = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]) {
+//   return Array.from({ length }, () => {
+//     const randomIndex = Math.floor(Math.random() * allowedValues.length)
+//     return allowedValues[randomIndex]
+//   })
+// }
+
+const categories = ['January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December']
+
+// const series = ref([{
+//   name: 'Chonghua Hospital Mandaue Room 643 Medical Arts Building',
+//   data: getRandomArrayFromSet(7)
+// }, {
+//   name: 'ChongHua Hospital Cebu Room 1106 Medical Mall Building',
+//   data: getRandomArrayFromSet(7)
+// }, {
+//   name: 'Womens Ultrasound Center & Multispecialty Clinic AWPM Building Mandaue',
+//   data: getRandomArrayFromSet(7)
+// }])
+
+const series = ref([])
 
 const chartOptions = ref({
   chart: {
-    height: 350,
-    type: 'area'
+    type: 'area',
+    stacked: false,
+    toolbar: { show: true }
   },
   dataLabels: {
     enabled: false
@@ -52,13 +66,47 @@ const chartOptions = ref({
     curve: 'smooth'
   },
   xaxis: {
-    type: 'datetime',
-    categories: ["2018-09-19T00:00:00.000Z", "2018-09-19T01:30:00.000Z", "2018-09-19T02:30:00.000Z", "2018-09-19T03:30:00.000Z", "2018-09-19T04:30:00.000Z", "2018-09-19T05:30:00.000Z", "2018-09-19T06:30:00.000Z"]
+    categories
   },
-  tooltip: {
-    x: {
-      format: 'dd/MM/yy HH:mm'
-    },
-  },
+  // yaxis: {
+  //   labels: {
+  //     formatter: val => '₱' + val.toLocaleString()
+  //   }
+  // },
+  // tooltip: {
+  //   y: {
+  //     formatter: val => '₱' + val.toLocaleString()
+  //   }
+  // },
+  // tooltip: {
+  //   x: {
+  //     format: 'dd/MM/yy HH:mm'
+  //   },
+  // },
+})
+
+const load = (props) => {
+  isLoad.value = false
+  console.log('categories', props.data)
+  data.value.title = props.title
+  const totalSales = props.data
+  // chartOptions.value.xaxis.categories = Object.keys(totalSales);
+  // series.value[0].data = Object.values(totalSales).map(v => parseFloat(v));
+  _.each(totalSales, (value, index) => {
+    series.value.push({
+      name: index,
+      data: Object.values(value).map(v => parseFloat(v))
+    })
+  })
+  setTimeout(() => {
+    isLoad.value = true
+  }, 500)
+}
+
+defineExpose({
+  load
+})
+defineOptions({
+  inheritAttrs: false
 })
 </script>

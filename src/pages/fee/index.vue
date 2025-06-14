@@ -69,7 +69,7 @@
 import { onMounted, ref } from 'vue'
 import { useFunction } from 'src/composables/useFunction'
 import { useFormatter } from 'src/composables/formatter'
-
+import Print from 'src/pages/fee/print.js'
 const { formatName } = useFormatter()
 const moreFunction = ref([
   {
@@ -80,31 +80,11 @@ const moreFunction = ref([
   }
 ])
 
-const formatTable = (res) => {
-  console.log('formatTable', res)
-  data.value.rows = res.map((v) => {
-    v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
-    v.format_date = moment(v.date).format('LL')
-    v.button_mode = 2
-    var button = []
-    button.push({
-      label: 'View',
-      icon: 'visibility',
-      color: 'primary',
-      action: 'edit'
-    })
-    v.button = button
-    return v
-  })
-  loading.value = false
-}
-
 const {
   loading,
   data,
   pagination,
   _default,
-  paginate,
   saved,
   clear,
   clearError,
@@ -119,15 +99,14 @@ const {
   handleError,
   moment
 } = useFunction({
-  url: 'payment',
-  formatTable
+  url: 'payment'
 })
 
 data.value.columns = [
   { name: 'full_name', label: 'Name', field: 'full_name', align: 'left' },
   { name: 'clinic_name', label: 'Clinic', field: 'clinic_name', align: 'left' },
   { name: 'service_name', label: 'Service', field: 'service_name', align: 'center' },
-  { name: 'amount', label: 'Total Amount', field: 'total_amount', align: 'center' },
+  { name: 'total_amount', label: 'Total Amount', field: 'total_amount', align: 'center' },
   { name: 'format_date', label: 'Date', field: 'format_date', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
@@ -138,12 +117,11 @@ var fields = ref([
 ])
 
 const filterDate = ref({ from: moment().format('YYYY-MM-DD'), to: moment().add(1, 'day').format('YYYY-MM-DD') })
-
+const filterClinic = ref('')
 const refresh = () => {
   paginate({
     pagination: pagination.value,
-    filter: filter.value,
-    filter_date: JSON.stringify(filterDate.value)
+    filter: filter.value
   })
 }
 
@@ -166,6 +144,75 @@ const processPayment = (params) => {
   feeRef.value.openFee(params, 'view')
 }
 
+import { useApi } from 'src/composables/api'
+
+const {
+  fetch,
+  generated,
+  $q
+} = useApi()
+
+const paginate = async ({
+  pagination: _pagination,
+  filter: _filter
+}) => {
+  loading.value = true
+  var page = _pagination
+  return fetch({
+      page: page.page,
+      per_row: page.rowsPerPage,
+      filter: _filter,
+      filter_date: JSON.stringify(filterDate.value),
+      clinic_id: filterClinic.value
+    }, 'payment')
+      .then((res) => {
+        const { data: _data, current_page, per_page, total } = res.data
+        pagination.value = {
+          page: current_page,
+          rowsPerPage: per_page,
+          rowsNumber: total,
+          descending: false,
+          sortBy: null
+        }
+        data.value.rows = _data.map((v) => {
+          v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
+          v.format_date = moment(v.date).format('LL')
+          v.button_mode = 2
+          var button = []
+          button.push({
+            label: 'View',
+            icon: 'visibility',
+            color: 'primary',
+            action: 'edit'
+          })
+          v.button = button
+          return v
+        })
+        // console.log('pagination', pagination.value, _data)
+        filter.value = _filter
+        loading.value = false
+        return _data
+      })
+}
+
+const generateReport = async () => {
+  console.log('generateReport')
+  generated({
+    filter: filter.value,
+    filter_date: JSON.stringify(filterDate.value),
+    clinic_id: filterClinic.value
+  }, 'generate-sales-report').then((res) => {
+    console.log('generate number', res)
+    const cleaned = res.data.map((v) => {
+      v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
+      v.format_date = moment(v.date).format('LL')
+      return v
+    })
+    Print.generatePdf(cleaned)
+    $q.loading.hide()
+  })
+}
+
 const actionTable = ({ action, data }) => {
   console.log('action 141', action, data)
   clear()
@@ -176,6 +223,11 @@ const actionTable = ({ action, data }) => {
     processPayment(data)
   } else if (action === 'filter_date') {
     filterDate.value = data
+    refresh()
+  } else if (action === 'generate_report') {
+    generateReport()
+  } else if (action === 'clinic_type') {
+    filterClinic.value = data.clinic_id
     refresh()
   }
 }

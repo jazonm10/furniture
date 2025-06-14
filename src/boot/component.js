@@ -24,7 +24,8 @@ export default defineBoot(async ({ app }) => {
   const chart = {
     BarChart: () => import('src/components/chart/bar.vue'),
     AreaChart: () => import('src/components/chart/area.vue'),
-    SparkLine: () => import('src/components/chart/sparkline.vue')
+    SparkLine: () => import('src/components/chart/sparkline.vue'),
+    TopChart: () => import('src/components/chart/top.vue')
   }
 
   const chat = {
