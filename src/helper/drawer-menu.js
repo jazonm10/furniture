@@ -12,43 +12,114 @@ export default {
     }]
 
     if (Helper.has_permission([
-      { name: 'menu appointment' }
+      // { name: 'menu announcement' }
     ])) {
       d.push({
-        name: 'Appointment',
+        name: 'SMS Blast',
         props: {
-          icon: 'calendar_month',
-          link: '/appointment'
+          icon: 'email',
+          link: '/sms-blast'
         },
-        item: []
+        item: [{
+          name: 'List',
+          icon: 'email',
+          link: '/sms-blast',
+          can: Helper.has_permission([{ name: 'menu student' }])
+        },
+        {
+          name: 'Manage Contact',
+          icon: 'email',
+          link: '/manage-sms-blast',
+          can: Helper.has_permission([{ name: 'menu student' }])
+        }]
       })
     }
-    
+
     if (Helper.has_permission([
-      { name: 'menu patient' }
+      { name: 'menu student' },
+      { name: 'menu student attendance' },
+      { name: 'menu manage student attendance' }
     ])) {
       d.push({
-        name: 'Patient',
+        name: 'Student',
         props: {
           icon: 'people',
-          link: '/patient'
+          link: '/employee-attendance'
+        },
+        item: [
+          {
+            name: 'List',
+            icon: 'people',
+            link: '/student',
+            can: Helper.has_permission([{ name: 'menu student' }])
+          },
+          {
+            name: 'Attendance',
+            icon: 'people',
+            link: '/student-attendance',
+            can: Helper.has_permission([{ name: 'menu student attendance' }])
+          },
+          {
+            name: 'Manage Attendance',
+            icon: 'people',
+            link: '/manage-student-attendance',
+            can: Helper.has_permission([{ name: 'menu manage student attendance' }])
+          }
+        ]
+      })
+    }
+
+    if (Helper.has_permission([
+      { name: 'menu enrollment' }
+    ])) {
+      d.push({
+        name: 'Enrollment',
+        props: {
+          icon: 'calendar_month',
+          link: '/enrollment'
         },
         item: []
       })
     }
 
-    if (Helper.has_permission([
-      { name: 'menu fee' }
-    ])) {
-      d.push({
-        name: 'Fee',
-        props: {
-          icon: 'receipt_long',
-          link: '/fee'
-        },
-        item: []
-      })
-    }
+    // if (Helper.has_permission([
+    //   { name: 'menu appointment' }
+    // ])) {
+    //   d.push({
+    //     name: 'Appointment',
+    //     props: {
+    //       icon: 'calendar_month',
+    //       link: '/appointment'
+    //     },
+    //     item: []
+    //   })
+    // }
+    
+    // if (Helper.has_permission([
+    //   { name: 'menu patient' }
+    // ])) {
+    //   d.push({
+    //     name: 'Patient',
+    //     props: {
+    //       icon: 'people',
+    //       link: '/patient'
+    //     },
+    //     item: []
+    //   })
+    // }
+
+    // if (Helper.has_permission([
+    //   { name: 'menu fee' }
+    // ])) {
+    //   d.push({
+    //     name: 'Fee',
+    //     props: {
+    //       icon: 'receipt_long',
+    //       link: '/fee'
+    //     },
+    //     item: []
+    //   })
+    // }
 
     // if (Helper.has_permission([
     //   { name: 'menu user' }
@@ -76,6 +147,24 @@ export default {
         },
         item: [
           {
+            name: 'Section',
+            icon: 'people',
+            link: '/section',
+            can: Helper.has_permission([{ name: 'menu section' }])
+          },
+          {
+            name: 'Grade',
+            icon: 'people',
+            link: '/grade',
+            can: Helper.has_permission([{ name: 'menu grade' }])
+          },
+          {
+            name: 'School Year',
+            icon: 'people',
+            link: '/school-year',
+            can: Helper.has_permission([{ name: 'menu school year' }])
+          },
+          {
             name: 'License Key',
             icon: 'key',
             link: '/license-key',
@@ -86,25 +175,25 @@ export default {
             icon: 'person',
             link: '/user',
             can: Helper.has_permission([{ name: 'menu user' }])
-          },
-          {
-            name: 'Service',
-            icon: 'person',
-            link: '/service',
-            can: Helper.has_permission([{ name: 'menu service' }])
-          },
-          {
-            name: 'Insurance',
-            icon: 'person',
-            link: '/insurance',
-            can: Helper.has_permission([{ name: 'menu service' }])
-          },
-          {
-            name: 'Payment Type',
-            icon: 'person',
-            link: '/payment-type',
-            can: Helper.has_permission([{ name: 'menu service' }])
           }
+          // {
+          //   name: 'Service',
+          //   icon: 'person',
+          //   link: '/service',
+          //   can: Helper.has_permission([{ name: 'menu service' }])
+          // },
+          // {
+          //   name: 'Insurance',
+          //   icon: 'person',
+          //   link: '/insurance',
+          //   can: Helper.has_permission([{ name: 'menu service' }])
+          // },
+          // {
+          //   name: 'Payment Type',
+          //   icon: 'person',
+          //   link: '/payment-type',
+          //   can: Helper.has_permission([{ name: 'menu service' }])
+          // }
           // {
           //   name: 'Themes',
           //   icon: 'laptop',

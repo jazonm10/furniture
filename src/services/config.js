@@ -1,17 +1,17 @@
 
 export default {
-  api: 'https://mknportal.kristinenuevasmd.com/api/', // Production
-  static: 'https://mknportal.kristinenuevasmd.com/document/',
-  domain: 'https://mknportal.kristinenuevasmd.com',
-  url: 'https://mknportal.kristinenuevasmd.com',
-  main_url: 'https://mknportal.kristinenuevasmd.com',
-  socket: 'https://socket-io-balw.onrender.com',
-  // api: 'https://backend.test/api/', // development
-  // static: 'https://backend.test/document/',
-  // domain: 'https://backend.test',
-  // url: 'https://backend.test',
-  // main_url: 'http://localhost:9002',
-  // socket: 'http://localhost:3000',
+  // api: 'https://mknportal.kristinenuevasmd.com/api/', // Production
+  // static: 'https://mknportal.kristinenuevasmd.com/document/',
+  // domain: 'https://mknportal.kristinenuevasmd.com',
+  // url: 'https://mknportal.kristinenuevasmd.com',
+  // main_url: 'https://mknportal.kristinenuevasmd.com',
+  // socket: 'https://socket-io-balw.onrender.com',
+  api: 'https://tapsend.test/api/', // development
+  static: 'https://tapsend.test/document/',
+  domain: 'https://tapsend.test',
+  url: 'https://tapsend.test',
+  main_url: 'http://localhost:9002',
+  socket: 'http://localhost:3000',
   // socket: 'https://socket-io-balw.onrender.com',
   weather_api: '264a466e63dc4b15b1651013211707',
   key_value: 'xFuJkL0uYt3CQ7',

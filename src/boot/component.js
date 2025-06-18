@@ -37,8 +37,13 @@ export default defineBoot(async ({ app }) => {
     PatientViewTable: () => import('src/components/table/patient-view-table.vue')
   }
 
+  const student = {
+    StudentTable: () => import('src/components/table/student-table.vue'),
+    CreateStudent: () => import('src/pages/school/student/create.vue')
+  }
 
-  const components = { ...component, ...chart, ...chat, ...patient }
+  const school = { ...student }
+  const components = { ...component, ...chart, ...chat, ...patient, ...school }
 
   for (const [name, componentImporter] of Object.entries(components)) {
     const component = await componentImporter()

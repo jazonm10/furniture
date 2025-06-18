@@ -25,7 +25,12 @@ const routes = [
       { path: 'insurance', name: 'insurance', component: () => import('pages/insurance/index.vue') },
       { path: 'fee', name: 'fee', component: () => import('pages/fee/index.vue') },
       { path: 'payment-type', name: 'payment-type', component: () => import('pages/payment-type/index.vue') },
-      { path: 'license-key', name: 'license-key', component: () => import('pages/license-key/index.vue') }
+      { path: 'license-key', name: 'license-key', component: () => import('pages/license-key/index.vue') },
+      // school
+      { path: 'student', name: 'student', component: () => import('pages/school/student/index.vue') },
+      { path: 'section', name: 'section', component: () => import('pages/school/section/index.vue') },
+      { path: 'grade', name: 'grade', component: () => import('pages/school/grade/index.vue') },
+      { path: 'school-year', name: 'school-year', component: () => import('pages/school/school-year/index.vue') }
     ],
     beforeEnter: function (to, from, next) {
       const token = Helper.checkAuth()
