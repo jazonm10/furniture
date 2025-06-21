@@ -1,7 +1,7 @@
 <template>
   <div>
-    <student-table
-      :title="'Students'"
+    <server-table
+      :title="'Student'"
       :data="data"
       @paginate="paginate"
       @action="actionTable"
@@ -9,74 +9,34 @@
       :pagination="pagination"
       :moreFunction="moreFunction"
     />
-    <q-dialog
-      v-model="dialog"
-      persistent
-      :maximized="maximizedToggle"
-      transition-show="slide-up"
-      transition-hide="slide-down"
-    >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
-      >
-        <q-toolbar class="component-header-theme">
-          <q-toolbar-title class="text-bold text-h5">
-            Services
-          </q-toolbar-title>
-          <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
-            <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
-          </q-btn>
-          <q-btn dense flat icon="crop_square" @click="maximizedToggle = true" :disable="maximizedToggle">
-            <q-tooltip v-if="!maximizedToggle" content-class="bg-white text-primary">Maximize</q-tooltip>
-          </q-btn>
-          <q-btn dense flat icon="close" v-close-popup>
-            <q-tooltip content-class="bg-white text-primary">Close</q-tooltip>
-          </q-btn>
-        </q-toolbar>
-        <q-separator :dark="isDark"/>
-        <q-card-section>
-          <div class="row">
-            <div v-for="(value, index) in fields" :key="index" class="col-12" style="padding: 3px;">
-              <q-input :dark="isDark" v-if="value.type === 'text'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" />
-
-              <q-input :dark="isDark" v-if="value.type === 'number'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" />
-            </div>
-          </div>
-        </q-card-section>
-
-        <q-card-section class="q-pt-none text-left">
-          <div class="row">
-            <div class="col-xs-12 col-md-4 col-sm-4">
-              <q-btn class="full-width button-theme"
-              :loading="loading"
-              label="Save" @click="save()">
-                <template v-slot:loading>
-                  <q-spinner-hourglass class="on-left"/>
-                  Loading...
-                </template>
-              </q-btn>
-            </div>
-          </div>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
-    <div v-show="false">
-      <patient-fee ref="feeRef" @isSettled="refresh" />
-    </div>
+    <create-student ref="createStudentRef" @refresh="refresh"/>
+    <input v-show="false"
+    accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    hint="Accept only [.xlsx]"
+    @change="importStudent"
+    class="file-picker"
+    type="file"
+    ref="myFiles"/>
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useFunction } from 'src/composables/useFunction'
-import { useFormatter } from 'src/composables/formatter'
-import Print from 'src/pages/fee/print.js'
-const { formatName } = useFormatter()
+// import { useFormatter } from 'src/composables/formatter'
+// const { formatName } = useFormatter()
 const moreFunction = ref([
   {
-    label: 'Generate Report',
+    label: 'Import Student (.xlsx)',
     icon: 'print',
     color: 'primary',
-    action: 'generate_report'
+    action: 'import_student'
+  },
+  {
+    label: 'Download Student Format (.xlsx)',
+    icon: 'file_download',
+    color: 'primary',
+    action: 'download_student_format'
   }
 ])
 
@@ -85,36 +45,27 @@ const {
   data,
   pagination,
   _default,
-  saved,
   clear,
-  clearError,
-  error,
   mode,
   dialog,
-  maximizedToggle,
   form,
   filter,
-  isDark,
-  handleSuccess,
-  handleError,
   moment
 } = useFunction({
-  url: 'payment'
+  url: 'section'
 })
 
 data.value.columns = [
-  { name: 'full_name', label: 'Name', field: 'full_name', align: 'left' },
-  { name: 'clinic_name', label: 'Clinic', field: 'clinic_name', align: 'left' },
-  { name: 'service_name', label: 'Service', field: 'service_name', align: 'center' },
-  { name: 'total_amount', label: 'Total Amount', field: 'total_amount', align: 'center' },
-  { name: 'format_date', label: 'Date', field: 'format_date', align: 'center' },
+  { name: 'student_id', label: 'student_id', field: 'student_id', align: 'left' },
+  { name: 'format_name', label: 'Name', field: 'format_name', align: 'left' },
+  { name: 'gender', label: 'Gender', field: 'gender', align: 'center' },
+  { name: 'format_birth_date', label: 'Birth Date', field: 'format_birth_date', align: 'center' },
+  { name: 'contact', label: 'Contact', field: 'contact', align: 'center' },
+  { name: 'address', label: 'Address', field: 'address', align: 'center' },
+  { name: 'guardian_name', label: 'Guardian', field: 'guardian_name', align: 'center' },
+  { name: 'guardian_mobile_number', label: 'Guardian Mobile Number', field: 'guardian_mobile_number', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
-
-var fields = ref([
-  { label: 'Name', field: 'name', type: 'text' },
-  { label: 'Amount', field: 'amount', type: 'number' }
-])
 
 const filterDate = ref({ from: moment().format('YYYY-MM-DD'), to: moment().add(1, 'day').format('YYYY-MM-DD') })
 const filterClinic = ref('')
@@ -125,31 +76,10 @@ const refresh = () => {
   })
 }
 
-const save = () => {
-  saved(form.value, 'services')
-    .then(() => {
-      refresh()
-      clear()
-      handleSuccess()
-    })
-    .catch((err) => {
-      handleError(err)
-    })
-
-}
-
-const feeRef = ref(null)
-const processPayment = (params) => {
-  console.log('process payment')
-  feeRef.value.openFee(params, 'view')
-}
-
 import { useApi } from 'src/composables/api'
 
 const {
-  fetch,
-  generated,
-  $q
+  fetch
 } = useApi()
 
 const paginate = async ({
@@ -175,7 +105,20 @@ const paginate = async ({
           sortBy: null
         }
         data.value.rows = _data.map((v) => {
-          v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
+          // v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
+          const {
+            first_name,
+            last_name,
+            gender,
+            birth_date,
+            contact_number,
+            present_address
+          } = v.user_profile.profile
+          v.format_name = first_name + ' ' + last_name
+          v.gender = gender
+          v.format_birth_date = moment(birth_date).format('LL')
+          v.contact = contact_number
+          v.address = present_address
           v.format_date = moment(v.date).format('LL')
           v.button_mode = 2
           var button = []
@@ -195,41 +138,72 @@ const paginate = async ({
       })
 }
 
-const generateReport = async () => {
-  console.log('generateReport')
-  generated({
-    filter: filter.value,
-    filter_date: JSON.stringify(filterDate.value),
-    clinic_id: filterClinic.value
-  }, 'generate-sales-report').then((res) => {
-    console.log('generate number', res)
-    const cleaned = res.data.map((v) => {
-      v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
-      v.format_date = moment(v.date).format('LL')
-      return v
-    })
-    Print.generatePdf(cleaned)
-    $q.loading.hide()
-  })
-}
-
+const createStudentRef = ref(null)
 const actionTable = ({ action, data }) => {
   console.log('action 141', action, data)
   clear()
   mode.value = action
   if (action === 'create') {
-    dialog.value = true
+    createStudentRef.value.open()
   } else if (action === 'edit') {
-    processPayment(data)
-  } else if (action === 'filter_date') {
-    filterDate.value = data
-    refresh()
-  } else if (action === 'generate_report') {
-    generateReport()
-  } else if (action === 'clinic_type') {
-    filterClinic.value = data.clinic_id
-    refresh()
+    form.value = {
+      id: data.id,
+      name: data.name
+    }
+    dialog.value = true
+  } else if (action === 'import_student') {
+    excelPicker()
+  } else if (action === 'download_student_format') {
+    downloadStudentFormat()
   }
+}
+
+
+import { useHelper } from 'src/composables/useAPI'
+
+const {
+  importExcel,
+  exportExcel
+} = useHelper()
+
+const myFiles = ref(null)
+const excelPicker = () => {
+  myFiles.value.value = ''
+  myFiles.value.click()
+}
+
+const importStudent = async (event) => {
+    var file = event.target.files[0]
+    var s = await importExcel(file, [
+      'student_id',
+      'rfid_no',
+      'first_name',
+      'middle_name',
+      'last_name',
+      'gender',
+      'birth_date',
+      'contact',
+      'address',
+      'guardian_name',
+      'guardian_mobile_number'
+    ])
+    console.log('s', s)
+}
+
+const downloadStudentFormat = () => {
+  exportExcel([{
+    'STUDENT ID': '',
+    'RFID NO.': '',
+    'FIRST NAME': '',
+    'MIDDLE NAME': '',
+    'LAST NAME': '',
+    GENDER: '',
+    'BIRTH DATE FORMAT (MM-DD-YYYY)': '',
+    CONTACT: '',
+    'ADDRESS': '',
+    'GUARDIAN NAME': '',
+    'GUARDIAN MOBILE NUMBER': ''
+  }], 'STUDENT-FORMAT')
 }
 
 defineOptions({
@@ -239,10 +213,10 @@ defineOptions({
 onMounted(() => {
   _default({
     form: {
-      name: '',
-      amount: 0
+      id: null,
+      name: ''
     },
-    url: 'services'
+    url: 'students'
   })
 })
 

@@ -1,13 +1,5 @@
 <template>
   <div>
-    <server-table
-      :title="'Services'"
-      :data="data"
-      @paginate="paginate"
-      @action="actionTable"
-      :loading="loading"
-      :pagination="pagination"
-    />
     <q-dialog
       v-model="dialog"
       persistent
@@ -15,11 +7,11 @@
       transition-show="slide-up"
       transition-hide="slide-down"
     >
-      <q-card style="margin: 0px; border-radius: 0px; min-width: 50vw;"
+      <q-card style="margin: 0px; border-radius: 0px; min-width: 70vw;"
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Services
+            Student
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -34,16 +26,58 @@
         <q-separator :dark="isDark"/>
         <q-card-section>
           <div class="row">
-            <div v-for="(value, index) in fields" :key="index" class="col-12" style="padding: 3px;">
-              <q-input :dark="isDark" v-if="value.type === 'text'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" />
+            <div class="col-md-4 col-sm-12 col-xs-12">
+              <div class="row">
+                <div class="col-12 flex flex-center">
+                  <div class="profile cursor-pointer shadow-7" style="border-radius: 50%;" @click="filePicker" :style="url !== '' ? 'background-image: url(' + url + '); ' : 'background-color: grey;'">
+                  <input
+                    accept="image/*"
+                    @change="pickFile"
+                    class="file-picker"
+                    type="file"
+                    ref="myFiles"/>
+                  </div>
+                </div>
+                <div class="col-12 flex flex-center" style="padding-top: 25px; padding-bottom: 25px;">
+                  <q-btn-group class="button-theme">
+                    <q-btn label="Camera" icon="camera"
+                    @click="openCamera({ type: 'ticket' })"/>
+                    <q-btn label="Attach File" icon="attach_file"
+                    @click="filePicker"/>
+                  </q-btn-group>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="row">
+                <div v-for="(value, index) in fields" :key="index" :class="value.col ?? 'col-12'" style="padding: 3px;">
+                  <q-input :dark="isDark" v-if="value.type === 'text'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" />
 
-              <q-input :dark="isDark" v-if="value.type === 'number'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" />
+                  <q-input :dark="isDark" v-if="value.type === 'number'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" />
+
+                  <q-input :readonly="value.is_disabled" v-if="value.type === 'date'" outlined :color="isDark ? 'grey-4' : 'primary'" :dark="isDark" v-model="form[value.field]" mask="date" :label="value.label" :class="error[value.field] ? 'error-border' : ''">
+                    <template v-slot:append>
+                      <q-icon name="event" class="cursor-pointer">
+                        <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+                          <q-date v-model="form[value.field]" >
+                            <div class="row items-center justify-end">
+                              <q-btn v-close-popup label="Select Date" color="primary" flat @click="clearError(value.field)" />
+                            </div>
+                          </q-date>
+                        </q-popup-proxy>
+                      </q-icon>
+                    </template>
+                  </q-input>
+                  
+                  <q-select v-if="value.type === 'select'" outlined v-model="value.model" :options="value.options" @filter="value.search" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field), value.selected(value.model)" />
+                </div>
+              </div>
             </div>
           </div>
         </q-card-section>
 
-        <q-card-section class="q-pt-none text-left">
-          <div class="row">
+        <q-card-section class="q-pt-none text-right">
+          <div class="row justify-end">
             <div class="col-xs-12 col-md-4 col-sm-4">
               <q-btn class="full-width button-theme"
               :loading="loading"
@@ -58,77 +92,68 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <div v-show="false">
+      <web-cam ref="webcam" @capture="capture" />
+    </div>
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useFunction } from 'src/composables/useFunction'
+import { useApi, useVariables } from 'src/composables/useAPI'
 
-const formatTable = (res) => {
-  console.log('formatTable', res)
-  data.value.rows = res.map((v) => {
-    v.button_mode = 2
-    var button = []
-    button.push({
-      label: 'View',
-      icon: 'visibility',
-      color: 'primary',
-      action: 'edit'
-    })
-    v.button = button
-    return v
-  })
-  loading.value = false
-}
+import Helper from 'src/helper/index'
 
 const {
-  loading,
-  data,
-  pagination,
-  _default,
-  paginate,
   saved,
-  clear,
-  clearError,
-  error,
-  mode,
+  $q
+} = useApi()
+
+const {
   dialog,
   maximizedToggle,
-  form,
-  filter,
-  isDark,
+  loading,
+  error,
+  clearError,
+  handleError,
   handleSuccess,
-  handleError
-} = useFunction({
-  url: 'services',
-  formatTable
+  isDark,
+  formFormat,
+  moment
+} = useVariables()
+
+const form = ref({
+  rfid_no: '',
+  student_id: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  gender: '',
+  birth_date: '',
+  contact: '',
+  address: '',
+  guardian_name: '',
+  guardian_mobile_number: ''
 })
 
-data.value.columns = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left' },
-  { name: 'amount', label: 'Amount', field: 'amount', align: 'center' },
-  { name: 'action', label: 'Action', field: 'action', align: 'center' }
-]
+const emit = defineEmits(['refresh'])
 
-var fields = ref([
-  { label: 'Name', field: 'name', type: 'text' },
-  { label: 'Amount', field: 'amount', type: 'number' }
-])
-
-const refresh = () => {
-  paginate({
-    pagination: pagination.value,
-    filter: filter.value
-  })
+const open = () => {
+  clear()
+  dialog.value = true
 }
 
 const save = () => {
-  saved(form.value, 'services')
+  form.value.file = file.value
+  form.value.birth_date = moment(form.value.birth_date).format('YYYY-MM-DD')
+  saved(formFormat(form.value), 'students', {
+    "Content-Type": "multipart/form-data"
+  })
     .then(() => {
-      refresh()
-      clear()
+      emit('refresh')
       handleSuccess()
+      clear()
+      dialog.value = false
     })
     .catch((err) => {
       handleError(err)
@@ -136,19 +161,89 @@ const save = () => {
 
 }
 
-const actionTable = ({ action, data }) => {
-  console.log('action 141', action, data)
-  clear()
-  mode.value = action
-  if (action === 'create') {
-    dialog.value = true
-  } else if (action === 'edit') {
-    form.value = {
-      id: data.id,
-      name: data.name,
-      amount: data.amount
-    }
-    dialog.value = true
+const options = ref([
+  {
+    label: 'Male',
+    value: 'male'
+  },
+  {
+    label: 'Female',
+    value: 'female'
+  }
+])
+
+const selected = (params) => {
+  if (params) {
+    form.value.gender = params.value
+  }
+}
+
+var fields = ref([
+  { label: 'RFid', field: 'rfid_no', type: 'text' },
+  { label: 'Student ID', field: 'student_id', type: 'text' },
+  { label: 'First Name', field: 'first_name', type: 'text', col: 'col-md-4 col-sm-12 col-xs-12' },
+  { label: 'Middle Name', field: 'middle_name', type: 'text', col: 'col-md-4 col-sm-12 col-xs-12' },
+  { label: 'Last Name', field: 'last_name', type: 'text', col: 'col-md-4 col-sm-12 col-xs-12' },
+  { label: 'Gender', field: 'gender', type: 'select', options: options.value, selected: selected, model: '', col: 'col-md-6 col-sm-12 col-xs-12' },
+  { label: 'Birthdate', field: 'birth_date', type: 'date', is_disabled: true, col: 'col-md-6 col-sm-12 col-xs-12' },
+  { label: 'Contact', field: 'contact', type: 'text', col: 'col-md-6 col-sm-12 col-xs-12' },
+  { label: 'Address', field: 'address', type: 'text', col: 'col-md-6 col-sm-12 col-xs-12' },
+  { label: 'Guardian Name', field: 'guardian_name', type: 'text', col: 'col-md-6 col-sm-12 col-xs-12' },
+  { label: 'Guardian Mobile Number', field: 'guardian_mobile_number', type: 'text', col: 'col-md-6 col-sm-12 col-xs-12' }
+])
+
+const clear = () => {
+  form.value = {
+    rfid_no: '',
+    student_id: '',
+    first_name: '',
+    middle_name: '',
+    last_name: '',
+    gender: '',
+    birth_date: '',
+    contact: '',
+    address: '',
+    guardian_name: '',
+    guardian_mobile_number: ''
+  }
+}
+
+const webcam = ref(null)
+
+const url = ref('')
+const file = ref(null)
+const pictureType = ref('camera')
+
+const openCamera = (props) => {
+  webcam.value.startCamera(props)
+}
+
+const capture = (props) => {
+  var convertFile = Helper.dataURLtoFile(props, 'captured-image.png')
+  url.value = URL.createObjectURL(convertFile)
+  file.value = convertFile
+  pictureType.value = 'camera'
+}
+
+const myFiles = ref(null)
+
+const filePicker = () => {
+  myFiles.value.click()
+}
+
+const pickFile = (event) => {
+  const s = event.target.files[0].size
+  const mb = 1000000 // 1 MB = 1,000,000 Bytes
+  const sizeAllowed = mb * 10
+  if (s > sizeAllowed) {
+    $q.notify({
+      type: 'negative',
+      message: '10MB Max File Upload'
+    })
+  } else {
+    url.value = URL.createObjectURL(event.target.files[0])
+    file.value = event.target.files[0]
+    pictureType.value = 'file'
   }
 }
 
@@ -157,13 +252,10 @@ defineOptions({
 })
 
 onMounted(() => {
-  _default({
-    form: {
-      name: '',
-      amount: 0
-    },
-    url: 'services'
-  })
+})
+
+defineExpose({
+  open
 })
 
 
@@ -172,5 +264,42 @@ onMounted(() => {
 <style lang="css">
 .error-border.q-field--outlined .q-field__control:before {
   border: 3px red solid;
+}
+@media screen and (max-width: 600px) {
+  /* For tablets: */
+  .profile {
+    height: 220px; width: 220px;
+    margin: 0px;
+  }
+
+  .pick-button {
+    display: none;
+  }
+}
+@media screen and (max-width: 500px) {
+  /* For tablets: */
+  .profile {
+    height: 220px; width: 220px;
+    margin: 0px;
+  }
+
+  .pick-button {
+    display: none;
+  }
+}
+.profile {
+  height: 300px; width: 300px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.pick-button {
+  padding: 10px 15px 0px 0px;
+}
+
+.file-picker {
+  visibility:hidden;
+  width:0;
+  height:0;
 }
 </style>

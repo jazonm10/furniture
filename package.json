@@ -34,7 +34,8 @@
     "vue-i18n": "^9.0.0",
     "vue-qrcode-reader": "^5.7.1",
     "vue-router": "^4.0.12",
-    "vue3-apexcharts": "^1.8.0"
+    "vue3-apexcharts": "^1.8.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.1/xlsx-0.20.1.tgz"
   },
   "devDependencies": {
     "@electron/packager": "^18.3.6",
