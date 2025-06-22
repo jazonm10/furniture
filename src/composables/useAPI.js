@@ -10,6 +10,7 @@ export function useApi() {
   const $q = useQuasar()
 
   const saved = async (data, url, header = {}) => {
+    console.log('saved', data)
     $q.loading.show({
       message: 'Please wait, saving ....'
     })
@@ -30,6 +31,47 @@ export function useApi() {
         data
       })
     }
+  }
+
+  const savedForm = async (data, url, header = {}) => {
+    console.log('saved', data);
+    const formData = new FormData();
+    _.each(data, (value, index) => {
+      formData.append(index, value);
+    });
+    
+    if (data.id) {
+      formData.append('_method', 'PUT'); // Laravel method spoof
+    }
+
+    $q.loading.show({
+      message: 'Please wait, saving ....'
+    });
+    
+    return axios.request({
+      url: api + url + (data.id ? '/' + data.id : ''),
+      method: 'POST',
+      header,
+      data: formData
+    })
+
+    // if (data.id) {
+    //   // Update
+    //   return axios.request({
+    //     url: api + url + '/' + data.id,
+    //     method: 'PUT',
+    //     header,
+    //     data: formData
+    //   })
+    // } else {
+    //   // Create
+    //   return axios.request({
+    //     url: api + url,
+    //     method: 'POST',
+    //     header,
+    //     data: formData
+    //   })
+    // }
   }
 
   const fetch = async (params, url) => {
@@ -65,6 +107,7 @@ export function useApi() {
 
   return {
     saved,
+    savedForm,
     fetch,
     process,
     deleted,
@@ -139,6 +182,7 @@ export function useVariables() {
 import xlsx from 'xlsx'
 export function useHelper() {
 
+  const { asset } = useConfig()
   const readFile = (file) => {
     return new Promise((resolve, reject) => {
       var reader = new FileReader()
@@ -179,9 +223,30 @@ export function useHelper() {
     console.log('row', row)
     return row
   }
+
+  const imageFormatter = (v, module) => {
+    const url = asset + '/' + module + '/'
+    let img = {
+      url: '',
+      id: 0,
+      file_id: 0,
+      data: {}
+    }
+    if (!_.isEmpty(v.media)) {
+      const m = v.media[0]
+      img = {
+        url: url + m.id + '/' + m.file_name,
+        id: v.id,
+        file_id: m.id,
+        data: m
+      }
+    }
+    return img
+  }
   
   return {
     exportExcel,
-    importExcel
+    importExcel,
+    imageFormatter
   }
 }

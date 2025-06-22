@@ -47,8 +47,6 @@ const {
   _default,
   clear,
   mode,
-  dialog,
-  form,
   filter,
   moment
 } = useFunction({
@@ -76,7 +74,7 @@ const refresh = () => {
   })
 }
 
-import { useApi } from 'src/composables/api'
+import { useApi } from 'src/composables/useAPI'
 
 const {
   fetch
@@ -106,6 +104,7 @@ const paginate = async ({
         }
         data.value.rows = _data.map((v) => {
           // v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
+          const profile = v.user_profile.profile
           const {
             first_name,
             last_name,
@@ -113,7 +112,9 @@ const paginate = async ({
             birth_date,
             contact_number,
             present_address
-          } = v.user_profile.profile
+          } = profile
+          v = { ...profile, ...v }
+          v.format_url = imageFormatter(profile, 'profile')
           v.format_name = first_name + ' ' + last_name
           v.gender = gender
           v.format_birth_date = moment(birth_date).format('LL')
@@ -146,11 +147,7 @@ const actionTable = ({ action, data }) => {
   if (action === 'create') {
     createStudentRef.value.open()
   } else if (action === 'edit') {
-    form.value = {
-      id: data.id,
-      name: data.name
-    }
-    dialog.value = true
+    createStudentRef.value.view(data)
   } else if (action === 'import_student') {
     excelPicker()
   } else if (action === 'download_student_format') {
@@ -163,7 +160,8 @@ import { useHelper } from 'src/composables/useAPI'
 
 const {
   importExcel,
-  exportExcel
+  exportExcel,
+  imageFormatter
 } = useHelper()
 
 const myFiles = ref(null)

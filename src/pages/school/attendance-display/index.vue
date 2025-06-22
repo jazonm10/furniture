@@ -1,0 +1,159 @@
+<template>
+  <div class="flex flex-center">
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      class="video-bg"
+    >
+      <source src="/8500485-hd_1920_1080_30fps.mp4" type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+    <div class="q-pa-md flex flex-center column q-gutter-md" style="height: 100vh;">
+      <div class="q-gutter-md items-center">
+        <q-btn size="50px"
+          label="Time In"
+          icon="login"
+          :color="selected === 'in' ? 'positive' : 'grey-6'"
+          :outline="selected !== 'in'"
+          @click="select('in')"
+          unelevated
+          class="q-px-xl"
+        />
+        <q-btn size="50px"
+          label="Time Out"
+          icon="logout"
+          :color="selected === 'out' ? 'negative' : 'grey-6'"
+          :outline="selected !== 'out'"
+          @click="select('out')"
+          unelevated
+          class="q-px-xl"
+        />
+      </div>
+    </div>
+    
+    <q-dialog v-model="show">
+      <q-card class="id-card column items-center justify-center">
+        <div class="id-header row items-center justify-between q-pa-sm" style="padding: 20px;">
+          <!-- <img src="http://localhost:9002/icons/favicon-128x128.png" class="logo" /> -->
+          <div class="text-center school-info">
+            <div class="text-white text-bold" style="font-size: 30px;">Toledo National High School</div>
+            <div class="text-white text-h6">Toledo - Manipis Rd, Toledo City, Cebu</div>
+          </div>
+        </div>
+
+        <div class="row q-pa-sm id-body" style="margin-top: 15px; margin-bottom: 15px;">
+          <q-img
+            :src="student.photo"
+            width="180px"
+            height="180px"
+            class="photo"
+          />
+          <div class="q-ml-md text-white text-center">
+            <img src="http://localhost:9002/school/deped_seal.png" class="logo" />
+          </div>
+        </div>
+
+        <div class="id-footer text-white bg-white full-width" style="margin-top: 10px;">
+          <div class="text-bold text-h5" style="margin-top: 20px; color: #0d2c5d;">SCHOOL YEAR {{ student.sy }}</div>
+          <div class="bg-white" style="padding: 10px; margin-bottom: 15px; margin-top: 0px;">
+            <div class="text-h3 text-bold text-white" style="padding: 10px; background-color: #0d2c5d; margin: 10px; border-radius: 10px;">{{ student.student_number }}</div>
+            <div class="text-h4 text-bold text-white" style="padding: 10px; background-color: #0d2c5d; margin: 10px; border-radius: 10px;">{{ student.name }}</div>
+          </div>
+        </div>
+        
+        <div class="text-bold text-h4" style="margin-bottom: 10px; margin-top: 10px; color: #ffffff;">STUDENT</div>
+      </q-card>
+    </q-dialog>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import { onMounted } from 'vue'
+
+const selected = ref('in')
+
+function select(type) {
+  selected.value = type
+
+  if (type === 'in') {
+    console.log('Time In selected')
+    // Do your Time In logic here
+  } else {
+    console.log('Time Out selected')
+    // Do your Time Out logic here
+  }
+}
+
+let show = ref(false); // for v-model from parent
+const student = ref({
+  photo: 'http://localhost:9002/gender/male.png',
+  sy: 'SY 2020-2021',
+  student_number: 'GR9-02199',
+  name: 'JUAN DELA CRUZ',
+  grade_section: 'Grade 9 - Section'
+});
+
+
+onMounted(() => {
+  window.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey === true && ev.keyCode === 66) {
+      console.log('ctrl + b')
+      show.value = !show.value // ctrl + b
+    }
+  })
+})
+</script>
+
+<style scoped>
+.id-card {
+  width: 450px;
+  background-color: #0d2c5d;
+  color: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.id-header {
+  /* background-color: #1c3f73; */
+}
+
+.logo {
+  height: 180px;
+}
+
+.photo {
+  border: 2px solid white;
+}
+
+.id-body {
+  background-color: #0d2c5d;
+}
+
+.id-footer {
+  /* background-color: #1c3f73; */
+  text-align: center;
+}
+
+.video-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.overlay-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>

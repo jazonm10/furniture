@@ -14,6 +14,10 @@ const routes = [
     component: () => import('src/layouts/RegisterPage.vue')
   },
   {
+    path: '/attendance',
+    component: () => import('pages/school/attendance-display/index.vue')
+  },
+  {
     path: '/',
     component: () => import('src/layouts/MainPage.vue'),
     children: [

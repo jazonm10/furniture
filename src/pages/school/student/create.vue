@@ -105,8 +105,9 @@ import { useApi, useVariables } from 'src/composables/useAPI'
 import Helper from 'src/helper/index'
 
 const {
-  saved,
-  $q
+  savedForm,
+  $q,
+  _
 } = useApi()
 
 const {
@@ -118,11 +119,11 @@ const {
   handleError,
   handleSuccess,
   isDark,
-  formFormat,
   moment
 } = useVariables()
 
 const form = ref({
+  id: null,
   rfid_no: '',
   student_id: '',
   first_name: '',
@@ -140,13 +141,27 @@ const emit = defineEmits(['refresh'])
 
 const open = () => {
   clear()
+  clearError()
+  dialog.value = true
+}
+
+const view = (params) => {
+  clearError()
+  _.each(form.value, (value, key) => {
+    form.value[key] = params[key]
+  })
+  fields.value[5].model = {
+    label: params.gender,
+    value: params.gender
+  }
+  url.value = params.format_url.url
   dialog.value = true
 }
 
 const save = () => {
   form.value.file = file.value
   form.value.birth_date = moment(form.value.birth_date).format('YYYY-MM-DD')
-  saved(formFormat(form.value), 'students', {
+  savedForm(form.value, 'students', {
     "Content-Type": "multipart/form-data"
   })
     .then(() => {
@@ -164,11 +179,11 @@ const save = () => {
 const options = ref([
   {
     label: 'Male',
-    value: 'male'
+    value: 'Male'
   },
   {
     label: 'Female',
-    value: 'female'
+    value: 'Female'
   }
 ])
 
@@ -194,6 +209,7 @@ var fields = ref([
 
 const clear = () => {
   form.value = {
+    id: null,
     rfid_no: '',
     student_id: '',
     first_name: '',
@@ -255,7 +271,8 @@ onMounted(() => {
 })
 
 defineExpose({
-  open
+  open,
+  view
 })
 
 
