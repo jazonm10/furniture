@@ -146,7 +146,7 @@ function formatFullName({ first_name, middle_name, last_name }) {
   return `${first} ${middleInitial} ${last}`.trim()
 }
 
-const rfid = ref('TE9SZMNZOV')
+const rfid = ref('')
 const scan = async () => {
   console.log('scan', rfid.value)
   fetch({
@@ -186,12 +186,12 @@ onMounted(() => {
       console.log('scan', rfid.value)
       scan(rfid.value)
       clearTimeout(timer)
-      rfid.value = 'TE9SZMNZOV'
+      rfid.value = ''
     } else {
       rfid.value = rfid.value + ev.key
       timer = setTimeout(() => {
         console.log('rfid input cleared after 3s')
-        rfid.value = 'TE9SZMNZOV'
+        rfid.value = ''
       }, 1000)
     }
   })
