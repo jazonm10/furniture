@@ -138,8 +138,16 @@ function clearTimers() {
   clearInterval(intervalHandle)
 }
 
+function formatFullName({ first_name, middle_name, last_name }) {
+  const first = first_name.toUpperCase()
+  const middleInitial = middle_name ? middle_name.charAt(0).toUpperCase() + '.' : ''
+  const last = last_name.toUpperCase()
+
+  return `${first} ${middleInitial} ${last}`.trim()
+}
+
 const rfid = ref('BWH0WMOC8L')
-const scan = () => {
+const scan = async () => {
   console.log('scan', rfid.value)
   fetch({
     rfid_no: rfid.value,
@@ -148,8 +156,24 @@ const scan = () => {
     .then((res) => {
       console.log('res', res)
       // rfid.value = ''
+      const s = res.data.student
+      console.log('s', s)
+      const u = s.user
+      console.log('u', u)
+      const p = u.profile
+      student.value = {
+        photo: imageFormatter(p, 'profile').url,
+        sy: 'SY 2020-2021',
+        student_number: s.student_id,
+        name: formatFullName(p),
+        grade_section: ''
+      }
+      dialog.value = true
+      startCountdown()
     })
 }
+
+let timer = null
 
 onMounted(() => {
   window.addEventListener('keydown', function (ev) {
@@ -161,8 +185,14 @@ onMounted(() => {
     if (ev.key === 'Enter') {
       console.log('scan', rfid.value)
       scan(rfid.value)
+      clearTimeout(timer)
+      rfid.value = ''
     } else {
       rfid.value = rfid.value + ev.key
+      timer = setTimeout(() => {
+        console.log('rfid input cleared after 3s')
+        rfid.value = ''
+      }, 1000)
     }
   })
   school()
