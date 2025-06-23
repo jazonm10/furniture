@@ -1,69 +1,53 @@
 <template>
   <div class="flex flex-center">
-    <video
-      autoplay
-      muted
-      loop
-      playsinline
-      class="video-bg"
-    >
+    <video autoplay muted loop playsinline class="video-bg">
       <source src="/8500485-hd_1920_1080_30fps.mp4" type="video/mp4" />
       Your browser does not support the video tag.
     </video>
     <div class="q-pa-md flex flex-center column q-gutter-md" style="height: 100vh;">
       <div class="q-gutter-md items-center">
-        <q-btn size="50px"
-          label="Time In"
-          icon="login"
-          :color="selected === 'in' ? 'positive' : 'grey-6'"
-          :outline="selected !== 'in'"
-          @click="select('in')"
-          unelevated
-          class="q-px-xl"
-        />
-        <q-btn size="50px"
-          label="Time Out"
-          icon="logout"
-          :color="selected === 'out' ? 'negative' : 'grey-6'"
-          :outline="selected !== 'out'"
-          @click="select('out')"
-          unelevated
-          class="q-px-xl"
-        />
+        <q-btn size="50px" label="Time In" icon="login" :color="selected === 'in' ? 'positive' : 'grey-6'"
+          :outline="selected !== 'in'" @click="select('in')" unelevated class="q-px-xl" />
+        <q-btn size="50px" label="Time Out" icon="logout" :color="selected === 'out' ? 'negative' : 'grey-6'"
+          :outline="selected !== 'out'" @click="select('out')" unelevated class="q-px-xl" />
       </div>
     </div>
-    
-    <q-dialog v-model="show">
+
+    <q-dialog v-model="dialog">
       <q-card class="id-card column items-center justify-center">
         <div class="id-header row items-center justify-between q-pa-sm" style="padding: 20px;">
           <!-- <img src="http://localhost:9002/icons/favicon-128x128.png" class="logo" /> -->
           <div class="text-center school-info">
-            <div class="text-white text-bold" style="font-size: 30px;">Toledo National High School</div>
-            <div class="text-white text-h6">Toledo - Manipis Rd, Toledo City, Cebu</div>
+            <div class="text-white text-bold" style="font-size: 30px;">{{ schoolDetails.name }}</div>
+            <div class="text-white text-h6">{{ schoolDetails.address }}</div>
           </div>
         </div>
 
         <div class="row q-pa-sm id-body" style="margin-top: 15px; margin-bottom: 15px;">
-          <q-img
-            :src="student.photo"
-            width="180px"
-            height="180px"
-            class="photo"
-          />
+          <q-img :src="student.photo" width="180px" height="180px" class="photo" />
           <div class="q-ml-md text-white text-center">
-            <img src="http://localhost:9002/school/deped_seal.png" class="logo" />
+            <img :src="schoolDetails.url ? schoolDetails.url : 'http://localhost:9002/school/deped_seal.png'"
+              class="logo" />
           </div>
         </div>
 
         <div class="id-footer text-white bg-white full-width" style="margin-top: 10px;">
           <div class="text-bold text-h5" style="margin-top: 20px; color: #0d2c5d;">SCHOOL YEAR {{ student.sy }}</div>
           <div class="bg-white" style="padding: 10px; margin-bottom: 15px; margin-top: 0px;">
-            <div class="text-h3 text-bold text-white" style="padding: 10px; background-color: #0d2c5d; margin: 10px; border-radius: 10px;">{{ student.student_number }}</div>
-            <div class="text-h4 text-bold text-white" style="padding: 10px; background-color: #0d2c5d; margin: 10px; border-radius: 10px;">{{ student.name }}</div>
+            <div class="text-h3 text-bold text-white"
+              style="padding: 10px; background-color: #0d2c5d; margin: 10px; border-radius: 10px;">{{
+                student.student_number }}</div>
+            <div class="text-h4 text-bold text-white"
+              style="padding: 10px; background-color: #0d2c5d; margin: 10px; border-radius: 10px;">{{ student.name }}
+            </div>
           </div>
         </div>
-        
-        <div class="text-bold text-h4" style="margin-bottom: 10px; margin-top: 10px; color: #ffffff;">STUDENT</div>
+
+        <div class="text-bold text-h4" style="margin-bottom: 0px; margin-top: 10px; color: #ffffff;">STUDENT</div>
+
+        <div class="column items-center" style="margin-bottom: 10px;">This dialog will auto-close in {{ countdown }}
+          second{{ countdown === 1
+            ? '' : 's' }}.</div>
       </q-card>
     </q-dialog>
   </div>
@@ -72,6 +56,40 @@
 <script setup>
 import { ref } from 'vue';
 import { onMounted } from 'vue'
+import { useApi, useHelper } from 'src/composables/useAPI'
+
+const {
+  fetch,
+  moment
+} = useApi()
+
+const {
+  imageFormatter
+} = useHelper()
+
+const schoolDetails = ref({
+  name: '',
+  address: '',
+  url: 'http://localhost:9002/icons/favicon-128x128.png',
+  school_id: '',
+  contact_number: '',
+  email: '',
+  school_year: ''
+})
+const school = async () => {
+  return fetch({}, 'school').then((res) => {
+    const s = res.data
+    schoolDetails.value = {
+      name: s.name,
+      address: s.address,
+      url: imageFormatter(s, 'school').url,
+      school_id: s.school_id,
+      contact_number: s.contact_number,
+      email: s.email,
+      school_year: moment(s.created_at).format('YYYY')
+    }
+  })
+}
 
 const selected = ref('in')
 
@@ -87,7 +105,7 @@ function select(type) {
   }
 }
 
-let show = ref(false); // for v-model from parent
+let dialog = ref(false); // for v-model from parent
 const student = ref({
   photo: 'http://localhost:9002/gender/male.png',
   sy: 'SY 2020-2021',
@@ -96,14 +114,58 @@ const student = ref({
   grade_section: 'Grade 9 - Section'
 });
 
+const countdown = ref(10)
+let timeoutHandle = null
+let intervalHandle = null
+
+function startCountdown() {
+  clearTimers()
+  countdown.value = 10
+
+  intervalHandle = setInterval(() => {
+    if (countdown.value > 0) {
+      countdown.value--
+    }
+  }, 1000)
+
+  timeoutHandle = setTimeout(() => {
+    dialog.value = false
+  }, 10000)
+}
+
+function clearTimers() {
+  clearTimeout(timeoutHandle)
+  clearInterval(intervalHandle)
+}
+
+const rfid = ref('BWH0WMOC8L')
+const scan = () => {
+  console.log('scan', rfid.value)
+  fetch({
+    rfid_no: rfid.value,
+    type: selected.value
+  }, 'student/scan')
+    .then((res) => {
+      console.log('res', res)
+      // rfid.value = ''
+    })
+}
 
 onMounted(() => {
   window.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey === true && ev.keyCode === 66) {
       console.log('ctrl + b')
-      show.value = !show.value // ctrl + b
+      dialog.value = !dialog.value // ctrl + b
+      startCountdown()
+    }
+    if (ev.key === 'Enter') {
+      console.log('scan', rfid.value)
+      scan(rfid.value)
+    } else {
+      rfid.value = rfid.value + ev.key
     }
   })
+  school()
 })
 </script>
 

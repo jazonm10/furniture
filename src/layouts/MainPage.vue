@@ -2,44 +2,34 @@
   <q-layout view="lHh Lpr lFf" class="background-theme">
     <q-header elevated class="header-theme">
       <q-toolbar>
-        <q-btn
-          flat
-          dense
-          round
-          @click="toggleLeftDrawer"
-          aria-label="Menu"
-          icon="menu"
-        />
+        <q-btn flat dense round @click="toggleLeftDrawer" aria-label="Menu" icon="menu" />
 
         <q-toolbar-title>
-          {{ getClinicDetails ? getClinicDetails.name : getSettings.name }}
+          {{ schoolDetails.name }}
         </q-toolbar-title>
-        <q-input style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary" label-color="primary" outlined v-model="searchPatient" label="Search Patient" @click="viewPatient()">
+        <q-input style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary"
+          label-color="primary" outlined v-model="searchPatient" label="Search Patient" @click="viewPatient()">
           <template v-slot:append>
             <q-icon name="search" color="primary" />
           </template>
         </q-input>
+        <q-btn flat round icon="settings" @click="openSetting" />
         <q-btn flat round icon="notifications" />
-        <q-btn flat round icon="chat" @click="openChat"/>
+        <q-btn flat round icon="chat" @click="openChat" />
         <!-- <q-btn flat round icon="notifications" @click="toggleRightDrawer" /> -->
       </q-toolbar>
     </q-header>
 
-    <q-drawer
-      v-model="leftDrawerOpen"
-      show-if-above
-      class="menu-theme"
-    >
-    <q-list
-      style="padding-top: 0px;"
-      class="">
+    <q-drawer v-model="leftDrawerOpen" show-if-above class="menu-theme">
+      <q-list style="padding-top: 0px;" class="">
         <div class="row header-label-theme" style="height: 260px; padding-top: 20px;">
           <div class="col-12 text-center" style="padding-bottom: 0px;">
             <q-avatar size="180px" class="shadow-10">
-              <img :src="user.format_url.url" >
+              <img :src="user.format_url.url">
             </q-avatar>
           </div>
-          <div @click="openProfile" class="col-12 text-center text-bold cursor-pointer" style="font-size: 18px; padding-top: 10px;">
+          <div @click="openProfile" class="col-12 text-center text-bold cursor-pointer"
+            style="font-size: 18px; padding-top: 10px;">
             <u class="">{{ user.full_name }}</u>
           </div>
           <div class="col-12 text-center" style="font-size: 15px;">
@@ -48,41 +38,28 @@
         </div>
         <q-separator dark />
 
-        <div
-          v-for="(link, index) in menu.filter(col => col.name !== 'Dashboard')" :key="index"
-        >
-          <q-expansion-item v-if="link.item.length > 0"
-            ref="expandTools"
-            :icon="link.props.icon"
-            :label="link.name"
-            class="menu-button-theme"
-            expand-icon-class="menu-active-theme"
-            :caption="link.caption"
-            active-class="menu-active-theme shadow-3"
-            exact-active-class="menu-active-theme"
-            expand-separator
-            v-model="expandModel[link.name]"
-            >
+        <div v-for="(link, index) in menu.filter(col => col.name !== 'Dashboard')" :key="index">
+          <q-expansion-item v-if="link.item.length > 0" ref="expandTools" :icon="link.props.icon" :label="link.name"
+            class="menu-button-theme" expand-icon-class="menu-active-theme" :caption="link.caption"
+            active-class="menu-active-theme shadow-3" exact-active-class="menu-active-theme" expand-separator
+            v-model="expandModel[link.name]">
             <div style="padding-top: 5px; padding-bottom: 5px;">
               <template v-for="(child, k) in link.item">
-                <q-item v-if="child.can" :to="child.link" :key="'item-' + k"
-                active-class="_menu-item shadow-10" class="menu-menu-button-theme">
+                <q-item v-if="child.can" :to="child.link" :key="'item-' + k" active-class="_menu-item shadow-10"
+                  class="menu-menu-button-theme">
                   <q-item-section avatar>
                     <q-icon :name="child.icon" />
                   </q-item-section>
                   <q-item-section>
                     <q-item-label>{{ child.name }}</q-item-label>
-                    <q-item-label style="font-size:12px; font-weight:normal;" v-if="child.description">{{ child.description }}</q-item-label>
+                    <q-item-label style="font-size:12px; font-weight:normal;" v-if="child.description">{{
+                      child.description }}</q-item-label>
                   </q-item-section>
                 </q-item>
               </template>
             </div>
           </q-expansion-item>
-          <q-item v-else-if="!link.item.length > 0"
-            class="menu-button-theme"
-            v-ripple
-            clickable
-            :to="link.props.link"
+          <q-item v-else-if="!link.item.length > 0" class="menu-button-theme" v-ripple clickable :to="link.props.link"
             active-class="_menu-item shadow-3">
             <q-item-section avatar>
               <q-icon :name="link.props.icon" />
@@ -93,10 +70,7 @@
             </q-item-section>
           </q-item>
         </div>
-        <q-item @click="logout"
-          v-ripple
-          clickable
-          class="menu-button-theme">
+        <q-item @click="logout" v-ripple clickable class="menu-button-theme">
           <q-item-section avatar>
             <q-icon name="exit_to_app" />
           </q-item-section>
@@ -113,6 +87,7 @@
     <div v-show="false">
       <setting ref="settings" />
       <chat-message ref="chat" />
+      <school ref="school" />
       <patient-list ref="patientListRef" :isSelected="false" />
     </div>
   </q-layout>
@@ -121,6 +96,7 @@
 <script>
 import DrawerMenu from 'src/helper/drawer-menu'
 import { useAuthStore } from 'src/stores/auth'
+import { useSchoolStore } from 'src/stores/school'
 import { useSettingStore } from 'src/stores/settings'
 import { ref, onMounted } from 'vue'
 import { useCreateUpdate } from 'src/composables/create-update'
@@ -131,10 +107,10 @@ const settingStore = useSettingStore()
 export default {
   name: 'MainPage',
 
-  setup () {
+  setup() {
     const leftDrawerOpen = ref(false)
 
-    function toggleLeftDrawer () {
+    function toggleLeftDrawer() {
       leftDrawerOpen.value = !leftDrawerOpen.value
     }
 
@@ -166,23 +142,23 @@ export default {
       process
     }
   },
-  created () {
+  created() {
     // Helper.setInputThemeColor(settings.theme_input)
     // this.$socket.on('message', (msg) => {
     //   console.log('socket on', msg)
     // })
   },
-  data () {
+  data() {
     return {
       dark: false,
       expandModel: {}
     }
   },
   methods: {
-    viewPatient () {
+    viewPatient() {
       this.$refs.patientListRef.openDialog()
     },
-    logout () {
+    logout() {
       this.$q.dialog({
         title: 'Confirmation',
         message: 'Are you sure you want to logout?',
@@ -190,32 +166,35 @@ export default {
         cancel: true
       }).onOk(() => {
         this.process({}, 'logout')
-        .then(() => {
-          this.$q.loading.show({
-            message: 'Clearing ....!'
+          .then(() => {
+            this.$q.loading.show({
+              message: 'Clearing ....!'
+            })
+            this.$socket.emit('disconnected', {
+              id: this.getUserDetails.id,
+              full_name: this.getUserDetails.full_name
+            })
+            setTimeout(() => {
+              this.$q.loading.hide()
+              this.setClear()
+              this.$router.replace('/')
+            }, 1000)
           })
-          this.$socket.emit('disconnected', {
-            id: this.getUserDetails.id,
-            full_name: this.getUserDetails.full_name
-          })
-          setTimeout(() => {
-            this.$q.loading.hide()
-            this.setClear()
-            this.$router.replace('/')
-          }, 1000)
-        })
-        
+
       }).onCancel(() => {
         // console.log('Cancel')
       }).onDismiss(() => {
         // console.log('I am triggered on both OK and Cancel')
       })
     },
-    isDark (params) {
+    isDark(params) {
       return Helper.isDarkMode(params)
     },
-    openChat () {
+    openChat() {
       this.$refs.chat.openChat()
+    },
+    openSetting() {
+      this.$refs.school.open()
     }
   },
   components: {
@@ -224,16 +203,19 @@ export default {
   watch: {
   },
   computed: {
-    menu () {
+    menu() {
       return DrawerMenu.drawer_menu()
     },
-    getSettings () {
+    getSettings() {
       return settingStore.getSetting
     },
-    getClinicDetails () {
+    getClinicDetails() {
       return useAuthStore().getClinicDetails
     },
-    getUserDetails () {
+    schoolDetails() {
+      return useSchoolStore().getSchool
+    },
+    getUserDetails() {
       return useAuthStore().user
     }
   }
@@ -248,8 +230,10 @@ export default {
   filter: blur(4px);
   height: 100%;
 }
+
 ._body {
-  background-color: rgba(0,0,0, 0.2); /* Black w/opacity/see-through */
+  background-color: rgba(0, 0, 0, 0.2);
+  /* Black w/opacity/see-through */
   color: white;
   font-weight: bold;
   position: absolute;

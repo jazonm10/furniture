@@ -17,37 +17,29 @@
           Your browser does not support HTML5 video.
         </video>
         <div class="embed-container" v-if="false">
-          <iframe
-            :src="`https://www.youtube.com/embed?listType=playlist&list=${playlistId}&autoplay=1&loop=1&mute=1`"
-            frameborder="0"
-            allow="autoplay; encrypted-media"
-            allowfullscreen
-          ></iframe>
+          <iframe :src="`https://www.youtube.com/embed?listType=playlist&list=${playlistId}&autoplay=1&loop=1&mute=1`"
+            frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         </div>
       </div>
       <div class="col-md-8 col-sm-12 col-xs-12 flex flex-center" style="height: 95vh;">
         <div class="video-wrapper">
-          <video
-            autoplay
-            muted
-            loop
-            playsinline
-            class="absolute-full"
-            style="object-fit: cover;"
-          >
+          <video autoplay muted loop playsinline class="absolute-full" style="object-fit: cover;">
             <source src="video-login.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         </div>
       </div>
-      <div class="col-md-4 col-sm-12 col-xs-12 text-center flex flex-center" style="padding: 10px; background-color: rgba(255, 255, 255, 0); height: 95vh;">
+      <div class="col-md-4 col-sm-12 col-xs-12 text-center flex flex-center"
+        style="padding: 10px; background-color: rgba(255, 255, 255, 0); height: 95vh;">
         <div>
-          <div class="row shadow-5" style="padding: 30px; margin: 10px; background-color: rgba(255, 255, 255, 0.9); border-radius: 30px; color: #fc6c85;">
+          <div class="row shadow-5"
+            style="padding: 30px; margin: 10px; background-color: rgba(255, 255, 255, 0.9); border-radius: 30px; color: #fc6c85;">
             <div class="col-12 text-h4 text-bold">
               {{ getSetting.name }}
             </div>
             <div class="col-12" style="padding-top: 30px;">
-              <q-input color="pink-3" outlined v-model="login.email" label="Email Address" :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')">
+              <q-input color="pink-3" outlined v-model="login.email" label="Email Address"
+                :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')">
                 <template v-slot:prepend>
                   <q-icon color="pink-3" name="email" />
                 </template>
@@ -58,7 +50,8 @@
               </q-input>
             </div>
             <div class="col-12" style="padding-top: 10px;">
-              <q-input type="password" color="pink-3" outlined v-model="login.password" label="Password" :class="error.password ? 'error-border' : ''" @update:model-value="clearError('password')">
+              <q-input type="password" color="pink-3" outlined v-model="login.password" label="Password"
+                :class="error.password ? 'error-border' : ''" @update:model-value="clearError('password')">
                 <template v-slot:prepend>
                   <q-icon color="pink-3" name="vpn_key" />
                 </template>
@@ -74,11 +67,12 @@
             <div class="col-12" style="padding-top: 20px;">
               <div class="row">
                 <div class="col-12">
-                  <q-btn class="full-width" style="background-color: #ffd1dc; color: #002855;" label="Login" @click="authentication()" />
+                  <q-btn class="full-width" style="background-color: #ffd1dc; color: #002855;" label="Login"
+                    @click="authentication()" />
                 </div>
-                <div class="col-12" style="padding-top: 10px; color: #002855;"  v-if="false">
+                <div class="col-12" style="padding-top: 10px; color: #002855;" v-if="false">
                   <div class="cursor-pointer text-h6" @click="register" style="text-decoration: underline;">
-                  Don't have an account? Sign up
+                    Don't have an account? Sign up
                   </div>
                 </div>
                 <!-- <div class="col-12">
@@ -149,6 +143,31 @@ function onLoginSuccess(user) {
   }
 }
 
+import { useApi } from 'src/composables/useAPI'
+import { useSchoolStore } from 'src/stores/school'
+
+const {
+  fetch
+} = useApi()
+
+const {
+  setSchool,
+  clearSchool
+} = useSchoolStore()
+
+const school = async () => {
+  fetch({}, 'school')
+    .then((res) => {
+      console.log('res', res)
+      setSchool(res.data)
+    })
+    .catch((err) => {
+      clearSchool()
+      $q.loading.hide()
+      console.log('err', err)
+    })
+}
+
 const authentication = () => {
   auth(login.value, 'login')
     .then((res) => {
@@ -157,6 +176,7 @@ const authentication = () => {
       setClinic(res.data.user)
       setClinicDetails(res.data.user)
       onLoginSuccess(res.data.user)
+      school()
       const s = true
       if (s) {
         router.replace('/dashboard')
@@ -260,7 +280,8 @@ onMounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(255, 0, 0, 0.5); /* Semi-transparent red */
+  background-color: rgba(255, 0, 0, 0.5);
+  /* Semi-transparent red */
   z-index: -1;
 }
 
@@ -280,10 +301,13 @@ onMounted(() => {
 
 .video-wrapper {
   position: relative;
-  width: 95%;            /* Optional: Adjust to control video width */
-  padding-top: 45%;      /* 16:9 ratio = 9/16 = 0.5625 => 56.25% padding-top, this is tighter */
+  width: 95%;
+  /* Optional: Adjust to control video width */
+  padding-top: 45%;
+  /* 16:9 ratio = 9/16 = 0.5625 => 56.25% padding-top, this is tighter */
   border-radius: 20px;
-  background-color: #6ab04c; /* fallback for green area */
+  background-color: #6ab04c;
+  /* fallback for green area */
 }
 
 .absolute-full {
