@@ -60,7 +60,8 @@ import { useApi, useHelper } from 'src/composables/useAPI'
 
 const {
   fetch,
-  moment
+  moment,
+  $q
 } = useApi()
 
 const {
@@ -171,6 +172,13 @@ const scan = async () => {
       dialog.value = true
       startCountdown()
     })
+    .catch((err) => {
+      console.log('err', err.response.data)
+      $q.notify({
+        type: 'negative',
+        message: err.response.data[0]
+      })
+    })
 }
 
 let timer = null
@@ -190,7 +198,7 @@ onMounted(() => {
     } else {
       rfid.value = rfid.value + ev.key
       timer = setTimeout(() => {
-        console.log('rfid input cleared after 3s')
+        // console.log('rfid input cleared after 3s')
         rfid.value = ''
       }, 1000)
     }
