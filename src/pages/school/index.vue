@@ -117,6 +117,9 @@ const form = ref({
   name: '',
   student_id: '',
   school_id: '',
+  school_division_superintendent: '',
+  school_division: '',
+  principal: '',
   address: '',
   contact_number: '',
   email: ''
@@ -125,8 +128,7 @@ const form = ref({
 const emit = defineEmits(['refresh'])
 
 const {
-  setSchool,
-  getSchool
+  setSchool
 } = useSchoolStore()
 
 const {
@@ -134,8 +136,9 @@ const {
 } = useHelper()
 
 const open = () => {
-  form.value = getSchool
-  url.value = imageFormatter(getSchool, 'school').url
+  form.value = useSchoolStore().getSchool
+  console.log('getSchool', useSchoolStore().getSchool)
+  url.value = imageFormatter(useSchoolStore().getSchool, 'school').url
   console.log('url', url.value)
   dialog.value = true
 }
@@ -162,6 +165,9 @@ const save = () => {
 var fields = ref([
   { label: 'Name', field: 'name', type: 'text' },
   { label: 'School ID', field: 'school_id', type: 'text' },
+  { label: 'School Division Superintendent', field: 'school_division_superintendent', type: 'text' },
+  { label: 'School Division', field: 'school_division', type: 'text' },
+  { label: 'Principal', field: 'principal', type: 'text' },
   { label: 'Address', field: 'address', type: 'text' },
   { label: 'Contact Number', field: 'contact_number', type: 'text' },
   { label: 'Email', field: 'email', type: 'text' }
@@ -173,6 +179,9 @@ const clear = () => {
     name: '',
     student_id: '',
     school_id: '',
+    school_division_superintendent: '',
+    school_division: '',
+    principal: '',
     address: '',
     contact_number: '',
     email: ''

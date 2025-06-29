@@ -17,6 +17,9 @@
     class="file-picker"
     type="file"
     ref="myFiles"/>
+    <div v-show="false">
+      <Certificate ref="certificateRef" />
+    </div>
   </div>
 </template>
 
@@ -25,6 +28,9 @@ import { onMounted, ref } from 'vue'
 import { useFunction } from 'src/composables/useFunction'
 // import { useFormatter } from 'src/composables/formatter'
 // const { formatName } = useFormatter()
+
+import Certificate from 'src/pages/school/student/print/certificate-setting'
+
 const moreFunction = ref([
   {
     label: 'Import Student (.xlsx)',
@@ -54,7 +60,8 @@ const {
 })
 
 data.value.columns = [
-  { name: 'student_id', label: 'student_id', field: 'student_id', align: 'left' },
+  { name: 'student_id', label: 'Student ID', field: 'student_id', align: 'left' },
+  { name: 'lrn_number', label: 'LRN', field: 'lrn_number', align: 'left' },
   { name: 'format_name', label: 'Name', field: 'format_name', align: 'left' },
   { name: 'gender', label: 'Gender', field: 'gender', align: 'center' },
   { name: 'format_birth_date', label: 'Birth Date', field: 'format_birth_date', align: 'center' },
@@ -129,6 +136,24 @@ const paginate = async ({
             color: 'primary',
             action: 'edit'
           })
+          button.push({
+            label: 'Diploma',
+            icon: 'print',
+            color: 'primary',
+            action: 'print_diploma'
+          })
+          button.push({
+            label: 'Good Moral',
+            icon: 'print',
+            color: 'primary',
+            action: 'print_good_moral'
+          })
+          button.push({
+            label: 'Form 137',
+            icon: 'print',
+            color: 'primary',
+            action: 'print_form_137'
+          })
           v.button = button
           return v
         })
@@ -140,6 +165,7 @@ const paginate = async ({
 }
 
 const createStudentRef = ref(null)
+const certificateRef = ref(null)
 const actionTable = ({ action, data }) => {
   console.log('action 141', action, data)
   clear()
@@ -152,6 +178,8 @@ const actionTable = ({ action, data }) => {
     excelPicker()
   } else if (action === 'download_student_format') {
     downloadStudentFormat()
+  } else if (action === 'print_diploma') {
+    certificateRef.value.view(data)
   }
 }
 

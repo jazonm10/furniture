@@ -19,7 +19,7 @@
                 </div>
               </div>
               <div class="col-3 text-right">
-                <div style="padding-top: 10px; padding-right: 10px;">
+                <div v-show="n.is_create" style="padding-top: 10px; padding-right: 10px;">
                   <q-btn round class="button-theme" icon="add" @click="action({
                     action: n.action
                   })" />
@@ -34,8 +34,7 @@
       </div>
     </div>
     <div v-show="false">
-      <patient-create ref="createPatientRef" @refresh="list()"/>
-      <appointment-create ref="createAppointmentRef" @refresh="list()"/>
+      <create-student ref="createStudentRef" @refresh="list"/>
     </div>
   </div>
 </template>
@@ -53,61 +52,48 @@ const list = async () => {
   search({}, 'dashboard')
     .then((r) => {
       console.log('list', r)
-      box.value[0].value = r.patient
-      box.value[1].value = r.appointment
-      box.value[3].value = r.fee
+      box.value[0].value = r.student
+      box.value[1].value = r.attendance_in
+      box.value[2].value = r.attendance_out
     })
 }
 
 const box = ref([
   {
-    label: 'Patient',
+    label: 'Student',
     value: '0',
     is_create: true,
     icon: 'add',
     box_icon: 'group',
     color: '#80cac4',
-    action: 'create_patient'
+    action: 'create_student'
   },
   {
-    label: 'Appointment',
+    label: 'Attendance (IN)',
     value: '0',
-    is_create: true,
+    is_create: false,
     icon: 'add',
-    box_icon: 'calendar_month',
+    box_icon: 'login',
     color: '#a4d6a9',
-    action: 'create_appointment'
+    action: ''
   },
   {
-    label: 'Form',
+    label: 'Attendance (OUT)',
     value: '0',
-    is_create: true,
+    is_create: false,
     icon: 'add',
-    box_icon: 'folder',
-    color: '#a1a7d8'
-  },
-  {
-    label: 'Fee',
-    value: '0',
-    is_create: true,
-    icon: 'add',
-    box_icon: 'receipt_long',
-    color: '#feba59'
+    box_icon: 'logout',
+    color: '#d6a9a4',
+    action: ''
   }
 ])
 
-const createPatientRef = ref(null)
-const createAppointmentRef = ref(null)
+const createStudentRef = ref(null)
 
 const action = (params) => {
-  console.log('patient_action', createAppointmentRef)
-  if (params.action === 'create_patient') {
-    if (createPatientRef.value) {
-      createPatientRef.value.createPatient()
-    }
-  } else if (params.action === 'create_appointment') {
-    if (createAppointmentRef.value) {
-      createAppointmentRef.value.createAppointment()
+  if (params.action === 'create_student') {
+    if (createStudentRef.value) {
+      createStudentRef.value.open()
     }
   }
 }

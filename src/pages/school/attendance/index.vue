@@ -20,7 +20,7 @@
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Services
+            attendance
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -69,7 +69,7 @@
 import { onMounted, ref } from 'vue'
 import { useFunction } from 'src/composables/useFunction'
 import { useFormatter } from 'src/composables/formatter'
-import Print from 'src/pages/fee/print.js'
+import Print from 'src/pages/school/attendance/print.js'
 const { formatName } = useFormatter()
 const moreFunction = ref([
   {
@@ -104,9 +104,8 @@ const {
 
 data.value.columns = [
   { name: 'full_name', label: 'Name', field: 'full_name', align: 'left' },
-  { name: 'clinic_name', label: 'Clinic', field: 'clinic_name', align: 'left' },
-  { name: 'service_name', label: 'Service', field: 'service_name', align: 'center' },
-  { name: 'total_amount', label: 'Total Amount', field: 'total_amount', align: 'center' },
+  { name: 'format_in_time', label: 'IN', field: 'format_in_time', align: 'center' },
+  { name: 'format_out_time', label: 'OUT', field: 'format_out_time', align: 'center' },
   { name: 'format_date', label: 'Date', field: 'format_date', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
@@ -126,7 +125,7 @@ const refresh = () => {
 }
 
 const save = () => {
-  saved(form.value, 'services')
+  saved(form.value, 'attendance')
     .then(() => {
       refresh()
       clear()
@@ -152,6 +151,13 @@ const {
   $q
 } = useApi()
 
+const formatTime = (d, i) => {
+  if (d[i]) {
+    return moment(d[i]).format('hh:mm A')
+  }
+  return '-'
+}
+
 const paginate = async ({
   pagination: _pagination,
   filter: _filter
@@ -164,7 +170,7 @@ const paginate = async ({
       filter: _filter,
       filter_date: JSON.stringify(filterDate.value),
       clinic_id: filterClinic.value
-    }, 'students')
+    }, 'attendance')
       .then((res) => {
         const { data: _data, current_page, per_page, total } = res.data
         pagination.value = {
@@ -175,16 +181,19 @@ const paginate = async ({
           sortBy: null
         }
         data.value.rows = _data.map((v) => {
-          v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
-          v.format_date = moment(v.date).format('LL')
+          const { student: { user: { profile } } } = v
+          v.full_name = formatName(profile, ['last_name', 'first_name', 'middle_name'])
+          v.format_in_time = formatTime(v, 'in_time')
+          v.format_out_time = formatTime(v, 'out_time')
+          v.format_date = moment(v.date_system).format('LL')
           v.button_mode = 2
           var button = []
-          button.push({
-            label: 'View',
-            icon: 'visibility',
-            color: 'primary',
-            action: 'edit'
-          })
+          // button.push({
+          //   label: 'View',
+          //   icon: 'visibility',
+          //   color: 'primary',
+          //   action: 'edit'
+          // })
           v.button = button
           return v
         })
@@ -201,11 +210,14 @@ const generateReport = async () => {
     filter: filter.value,
     filter_date: JSON.stringify(filterDate.value),
     clinic_id: filterClinic.value
-  }, 'generate-sales-report').then((res) => {
+  }, 'attendance/generate').then((res) => {
     console.log('generate number', res)
     const cleaned = res.data.map((v) => {
-      v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
-      v.format_date = moment(v.date).format('LL')
+      const { student: { user: { profile } } } = v
+      v.full_name = formatName(profile, ['last_name', 'first_name', 'middle_name'])
+      v.format_in_time = formatTime(v, 'in_time')
+      v.format_out_time = formatTime(v, 'out_time')
+      v.format_date = moment(v.date_system).format('LL')
       return v
     })
     Print.generatePdf(cleaned)
@@ -225,7 +237,7 @@ const actionTable = ({ action, data }) => {
     filterDate.value = data
     refresh()
   } else if (action === 'generate_report') {
-    generateReport()
+    generateReport(data)
   } else if (action === 'clinic_type') {
     filterClinic.value = data.clinic_id
     refresh()
@@ -242,7 +254,7 @@ onMounted(() => {
       name: '',
       amount: 0
     },
-    url: 'services'
+    url: 'attendance'
   })
 })
 

@@ -176,7 +176,8 @@ export function useVariables() {
     handleSuccess,
     isDark,
     formFormat,
-    moment
+    moment,
+    $q
   }
 }
 import xlsx from 'xlsx'
@@ -243,10 +244,57 @@ export function useHelper() {
     }
     return img
   }
+
+  const monthTagalog = (props) => {
+    var result = ''
+    switch (props) {
+      case 'January':
+        result = 'Enero'
+        break
+      case 'February':
+        result = 'Pebrero'
+        break
+      case 'March':
+        result = 'Marso'
+        break
+      case 'April':
+        result = 'Abril'
+        break
+      case 'May':
+        result = 'Mayo'
+        break
+      case 'June':
+        result = 'Hunyo'
+        break
+      case 'July':
+        result = 'Hulyo'
+        break
+      case 'August':
+        result = 'Agosto'
+        break
+      case 'September':
+        result = 'Setyembre'
+        break
+      case 'October':
+        result = 'Oktubre'
+        break
+      case 'November':
+        result = 'Nobyembre'
+        break
+      case 'December':
+        result = 'Disyembre'
+        break
+      default:
+        break
+    }
+    return result
+  }
   
   return {
+    moment,
     exportExcel,
     importExcel,
-    imageFormatter
+    imageFormatter,
+    monthTagalog
   }
 }

@@ -10,7 +10,7 @@ export default {
   static: 'https://tapsend.test/document/',
   domain: 'https://tapsend.test',
   url: 'https://tapsend.test',
-  main_url: 'http://localhost:9002',
+  main_url: 'https://tapsend.test',
   socket: 'http://localhost:3000',
   // socket: 'https://socket-io-balw.onrender.com',
   weather_api: '264a466e63dc4b15b1651013211707',

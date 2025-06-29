@@ -126,6 +126,7 @@ const form = ref({
   id: null,
   rfid_no: '',
   student_id: '',
+  lrn_number: '',
   first_name: '',
   middle_name: '',
   last_name: '',
@@ -196,6 +197,7 @@ const selected = (params) => {
 var fields = ref([
   { label: 'RFid', field: 'rfid_no', type: 'text' },
   { label: 'Student ID', field: 'student_id', type: 'text' },
+  { label: 'Learner Reference Number', field: 'lrn_number', type: 'text' },
   { label: 'First Name', field: 'first_name', type: 'text', col: 'col-md-4 col-sm-12 col-xs-12' },
   { label: 'Middle Name', field: 'middle_name', type: 'text', col: 'col-md-4 col-sm-12 col-xs-12' },
   { label: 'Last Name', field: 'last_name', type: 'text', col: 'col-md-4 col-sm-12 col-xs-12' },
@@ -212,6 +214,7 @@ const clear = () => {
     id: null,
     rfid_no: '',
     student_id: '',
+    lrn_number: '',
     first_name: '',
     middle_name: '',
     last_name: '',

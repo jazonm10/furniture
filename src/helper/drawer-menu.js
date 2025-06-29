@@ -56,15 +56,15 @@ export default {
           {
             name: 'Attendance',
             icon: 'people',
-            link: '/student-attendance',
+            link: '/manage-attendance',
             can: Helper.has_permission([{ name: 'menu student attendance' }])
-          },
-          {
-            name: 'Manage Attendance',
-            icon: 'people',
-            link: '/manage-student-attendance',
-            can: Helper.has_permission([{ name: 'menu manage student attendance' }])
           }
+          // {
+          //   name: 'Manage Attendance',
+          //   icon: 'people',
+          //   link: '/manage-student-attendance',
+          //   can: Helper.has_permission([{ name: 'menu manage student attendance' }])
+          // }
         ]
       })
     }

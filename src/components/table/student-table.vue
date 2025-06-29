@@ -15,7 +15,7 @@
     >
       <template v-slot:top>
         <div class="row full-width">
-          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
+          <div v-if="false" class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <div class="col-md-6 text-h5 text-primary">
               <i v-if="messageHeader">{{ messageHeader }}</i>
             </div>
@@ -49,6 +49,7 @@
               </template>
             </q-select>
           </div>
+          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" ></div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
           <!-- filterDate {{ filterDate }} {{ filterDateLabel }} -->
             <q-input outlined dense v-model="filterDateLabel" >
@@ -204,14 +205,27 @@ const filterDate = ref({ from: moment().format('YYYY-MM-DD'), to: moment().add(1
 const filterDateLabel = ref(moment().format('YYYY-MM-DD') + ' - ' + moment().add(1, 'day').format('YYYY-MM-DD'))
 
 const selectDateRange = (params) => {
-  filterDateLabel.value = moment(params.from).format('YYYY-MM-DD') + ' - ' + moment(params.to).format('YYYY-MM-DD')
-  action(
-    'filter_date',
-    {
-      from: moment(params.from).format('YYYY-MM-DD'),
-      to: moment(params.to).format('YYYY-MM-DD')
-    }
-  )
+  console.log('selectDateRange', params)
+  if (params.from) {
+    filterDateLabel.value = moment(params.from).format('YYYY-MM-DD') + ' - ' + moment(params.to).format('YYYY-MM-DD')
+    action(
+      'filter_date',
+      {
+        from: moment(params.from).format('YYYY-MM-DD'),
+        to: moment(params.to).format('YYYY-MM-DD')
+      }
+    )
+  } else {
+    filterDateLabel.value = moment(params).format('YYYY-MM-DD') + ' - ' + moment(params).format('YYYY-MM-DD')
+    action(
+      'filter_date',
+      {
+        from: moment(params).format('YYYY-MM-DD'),
+        to: moment(params).format('YYYY-MM-DD')
+      }
+    )
+  }
+  
 }
 
 const {

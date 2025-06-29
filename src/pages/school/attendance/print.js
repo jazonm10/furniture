@@ -48,7 +48,7 @@ export default {
     // Add centered title
     doc.setFontSize(25)
     doc.setFont('helvetica', 'bold')
-    let title = 'Sales Report'
+    let title = 'Attendance Report'
     let textWidth = doc.getTextWidth(title)
     doc.text(title, (pageWidth - textWidth) / 2, 25)
     // doc.setFontSize(22)
@@ -61,69 +61,11 @@ export default {
     const head = [
       [
         { content: 'Name' },
-        { content: 'Clinic' },
-        { content: 'Service' },
-        { content: 'Payment' },
-        { content: 'Status' },
-        { content: 'Total Amount' },
+        { content: 'IN' },
+        { content: 'OUT' },
         { content: 'Date' }
       ]
     ]
-
-    const formatPayment = (params) => {
-      if (_.isEmpty(params.payment_item)) return '';
-      return params.payment_item.map(m => m.payment_type_name).join(', ').replace(/, ([^,]*)$/, ' and $1');
-    }
-
-    const formatStatus = (params) => {
-      if (_.isEmpty(params.status)) return '';
-      return params.status.name
-    }
-
-    const formatCurrency = (num) => {
-      const float = parseFloat(num || 0);
-      if (isNaN(float)) return '0.00';
-
-      // Round to 2 decimal places and split integer/decimal
-      const [intPart, decPart] = float.toFixed(2).split('.');
-
-      // Add commas to integer part
-      const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-
-      return `${withCommas}.${decPart}`;
-    }
-
-    // function normalizeAndSumAmounts(items) {
-    //   const total = _.sumBy(items, item => {
-    //     const raw = item.amount;
-
-    //     // Convert to float safely
-    //     const num = parseFloat(raw || '0'); // handles empty string as 0
-    //     return isNaN(num) ? 0 : num;
-    //   });
-
-    //   // Format as string with 2 decimal places
-    //   return total.toFixed(2);
-    // }
-    
-    const total = (payment) => {
-      const allItems = _.flatMap(payment, 'payment_item');
-
-      console.log(allItems);
-
-      const globalGrouped = _.groupBy(allItems, 'payment_type_name');
-
-      console.log(globalGrouped);
-
-      const globalTotals = _.mapValues(globalGrouped, items =>
-        _.sumBy(items, item => parseFloat(item.amount || '0'))
-      );
-      console.log(globalTotals);
-      return globalTotals
-    }
-
-    var payment = total(data)
-    const grandTotal = formatCurrency(_.sum(_.values(payment)))
 
     // Your data
     const body = []
@@ -131,39 +73,11 @@ export default {
     _.each(data, (v) => {
       body.push([
         v.full_name,
-        v.clinic_name,
-        v.service_name,
-        formatPayment(v),
-        formatStatus(v),
-        formatCurrency(v.total_amount),
+        v.format_in_time,
+        v.format_out_time,
         v.format_date
       ])
     })
-    body.push([
-      { content: '', colSpan: 3 },
-      { content: 'TOTAL', colSpan: 2 },
-      { content: grandTotal, colSpan: 1 }
-    ])
-    body.push([
-      { content: '', colSpan: 7 }
-    ])
-    body.push([
-      { content: 'BREAKDOWN', colSpan: 7 }
-    ])
-    body.push([
-      { content: 'Payment Type', colSpan: 1 },
-      { content: 'Amount', colSpan: 1 }
-    ])
-    _.each(payment, (v, index) => {
-      body.push([
-        { content: index, colSpan: 1 },
-        formatCurrency(v)
-      ])
-    })
-    body.push([
-      { content: 'TOTAL', colSpan: 1 },
-      { content: grandTotal, colSpan: 1 }
-    ])
 
     // body.push([
     //   { content: 'TOTAL', colSpan: 3 },

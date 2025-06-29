@@ -7,7 +7,7 @@
         <q-toolbar-title>
           {{ schoolDetails.name }}
         </q-toolbar-title>
-        <q-input style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary"
+        <q-input v-if="false" style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary"
           label-color="primary" outlined v-model="searchPatient" label="Search Patient" @click="viewPatient()">
           <template v-slot:append>
             <q-icon name="search" color="primary" />

@@ -63,7 +63,7 @@ export function useCreateUpdate(params = {}) {
 
   const auth = async (data, url, header = {}) => {
     $q.loading.show({
-      message: 'Please wait, saving ....'
+      message: 'Please wait, checking credentials ....'
     })
     return axios.request({
       url: api + url,
