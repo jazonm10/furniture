@@ -111,6 +111,7 @@ const {
 } = useVariables()
 
 const form = ref({
+  name: '',
   school_division_superintendent: '',
   principal: '',
   school_division: '',
@@ -123,10 +124,7 @@ const form = ref({
   is_frame: false
 })
 
-const student = ref({
-  certificate_name: '',
-  lrn_number: ''
-})
+const student = ref([])
 
 // const emit = defineEmits(['refresh'])
 
@@ -137,15 +135,8 @@ const open = () => {
 }
 
 const {
-  printCertificate
+  multipleCertificate
 } = useCertificate()
-
-const print = () => {
-  printCertificate({
-    setting: form.value,
-    student: student.value
-  })
-}
 
 const selectForeColor = (params) => {
   if (params) {
@@ -162,7 +153,7 @@ const selectBackgroundColor = (params) => {
 const selectFrame = (params) => {
   console.log('selectFrame', params)
   form.value.is_frame = params
-  fields.value[9].is_disabled = params
+  fields.value[8].is_disabled = params
 }
 
 const getDataUri = (file, callback) => {
@@ -193,12 +184,13 @@ const selectFile = (evt)  => {
 }
 
 var fields = ref([
+  { label: 'School', field: 'name', type: 'text' },
   { label: 'School Division Superintendent', field: 'school_division_superintendent', type: 'text' },
   { label: 'Principal', field: 'principal', type: 'text' },
   { label: 'School Division', field: 'school_division', type: 'text' },
   { label: 'Address', field: 'address', type: 'text' },
   { label: 'Date', field: 'issue_date', type: 'date', is_disabled: true },
-  { label: 'LRN', field: 'lrn_number', type: 'text' },
+  // { label: 'LRN', field: 'lrn_number', type: 'text' },
   { label: 'Fore Color', field: 'fore_color', type: 'select', options: [
     { label: 'White', value: [255, 255, 255] },
     { label: 'Black', value: [0, 0, 0] },
@@ -215,6 +207,7 @@ var fields = ref([
 const clear = () => {
   const school = useSchoolStore().getSchool
   form.value = {
+    name: school.name,
     school_division_superintendent: school.school_division_superintendent,
     principal: school.principal,
     school_division: school.school_division,
@@ -253,6 +246,26 @@ const view = (params) => {
   dialog.value = true
 }
 
+const multiple = (params) => {
+  console.log('params', params)
+  clear()
+  // url.value = params.format_url.url
+  // student.value.certificate_name = params.format_name
+  // student.value.lrn_number = params.lrn_number || 'Not Available'
+  // form.value.lrn_number = params.lrn_number
+  // fields.value[8].model = false
+  // fields.value[9].is_disabled = false
+  student.value = params
+  dialog.value = true
+}
+
+const print = () => {
+  multipleCertificate({
+    setting: form.value,
+    student: student.value
+  })
+}
+
 defineOptions({
   inheritAttrs: false
 })
@@ -262,7 +275,8 @@ onMounted(() => {
 
 defineExpose({
   open,
-  view
+  view,
+  multiple
 })
 
 

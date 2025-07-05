@@ -10,6 +10,7 @@
       row-key="id"
       binary-state-sort
       class="static-header-table"
+      selection="multiple"
     >
       <template v-slot:top>
         <div class="row full-width">

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <server-table
+    <student-list-table
       :title="'Student'"
       :data="data"
       @paginate="paginate"
@@ -8,6 +8,7 @@
       :loading="loading"
       :pagination="pagination"
       :moreFunction="moreFunction"
+      :advanceFunction="advanceFunction"
     />
     <create-student ref="createStudentRef" @refresh="refresh"/>
     <input v-show="false"
@@ -30,7 +31,20 @@ import { useFunction } from 'src/composables/useFunction'
 // const { formatName } = useFormatter()
 
 import Certificate from 'src/pages/school/student/print/certificate-setting'
-
+const advanceFunction = ref([
+  {
+    label: 'Good Moral',
+    icon: 'print',
+    color: 'primary',
+    action: 'student_good_moral'
+  },
+  {
+    label: 'Form 137',
+    icon: 'print',
+    color: 'primary',
+    action: 'student_form_137'
+  }
+])
 const moreFunction = ref([
   {
     label: 'Import Student (.xlsx)',
@@ -179,7 +193,10 @@ const actionTable = ({ action, data }) => {
   } else if (action === 'download_student_format') {
     downloadStudentFormat()
   } else if (action === 'print_diploma') {
-    certificateRef.value.view(data)
+    // certificateRef.value.view(data)
+    certificateRef.value.multiple([data])
+  } else if (action === 'student_certificate') {
+    certificateRef.value.multiple(data)
   }
 }
 

@@ -12,13 +12,35 @@
       @request="onRequest"
       class="my-sticky-header-table"
       :grid="tableGridView"
+      selection="multiple"
+       v-model:selected="selected"
     >
       <template v-slot:top>
         <div class="row full-width">
-          <div class="col-md-6 col-sm-12 col-xs-12" style="padding: 3px;" >
+          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <div class="col-md-6 text-h5 text-primary">
               <i v-if="messageHeader">{{ messageHeader }}</i>
             </div>
+          </div>
+          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
+            <q-btn-dropdown push style="margin-top: 2px;"
+              split
+              label="Generate Report"
+              icon="print"
+              @click="action('create', [])"
+              class="full-width text-white button-theme"
+            >
+              <q-list>
+                <q-item v-for="(value, key) in advanceFunction" :key="key" clickable v-close-popup @click="action(value.action, selected)">
+                  <q-item-section avatar>
+                    <q-avatar :icon="value.icon" :color="value.color" text-color="white" />
+                  </q-item-section>
+                  <q-item-section>
+                    <q-item-label>{{ value.label }}</q-item-label>
+                  </q-item-section>
+                </q-item>
+              </q-list>
+            </q-btn-dropdown>
           </div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <q-input outlined dense debounce="300" :dark="dark" v-model="filter">
@@ -52,8 +74,27 @@
           </div>
         </div>
       </template>
+
+      <template v-slot:header="props">
+        <q-tr :props="props" class="bg-white text-black">
+          <q-th auto-width>
+            <q-checkbox dense v-model="props.selected" :dark="dark" :color="dark ? 'grey-8' : 'primary'"/>
+          </q-th>
+          <q-th
+            v-for="col in props.cols"
+            :key="col.name"
+            :props="props"
+          >
+            {{ col.label }}
+          </q-th>
+        </q-tr>
+      </template>
+
       <template v-slot:body="props">
         <q-tr :props="props" :key="`m_${props.row.index}`">
+          <q-td auto-width style="text-align: center;">
+            <q-checkbox dense v-model="props.selected" :dark="dark" :color="dark ? 'grey-8' : 'primary'"/>
+          </q-td>
           <q-td
             v-for="col in props.cols.filter(col => col.name !== 'action')"
             :key="col.name"
@@ -153,6 +194,7 @@ const emit = defineEmits(['paginate', 'action'])
 import { useTheme } from 'src/composables/themes'
 
 const filter = ref('')
+const selected = ref([])
 
 const {
   dark
@@ -166,8 +208,9 @@ const {
   messageHeader,
   tableGridView,
   tableGridViewList,
-  moreFunction
-} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList', 'moreFunction'])
+  moreFunction,
+  advanceFunction
+} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList', 'moreFunction', 'advanceFunction'])
 
 const serverPagination = computed({
   get: () => pagination,
