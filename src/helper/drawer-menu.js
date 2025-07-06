@@ -136,6 +136,8 @@ export default {
 
     if (Helper.has_permission([
       { name: 'menu setting' },
+      { name: 'menu grade' },
+      { name: 'menu school year' },
       { name: 'menu user' },
       { name: 'menu license key' }
     ])) {
@@ -175,6 +177,12 @@ export default {
             icon: 'person',
             link: '/user',
             can: Helper.has_permission([{ name: 'menu user' }])
+          },
+          {
+            name: 'Integration',
+            icon: 'person',
+            link: '/integration',
+            can: Helper.has_permission([{ name: 'menu integration' }])
           }
           // {
           //   name: 'Service',

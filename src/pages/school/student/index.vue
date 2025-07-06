@@ -20,6 +20,8 @@
     ref="myFiles"/>
     <div v-show="false">
       <Certificate ref="certificateRef" />
+      <GoodMoral ref="goodMoralRef" />
+      <Form137 ref="form137Ref" />
     </div>
   </div>
 </template>
@@ -31,6 +33,8 @@ import { useFunction } from 'src/composables/useFunction'
 // const { formatName } = useFormatter()
 
 import Certificate from 'src/pages/school/student/print/certificate-setting'
+import GoodMoral from 'src/pages/school/student/print/good-moral-setting'
+import Form137 from 'src/pages/school/student/print/form-137-setting'
 const advanceFunction = ref([
   {
     label: 'Good Moral',
@@ -180,6 +184,8 @@ const paginate = async ({
 
 const createStudentRef = ref(null)
 const certificateRef = ref(null)
+const goodMoralRef = ref(null)
+const form137Ref = ref(null)
 const actionTable = ({ action, data }) => {
   console.log('action 141', action, data)
   clear()
@@ -197,6 +203,10 @@ const actionTable = ({ action, data }) => {
     certificateRef.value.multiple([data])
   } else if (action === 'student_certificate') {
     certificateRef.value.multiple(data)
+  } else if (action === 'student_good_moral') {
+    goodMoralRef.value.multiple(data)
+  } else if (action === 'student_form_137') {
+    form137Ref.value.multiple(data)
   }
 }
 
