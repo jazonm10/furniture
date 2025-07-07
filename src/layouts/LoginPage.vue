@@ -1,14 +1,10 @@
 <template>
-  <div class="">
-    <video autoplay muted loop playsinline class="video-bg">
-      <source src="/school.mp4" type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
+  <div class="bg">
     <!-- <video autoplay muted loop playsinline class="video-fit">
       <source src="video-login.mp4" type="video/mp4" />
       Your browser does not support HTML5 video.
     </video> -->
-    <div class="row overlay-content" style="">
+    <div class="row" style="">
       <!-- <div class="col-md-8">
         <div class="row flex flex-center">
           <div class="col-4 text-h5">
@@ -25,10 +21,10 @@
             frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         </div>
       </div>
-      <div class="col-md-8 col-sm-12 col-xs-12 flex flex-center" v-if="false" style="height: 95vh;">
-        <div class="video-wrapper"  >
+      <div class="col-md-8 col-sm-12 col-xs-12 flex flex-center" style="height: 95vh;">
+        <div class="video-wrapper">
           <video autoplay muted loop playsinline class="absolute-full" style="object-fit: cover;">
-            <source src="school.mp4" type="video/mp4" />
+            <source src="video-login.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         </div>
@@ -37,20 +33,15 @@
         style="padding: 10px; background-color: rgba(255, 255, 255, 0); height: 95vh;">
         <div>
           <div class="row shadow-5"
-            style="padding: 30px; margin: 10px; background-color: rgba(255, 255, 255, 0.95); border-radius: 30px; color: #002855;">
+            style="padding: 30px; margin: 10px; background-color: rgba(255, 255, 255, 0.9); border-radius: 30px; color: #fc6c85;">
             <div class="col-12 text-h4 text-bold">
-              <q-img
-                src="/safe.png"
-                alt="Logo"
-                style="width: 250px; height: auto;"
-                spinner-color="primary"
-              />
+              {{ getSetting.name }}
             </div>
             <div class="col-12" style="padding-top: 30px;">
-              <q-input color="indigo-10" outlined v-model="login.email" label="Email Address"
+              <q-input color="pink-3" outlined v-model="login.email" label="Email Address"
                 :class="error.email ? 'error-border' : ''" @update:model-value="clearError('email')">
                 <template v-slot:prepend>
-                  <q-icon color="indigo-10" name="email" />
+                  <q-icon color="pink-3" name="email" />
                 </template>
 
                 <template v-slot:hint>
@@ -59,13 +50,13 @@
               </q-input>
             </div>
             <div class="col-12" style="padding-top: 10px;">
-              <q-input type="password" color="indigo-10" outlined v-model="login.password" label="Password"
+              <q-input type="password" color="pink-3" outlined v-model="login.password" label="Password"
                 :class="error.password ? 'error-border' : ''" @update:model-value="clearError('password')">
                 <template v-slot:prepend>
-                  <q-icon color="indigo-10" name="vpn_key" />
+                  <q-icon color="pink-3" name="vpn_key" />
                 </template>
                 <template v-slot:append>
-                  <q-icon color="indigo-10" name="close" @click="text = ''" class="cursor-pointer" />
+                  <q-icon color="pink-3" name="close" @click="text = ''" class="cursor-pointer" />
                 </template>
 
                 <template v-slot:hint>
@@ -76,7 +67,7 @@
             <div class="col-12" style="padding-top: 20px;">
               <div class="row">
                 <div class="col-12">
-                  <q-btn class="full-width" style="background-color: #002855; color: #ffffff;" label="Login"
+                  <q-btn class="full-width" style="background-color: #ffd1dc; color: #002855;" label="Login"
                     @click="authentication()" />
                 </div>
                 <div class="col-12" style="padding-top: 10px; color: #002855;" v-if="false">
@@ -102,8 +93,8 @@ import { useCreateUpdate } from 'src/composables/create-update'
 import { ref, getCurrentInstance, onMounted } from 'vue'
 const { appContext } = getCurrentInstance()
 
-// import { useSettingStore } from 'src/stores/settings'
-// const { getSetting } = useSettingStore()
+import { useSettingStore } from 'src/stores/settings'
+const { getSetting } = useSettingStore()
 
 import { useTheme } from 'src/composables/themes'
 
@@ -214,16 +205,15 @@ const formatUser = (params) => {
   var profile = params.profile
   params.full_name = profile.first_name + ' ' + profile.last_name
   params.format_url = {
-    url: ____url.domain + '/logo.png',
+    url: ____url.domain + '/placeholder.jpg',
     id: 0,
     file_id: 0,
     data: {}
   }
   if (!_.isEmpty(profile.media)) {
-    const url = ____url.domain + '/profile/'
     var m = profile.media[0]
     params.format_url = {
-      url: url + m.id + '/' + m.file_name,
+      url: m.original_url,
       id: profile.id,
       file_id: m.id,
       data: m
@@ -327,24 +317,5 @@ onMounted(() => {
   height: 100%;
   width: 100%;
   border-radius: 20px;
-}
-
-.video-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.overlay-content {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 </style>

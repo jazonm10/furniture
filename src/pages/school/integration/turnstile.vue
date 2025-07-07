@@ -71,7 +71,8 @@ const {
   isDark,
   loading,
   error,
-  clearError
+  clearError,
+  $q
 } = useVariables()
 
 const form = ref({
@@ -80,7 +81,9 @@ const form = ref({
   ip_address: '',
   port: '',
   user_name: '',
-  password: ''
+  password: '',
+  device_uuid: '',
+  door: ''
 })
 
 
@@ -90,6 +93,8 @@ const fields = ref([
   { label: 'Port', field: 'port', type: 'text' },
   { label: 'User Name', field: 'user_name', type: 'text' },
   { label: 'Password', field: 'password', type: 'text' },
+  { label: 'Device UUID', field: 'device_uuid', type: 'text' },
+  { label: 'Door', field: 'door', type: 'text' }
 ])
 
 const view = async () => {
@@ -101,7 +106,9 @@ const view = async () => {
         ip_address: res.data.ip_address,
         port: res.data.port,
         user_name: res.data.user_name,
-        password: res.data.password
+        password: res.data.password,
+        device_uuid: res.data.device_uuid,
+        door: res.data.door
       }
       dialog.value = true
       console.log(res)
@@ -112,9 +119,16 @@ const view = async () => {
 }
 
 const save = async () => {
-  saved(form.value, 'grades')
+  saved(form.value, 'turnstile')
     .then((res) => {
       console.log(res)
+      $q.notify({
+        color: 'positive',
+        message: 'Successfully updated',
+        icon: 'done',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
     })
     .catch((err) => {
       console.log(err)

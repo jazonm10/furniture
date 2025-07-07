@@ -2,7 +2,7 @@
   <div>
     <div class="row q-pa-sm">
       <div class="col-3 q-ma-sm text-white" v-for="(value, index) in list" :key="index" v-show="value.has" @click="action(value.action, [])">
-        <div style="min-height: 150px; border-radius: 10px;" class="q-pa-md q-ma-sm shadow-5" :class="'bg-' + value.color">
+        <div style="min-height: 150px; border-radius: 10px;" class="q-pa-md q-ma-sm shadow-5 cursor-pointer" :class="'bg-' + value.color">
           <div style="font-size: 30px;" class="text-bold">{{ value.label }}</div>
           <div style="font-size: 30px;" class="text-bold text-center q-ma-md">
             <q-icon :name="value.icon" size="70px" />

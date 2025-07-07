@@ -7,9 +7,9 @@
     <div class="q-pa-md flex flex-center column q-gutter-md" style="height: 100vh;">
       <div class="q-gutter-md items-center">
         <q-btn size="50px" label="Time In" icon="login" :color="selected === 'in' ? 'positive' : 'grey-6'"
-          :outline="selected !== 'in'" @click="select('in', $event)" @mousedown="e => e.target.blur()" unelevated class="q-px-xl" />
+          :outline="selected !== 'in'" @click="select('in')" unelevated class="q-px-xl" />
         <q-btn size="50px" label="Time Out" icon="logout" :color="selected === 'out' ? 'negative' : 'grey-6'"
-          :outline="selected !== 'out'" @click="select('out', $event)" @mousedown="e => e.target.blur()" unelevated class="q-px-xl" />
+          :outline="selected !== 'out'" @click="select('out')" unelevated class="q-px-xl" />
       </div>
     </div>
 
@@ -50,6 +50,9 @@
             ? '' : 's' }}.</div>
       </q-card>
     </q-dialog>
+    <div v-show="false">
+      <Turnstile ref="turnstileRef" />
+    </div>
   </div>
 </template>
 
@@ -92,9 +95,30 @@ const school = async () => {
   })
 }
 
+const integrationDetails = ref({
+  device_name: '',
+  ip_address: '',
+  port: '',
+  user_name: '',
+  password: ''
+})
+
+const integration = async () => {
+  return fetch({}, 'integration').then((res) => {
+    const s = res.data
+    integrationDetails.value = {
+      device_name: s.device_name,
+      ip_address: s.ip_address,
+      port: s.port,
+      user_name: s.user_name,
+      password: s.password
+    }
+  })
+}
+
 const selected = ref('in')
 
-function select(type, event) {
+function select(type) {
   selected.value = type
 
   if (type === 'in') {
@@ -104,7 +128,6 @@ function select(type, event) {
     console.log('Time Out selected')
     // Do your Time Out logic here
   }
-  event.target.blur();
 }
 
 let dialog = ref(false); // for v-model from parent
@@ -184,12 +207,17 @@ const scan = async () => {
 
 let timer = null
 
+import Turnstile from 'src/pages/school/attendance-display/turnstile.vue'
+
+const turnstileRef = ref(null)
+
 onMounted(() => {
   window.addEventListener('keydown', function (ev) {
     if (ev.ctrlKey === true && ev.keyCode === 66) {
-      console.log('ctrl + b')
-      dialog.value = !dialog.value // ctrl + b
-      startCountdown()
+      // console.log('ctrl + b')
+      // dialog.value = !dialog.value // ctrl + b
+      // startCountdown()
+      turnstileRef.value.view()
     }
     if (ev.key === 'Enter') {
       console.log('scan', rfid.value)
@@ -205,6 +233,7 @@ onMounted(() => {
     }
   })
   school()
+  integration()
 })
 </script>
 

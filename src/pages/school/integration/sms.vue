@@ -73,7 +73,8 @@ const {
   isDark,
   loading,
   error,
-  clearError
+  clearError,
+  $q
 } = useVariables()
 
 const form = ref({
@@ -123,9 +124,17 @@ const save = async () => {
   saved(form.value, 'grades')
     .then((res) => {
       console.log(res)
+      $q.notify({
+        color: 'positive',
+        message: 'Successfully updated',
+        icon: 'done',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
     })
     .catch((err) => {
       console.log(err)
+      $q.loading.hide()
     })
 }
 
