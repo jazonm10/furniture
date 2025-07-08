@@ -68,7 +68,7 @@
             <div class="col-xs-12 col-md-12 col-sm-12">
               <q-btn class="full-width button-theme"
               :loading="loading"
-              icon="print" @click="print()">
+              icon="print" @click="print()" label="Print">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...

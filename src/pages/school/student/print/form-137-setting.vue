@@ -11,7 +11,7 @@
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Good Moral Setting
+            Form 137 Setting
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -77,7 +77,7 @@
             <div class="col-xs-12 col-md-12 col-sm-12">
               <q-btn class="full-width button-theme"
               :loading="loading"
-              icon="print" @click="print()">
+              icon="print" @click="print()" label="Print">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
