@@ -105,6 +105,14 @@ export function useApi() {
     })
   }
 
+  const custom = async (params = {}, url, method = 'GET') => {
+    return axios.request({
+      url,
+      method,
+      params
+    })
+  }
+
   return {
     saved,
     savedForm,
@@ -113,7 +121,8 @@ export function useApi() {
     deleted,
     $q,
     _,
-    moment
+    moment,
+    custom
   }
 }
 

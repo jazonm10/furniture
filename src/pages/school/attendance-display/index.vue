@@ -63,7 +63,6 @@ import { useApi, useHelper } from 'src/composables/useAPI'
 
 const {
   fetch,
-  moment,
   $q
 } = useApi()
 
@@ -90,7 +89,7 @@ const school = async () => {
       school_id: s.school_id,
       contact_number: s.contact_number,
       email: s.email,
-      school_year: moment(s.created_at).format('YYYY')
+      school_year: s.school_year
     }
   })
 }

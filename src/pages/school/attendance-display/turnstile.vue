@@ -39,10 +39,20 @@
 
         <q-card-section class="q-pt-none text-left">
           <div class="row">
-            <div class="col-xs-12 col-md-4 col-sm-4">
+            <div class="col-xs-12 col-md-12 col-sm-12 q-pb-sm">
               <q-btn class="full-width button-theme"
               :loading="loading"
-              label="Test" @click="save()">
+              label="Test ISAPI ADMIN (HIKVISION)" @click="test_admin()">
+                <template v-slot:loading>
+                  <q-spinner-hourglass class="on-left"/>
+                  Loading...
+                </template>
+              </q-btn>
+            </div>
+            <div class="col-xs-12 col-md-12 col-sm-12">
+              <q-btn class="full-width button-theme"
+              :loading="loading"
+              label="Test Turnstile" @click="test_turnstile()">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
@@ -62,7 +72,8 @@ import { onMounted, ref } from 'vue'
 import { useApi, useVariables } from 'src/composables/useAPI'
 const {
   fetch,
-  saved
+  saved,
+  custom
 } = useApi()
 
 const {
@@ -86,6 +97,53 @@ const form = ref({
   door: ''
 })
 
+import { useConfig } from 'src/composables/config'
+
+const { socketUrl } = useConfig()
+
+const test_admin = async () => {
+  const {
+    ip_address,
+    port,
+    user_name,
+    password,
+    device_uuid,
+    door
+  } = form.value
+  const host = `http://${ip_address}:${port}`
+  return custom({
+    host,
+    devIndex: device_uuid,
+    door,
+    username: user_name,
+    password
+  }, socketUrl + '/test-hik', 'GET')
+    .then((respond) => {
+      return respond
+    })
+}
+
+const test_turnstile = async () => {
+  const {
+    ip_address,
+    port,
+    user_name,
+    password,
+    device_uuid,
+    door
+  } = form.value
+  const host = `http://${ip_address}:${port}`
+  return custom({
+    host,
+    devIndex: device_uuid,
+    door,
+    username: user_name,
+    password
+  }, socketUrl + '/testing-turnstile', 'GET')
+    .then((respond) => {
+      return respond
+    })
+}
 
 const fields = ref([
   { label: 'Device Name', field: 'device_name', type: 'text' },
@@ -98,7 +156,7 @@ const fields = ref([
 ])
 
 const view = async () => {
-  fetch({}, 'turnstile')
+  fetch({}, 'integration')
     .then((res) => {
       form.value = {
         id: res.data.id,
@@ -136,7 +194,8 @@ const save = async () => {
 }
 
 defineExpose({
-  view
+  view,
+  save
 })
 
 
