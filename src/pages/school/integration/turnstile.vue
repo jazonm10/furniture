@@ -33,6 +33,11 @@
               <q-input :dark="isDark" v-if="value.type === 'number'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" />
               
               <q-select v-if="value.type === 'select'" outlined v-model="value.model" :options="value.options" @filter="value.search" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field), value.selected(value.model)" />
+
+              <q-toggle v-if="value.type === 'toggle'" :color="isDark ? 'white' : 'primary'" :dark="isDark"
+                v-model="form[value.field]" :true-value="1" :false-value="0"
+                label="Active"
+              />
             </div>
           </div>
         </q-card-section>
@@ -83,7 +88,8 @@ const form = ref({
   user_name: '',
   password: '',
   device_uuid: '',
-  door: ''
+  door: '',
+  is_active: 0
 })
 
 
@@ -94,7 +100,8 @@ const fields = ref([
   { label: 'User Name', field: 'user_name', type: 'text' },
   { label: 'Password', field: 'password', type: 'text' },
   { label: 'Device UUID', field: 'device_uuid', type: 'text' },
-  { label: 'Door', field: 'door', type: 'text' }
+  { label: 'Door', field: 'door', type: 'text' },
+  { label: 'Active', field: 'is_active', type: 'toggle' }
 ])
 
 const view = async () => {
@@ -108,7 +115,8 @@ const view = async () => {
         user_name: res.data.user_name,
         password: res.data.password,
         device_uuid: res.data.device_uuid,
-        door: res.data.door
+        door: res.data.door,
+        is_active: res.data.is_active
       }
       dialog.value = true
       console.log(res)

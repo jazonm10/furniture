@@ -201,6 +201,10 @@ const actionTable = ({ action, data }) => {
   } else if (action === 'print_diploma') {
     // certificateRef.value.view(data)
     certificateRef.value.multiple([data])
+  } else if (action === 'print_good_moral') {
+    goodMoralRef.value.multiple([data])
+  } else if (action === 'print_form_137') {
+    form137Ref.value.multiple([data])
   } else if (action === 'student_certificate') {
     certificateRef.value.multiple(data)
   } else if (action === 'student_good_moral') {
