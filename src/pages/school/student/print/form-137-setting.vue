@@ -144,9 +144,9 @@ var fields = ref([
   { label: 'School Division Superintendent', field: 'school_division_superintendent', type: 'text' },
   { label: 'Principal', field: 'principal', type: 'text' },
   { label: 'School Division', field: 'school_division', type: 'text' },
-  { label: 'Address', field: 'address', type: 'text' },
+  { label: 'Address', field: 'address', type: 'text' }
   // { label: 'LRN', field: 'lrn_number', type: 'text' },
-  { label: 'Body', field: 'body', type: 'textarea' }
+  // { label: 'Body', field: 'body', type: 'textarea' }
 ])
 
 const clear = () => {

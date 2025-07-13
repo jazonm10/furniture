@@ -77,7 +77,7 @@
             <div class="col-xs-12 col-md-12 col-sm-12">
               <q-btn class="full-width button-theme"
               :loading="loading"
-              icon="print" @click="print()" label="Print">
+              icon="print" @click="save()" label="Print">
                 <template v-slot:loading>
                   <q-spinner-hourglass class="on-left"/>
                   Loading...
@@ -93,15 +93,18 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useVariables } from 'src/composables/useAPI'
+import { useApi, useVariables } from 'src/composables/useAPI'
 
 import { useGoodMoral } from 'src/pages/school/student/print/good-moral.js'
 
 import { useSchoolStore } from 'src/stores/school'
 
-// const {
-//   _
-// } = useApi()
+const {
+  fetch,
+  saved,
+  $q,
+  _
+} = useApi()
 
 const {
   dialog,
@@ -151,7 +154,6 @@ var fields = ref([
 
 const clear = () => {
   const school = useSchoolStore().getSchool
-  const syear = 'SY ' + moment().subtract(1, 'year').format('YYYY') + '-' + moment().format('YYYY')
   form.value = {
     name: school.name,
     school_division_superintendent: school.school_division_superintendent,
@@ -160,37 +162,69 @@ const clear = () => {
     address: school.address,
     issue_date: moment().format('YYYY-MM-DD'),
     lrn_number: '',
-    body: `This is certify that **{{ STUDENT_NAME }}** is officially enrolled as **GRADE 10 Senior High** School student of this school, **${syear}**.\n\nThis further certifies that he/she is of good moral character having not subjected to disciplinary action while a student in this school.\n\nIssued upon request of the interested party for whatever legal purpose it may server him/her.\n\nGiven this **{{ DAY }}** day of **{{ MONTH }}**, **{{ YEAR }}** at **{{ ADDRESS }}**.`
+    body: `This is certify that **{{ STUDENT_NAME }}** is officially enrolled as **GRADE 10 Senior High** School student of this school, **{{ SCHOOL_YEAR }}**.\n\nThis further certifies that he/she is of good moral character having not subjected to disciplinary action while a student in this school.\n\nIssued upon request of the interested party for whatever legal purpose it may server him/her.\n\nGiven this **{{ DAY }}** day of **{{ MONTH }}**, **{{ YEAR }}** at **{{ ADDRESS }}**.`
   }
 }
 
-const view = (params) => {
-  console.log('params', params.format_name)
-  clear()
-  student.value.certificate_name = params.format_name
-  student.value.lrn_number = params.lrn_number || 'Not Available'
-  form.value.lrn_number = params.lrn_number
-  // fields.value[8].model = false
-  // fields.value[9].is_disabled = false
-  dialog.value = true
+const save = async () => {
+  saved({
+    id: 2,
+    format: {
+      body: form.value.body
+    }
+  }, 'print-format')
+    .then((res) => {
+      console.log(res)
+      $q.notify({
+        color: 'positive',
+        message: 'Successfully',
+        icon: 'done',
+        position: 'bottom-left'
+      })
+      $q.loading.hide()
+      print()
+    })
+    .catch((err) => {
+      console.log(err)
+      $q.loading.hide()
+    })
+}
+
+const view = async (params) => {
+  fetch({}, 'print-format/2')
+    .then((res) => {
+      
+      student.value.certificate_name = params.format_name
+      student.value.lrn_number = params.lrn_number || 'Not Available'
+      form.value.lrn_number = params.lrn_number
+      const format = JSON.parse(res.data.format)
+      form.value.body = !_.isEmpty(format) ? format.body : ''
+      dialog.value = true
+      console.log(res)
+    })
+    .catch((err) => {
+      console.log(err)
+    })
 }
 
 const multiple = (params) => {
   console.log('params', params)
   clear()
+  student.value = params.map((v) => {
+    return v
+  })
+  view(params)
   // url.value = params.format_url.url
   // student.value.certificate_name = params.format_name
   // student.value.lrn_number = params.lrn_number || 'Not Available'
   // form.value.lrn_number = params.lrn_number
   // fields.value[8].model = false
   // fields.value[9].is_disabled = false
-  student.value = params.map((v) => {
-    return v
-  })
-  dialog.value = true
+  // dialog.value = true
 }
 
 const print = () => {
+  const syear = 'SY ' + moment().subtract(1, 'year').format('YYYY') + '-' + moment().format('YYYY')
   multipleCertificate({
     setting: form.value,
     student: student.value.map((v) => {
@@ -203,6 +237,7 @@ const print = () => {
         .replaceAll("{{ DAY }}", moment().format('Do'))
         .replaceAll("{{ MONTH }}", moment().format('MMMM'))
         .replaceAll("{{ YEAR }}", moment().format('YYYY'))
+        .replaceAll("{{ SCHOOL_YEAR }}", syear)
       return v
     })
   })
@@ -218,7 +253,9 @@ onMounted(() => {
 defineExpose({
   open,
   view,
-  multiple
+  multiple,
+  print,
+  save
 })
 
 
