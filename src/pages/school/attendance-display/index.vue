@@ -7,9 +7,9 @@
     <div class="q-pa-md flex flex-center column q-gutter-md" style="height: 100vh;">
       <div class="q-gutter-md items-center">
         <q-btn size="50px" label="Time In" icon="login" :color="selected === 'in' ? 'positive' : 'grey-6'"
-          :outline="selected !== 'in'" @click="select('in')" unelevated class="q-px-xl" />
+          :outline="selected !== 'in'" @click="select('in', $event)" @mousedown="e => e.target.blur()" unelevated class="q-px-xl" />
         <q-btn size="50px" label="Time Out" icon="logout" :color="selected === 'out' ? 'negative' : 'grey-6'"
-          :outline="selected !== 'out'" @click="select('out')" unelevated class="q-px-xl" />
+          :outline="selected !== 'out'" @click="select('out', $event)" @mousedown="e => e.target.blur()" unelevated class="q-px-xl" />
       </div>
     </div>
 
@@ -117,7 +117,7 @@ const integration = async () => {
 
 const selected = ref('in')
 
-function select(type) {
+function select(type, event) {
   selected.value = type
 
   if (type === 'in') {
@@ -127,6 +127,9 @@ function select(type) {
     console.log('Time Out selected')
     // Do your Time Out logic here
   }
+  setTimeout(() => {
+    event.target.blur();
+  }, 100);
 }
 
 let dialog = ref(false); // for v-model from parent
@@ -138,13 +141,13 @@ const student = ref({
   grade_section: 'Grade 9 - Section'
 });
 
-const countdown = ref(10)
+const countdown = ref(5)
 let timeoutHandle = null
 let intervalHandle = null
 
 function startCountdown() {
   clearTimers()
-  countdown.value = 10
+  countdown.value = 5
 
   intervalHandle = setInterval(() => {
     if (countdown.value > 0) {
@@ -154,7 +157,7 @@ function startCountdown() {
 
   timeoutHandle = setTimeout(() => {
     dialog.value = false
-  }, 10000)
+  }, 5000)
 }
 
 function clearTimers() {
