@@ -84,7 +84,7 @@ export function useApi() {
 
   const process = async (data, url, header = {}) => {
     $q.loading.show({
-      message: 'Please wait, saving ....'
+      message: 'Please wait, processing ....'
     })
     return axios.request({
       url: api + url,

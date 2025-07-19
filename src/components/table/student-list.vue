@@ -13,7 +13,8 @@
       class="my-sticky-header-table"
       :grid="tableGridView"
       selection="multiple"
-       v-model:selected="selected"
+      v-model:selected="selected"
+      :rows-per-page-options="[50, 100, 150, 200, 500, 1000]"
     >
       <template v-slot:top>
         <div class="row full-width">
@@ -182,6 +183,17 @@
           </q-card>
         </div>
       </template>
+      <!-- <template v-slot:pagination="scope">
+        <q-select
+          v-model="scope.rowsPerPage"
+          :options="[5, 20, 50, 100, 500]"
+          dense
+          label="Rows per page"
+          emit-value
+          map-options
+          style="min-width: 100px"
+        />
+      </template> -->
     </q-table>
   </div>
 </template>

@@ -2,7 +2,7 @@
   <div class="">
     <div class="row">
       <div v-for="(n, index) in box" :key="index" class="q-pa-sm col-md-3 col-sm-12 col-xs-12">
-        <div class="row summary-box-theme text-black">
+        <div class="row summary-box-theme text-black" v-if="n.has_permission">
           <div class="col-3 text-center">
             <q-icon class="summary-box-theme-color" style="padding: 25px 20px 20px 20px;" size="lg" :name="n.box_icon" />
           </div>
@@ -48,6 +48,12 @@ const {
   search
 } = useSearch()
 
+import { useApi } from 'src/composables/useAPI'
+
+const {
+  $q
+} = useApi()
+
 const list = async () => {
   search({}, 'dashboard')
     .then((r) => {
@@ -66,7 +72,8 @@ const box = ref([
     icon: 'add',
     box_icon: 'group',
     color: '#80cac4',
-    action: 'create_student'
+    action: 'create_student',
+    has_permission: $q.has_permission('menu student')
   },
   {
     label: 'Attendance (IN)',
@@ -75,7 +82,8 @@ const box = ref([
     icon: 'add',
     box_icon: 'login',
     color: '#a4d6a9',
-    action: ''
+    action: '',
+    has_permission: $q.has_permission('menu student')
   },
   {
     label: 'Attendance (OUT)',
@@ -84,7 +92,8 @@ const box = ref([
     icon: 'add',
     box_icon: 'logout',
     color: '#d6a9a4',
-    action: ''
+    action: '',
+    has_permission: $q.has_permission('menu student')
   }
 ])
 

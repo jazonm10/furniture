@@ -151,7 +151,7 @@ const view = (params) => {
   _.each(form.value, (value, key) => {
     form.value[key] = params[key]
   })
-  fields.value[5].model = {
+  fields.value[6].model = {
     label: params.gender,
     value: params.gender
   }

@@ -44,7 +44,7 @@ export default {
         name: 'Student',
         props: {
           icon: 'people',
-          link: '/employee-attendance'
+          link: '/student'
         },
         item: [
           {
@@ -66,6 +66,19 @@ export default {
           //   can: Helper.has_permission([{ name: 'menu manage student attendance' }])
           // }
         ]
+      })
+    }
+
+    if (Helper.has_permission([
+      { name: 'menu teacher' }
+    ])) {
+      d.push({
+        name: 'Teacher',
+        props: {
+          icon: 'people',
+          link: '/teacher'
+        },
+        item: []
       })
     }
 

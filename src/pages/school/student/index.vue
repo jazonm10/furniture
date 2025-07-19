@@ -22,6 +22,7 @@
       <Certificate ref="certificateRef" />
       <GoodMoral ref="goodMoralRef" />
       <Form137 ref="form137Ref" />
+      <handling-error ref="handlingErrorRef" :title="'Import Student Error List'"/>
     </div>
   </div>
 </template>
@@ -52,9 +53,15 @@ const advanceFunction = ref([
 const moreFunction = ref([
   {
     label: 'Import Student (.xlsx)',
-    icon: 'print',
+    icon: 'file_download',
     color: 'primary',
     action: 'import_student'
+  },
+  {
+    label: 'Export Student (.xlsx)',
+    icon: 'file_upload',
+    color: 'primary',
+    action: 'export_student'
   },
   {
     label: 'Download Student Format (.xlsx)',
@@ -74,8 +81,10 @@ const {
   filter,
   moment
 } = useFunction({
-  url: 'section'
+  url: 'students'
 })
+
+// pagination.value.rowsPerPage = [15, 30, 50, 100, 500]
 
 data.value.columns = [
   { name: 'student_id', label: 'Student ID', field: 'student_id', align: 'left' },
@@ -102,7 +111,10 @@ const refresh = () => {
 import { useApi } from 'src/composables/useAPI'
 
 const {
-  fetch
+  fetch,
+  process,
+  _,
+  $q
 } = useApi()
 
 const paginate = async ({
@@ -139,7 +151,7 @@ const paginate = async ({
             present_address
           } = profile
           v = { ...profile, ...v }
-          v.format_url = imageFormatter(profile, 'profile')
+          v.format_url = imageFormatter(profile, 'student')
           v.format_name = first_name + ' ' + last_name
           v.gender = gender
           v.format_birth_date = moment(birth_date).format('LL')
@@ -186,6 +198,7 @@ const createStudentRef = ref(null)
 const certificateRef = ref(null)
 const goodMoralRef = ref(null)
 const form137Ref = ref(null)
+const handlingErrorRef = ref(null)
 const actionTable = ({ action, data }) => {
   console.log('action 141', action, data)
   clear()
@@ -196,6 +209,8 @@ const actionTable = ({ action, data }) => {
     createStudentRef.value.view(data)
   } else if (action === 'import_student') {
     excelPicker()
+  } else if (action === 'export_student') {
+    exportStudent()
   } else if (action === 'download_student_format') {
     downloadStudentFormat()
   } else if (action === 'print_diploma') {
@@ -234,6 +249,7 @@ const importStudent = async (event) => {
     var s = await importExcel(file, [
       'student_id',
       'rfid_no',
+      'lrn_number',
       'first_name',
       'middle_name',
       'last_name',
@@ -244,13 +260,51 @@ const importStudent = async (event) => {
       'guardian_name',
       'guardian_mobile_number'
     ])
-    console.log('s', s)
+    // console.log('s', s, s.length)
+    if (s.length >= 500) return $q.notify({ type: 'negative', message: 'limit is 500 rows to import.' })
+    process({
+      rows: s
+    }, 'students/import-students')
+      .then((res) => {
+        console.log('process', res.data.message)
+        $q.notify({ type: 'positive', message: res.data.message })
+        $q.loading.hide()
+      })
+      .catch((err) => {
+        console.log(err.response.data)
+        handlingErrorRef.value.showError(err.response.data)
+        $q.loading.hide()
+      })
+    
+}
+
+const exportStudent = () => {
+  console.log('data.value', data.value.rows)
+  const temp = []
+  _.each(data.value.rows, (v) => {
+    temp.push({
+      'STUDENT ID': v.student_id,
+      'RFID NO.': v.rfid_no,
+      'LRN NUMBER': v.lrn_number,
+      'FIRST NAME': v.first_name,
+      'MIDDLE NAME': v.middle_name,
+      'LAST NAME': v.last_name,
+      GENDER: v.gender,
+      'BIRTH DATE FORMAT (MM-DD-YYYY)': v.birth_date,
+      CONTACT: v.contact,
+      'ADDRESS': v.address,
+      'GUARDIAN NAME': v.guardian_name,
+      'GUARDIAN MOBILE NUMBER': v.guardian_mobile_number
+    })
+  })
+  exportExcel(temp, 'STUDENT')
 }
 
 const downloadStudentFormat = () => {
   exportExcel([{
     'STUDENT ID': '',
     'RFID NO.': '',
+    'LRN NUMBER': '',
     'FIRST NAME': '',
     'MIDDLE NAME': '',
     'LAST NAME': '',

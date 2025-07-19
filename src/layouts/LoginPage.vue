@@ -186,6 +186,7 @@ const authentication = () => {
       setClinicDetails(res.data.user)
       onLoginSuccess(res.data.user)
       school()
+      console.log('res', res.data.user)
       const s = true
       if (s) {
         router.replace('/dashboard')
@@ -220,7 +221,8 @@ const formatUser = (params) => {
     data: {}
   }
   if (!_.isEmpty(profile.media)) {
-    const url = ____url.domain + '/profile/'
+    const type = params.user_type ? params.user_type : 'profile'
+    const url = ____url.domain + `/${type}/`
     var m = profile.media[0]
     params.format_url = {
       url: url + m.id + '/' + m.file_name,

@@ -32,6 +32,7 @@ const routes = [
       { path: 'license-key', name: 'license-key', component: () => import('pages/license-key/index.vue') },
       // school
       { path: 'student', name: 'student', component: () => import('pages/school/student/index.vue') },
+      { path: 'teacher', name: 'teacher', component: () => import('pages/school/teacher/index.vue') },
       { path: 'manage-attendance', name: 'manage-attendance', component: () => import('pages/school/attendance/index.vue') },
       { path: 'section', name: 'section', component: () => import('pages/school/section/index.vue') },
       { path: 'grade', name: 'grade', component: () => import('pages/school/grade/index.vue') },
