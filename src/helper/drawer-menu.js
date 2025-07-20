@@ -83,6 +83,19 @@ export default {
     }
 
     if (Helper.has_permission([
+      { name: 'menu sms monitoring' }
+    ])) {
+      d.push({
+        name: 'SMS Monitoring',
+        props: {
+          icon: 'sms',
+          link: '/sms-monitoring'
+        },
+        item: []
+      })
+    }
+
+    if (Helper.has_permission([
       { name: 'menu enrollment' }
     ])) {
       d.push({

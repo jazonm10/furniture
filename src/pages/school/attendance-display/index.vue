@@ -189,7 +189,7 @@ const scan = async () => {
       console.log('u', u)
       const p = u.profile
       student.value = {
-        photo: imageFormatter(p, 'profile').url,
+        photo: imageFormatter(p, 'student').url,
         sy: 'SY 2020-2021',
         student_number: s.student_id,
         name: formatFullName(p),

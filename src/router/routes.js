@@ -37,6 +37,7 @@ const routes = [
       { path: 'section', name: 'section', component: () => import('pages/school/section/index.vue') },
       { path: 'grade', name: 'grade', component: () => import('pages/school/grade/index.vue') },
       { path: 'school-year', name: 'school-year', component: () => import('pages/school/school-year/index.vue') },
+      { path: 'sms-monitoring', name: 'sms-monitoring', component: () => import('pages/school/sms-monitoring/index.vue') },
       { path: 'integration', name: 'integration', component: () => import('pages/school/integration/index.vue') }
     ],
     beforeEnter: function (to, from, next) {
