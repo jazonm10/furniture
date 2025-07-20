@@ -22,7 +22,7 @@
       <Certificate ref="certificateRef" />
       <GoodMoral ref="goodMoralRef" />
       <Form137 ref="form137Ref" />
-      <handling-error ref="handlingErrorRef" :title="'Import Student Error List'"/>
+      <handling-error ref="handlingErrorRef" :title="'Import Student'"/>
     </div>
   </div>
 </template>
@@ -245,6 +245,9 @@ const excelPicker = () => {
 }
 
 const importStudent = async (event) => {
+    $q.loading.show({
+      message: 'Data Validation, Please wait...'
+    })
     var file = event.target.files[0]
     var s = await importExcel(file, [
       'student_id',
@@ -266,8 +269,22 @@ const importStudent = async (event) => {
       rows: s
     }, 'students/import-students')
       .then((res) => {
-        console.log('process', res.data.message)
-        $q.notify({ type: 'positive', message: res.data.message })
+        console.log('process', res.data)
+        $q.notify({
+          progress: true,
+          position: 'bottom-left',
+          type: 'positive',
+          message: res.data.message,
+          timeout: 10500,
+          actions: [
+            {
+              label: 'show details', color: 'primary', handler: () => {
+                handlingErrorRef.value.show(res.data)
+              }
+            }
+          ]
+        })
+        refresh()
         $q.loading.hide()
       })
       .catch((err) => {

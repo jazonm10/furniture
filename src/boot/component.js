@@ -40,6 +40,7 @@ export default defineBoot(async ({ app }) => {
   const student = {
     StudentTable: () => import('src/components/table/student-table.vue'),
     StudentListTable: () => import('src/components/table/student-list.vue'),
+    TeacherListTable: () => import('src/components/table/teacher-list.vue'),
     CreateStudent: () => import('src/pages/school/student/create.vue'),
     CreateTeacher: () => import('src/pages/school/teacher/create.vue'),
     School: () => import('src/pages/school/index.vue')

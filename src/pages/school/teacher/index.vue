@@ -1,6 +1,6 @@
 <template>
   <div>
-    <student-list-table
+    <teacher-list-table
       :title="'Teacher'"
       :data="data"
       @paginate="paginate"
@@ -14,7 +14,7 @@
     <input v-show="false"
     accept="application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     hint="Accept only [.xlsx]"
-    @change="importStudent"
+    @change="importTeacher"
     class="file-picker"
     type="file"
     ref="myFiles"/>
@@ -22,7 +22,7 @@
       <Certificate ref="certificateRef" />
       <GoodMoral ref="goodMoralRef" />
       <Form137 ref="form137Ref" />
-      <handling-error ref="handlingErrorRef" :title="'Import Student Error List'"/>
+      <handling-error ref="handlingErrorRef" :title="'Import Teacher'"/>
     </div>
   </div>
 </template>
@@ -52,22 +52,22 @@ const advanceFunction = ref([
 ])
 const moreFunction = ref([
   {
-    label: 'Import Student (.xlsx)',
+    label: 'Import Teacher (.xlsx)',
     icon: 'file_download',
     color: 'primary',
-    action: 'import_student'
+    action: 'import_teacher'
   },
   {
-    label: 'Export Student (.xlsx)',
+    label: 'Export Teacher (.xlsx)',
     icon: 'file_upload',
     color: 'primary',
-    action: 'export_student'
+    action: 'export_teacher'
   },
   {
-    label: 'Download Student Format (.xlsx)',
+    label: 'Download Teacher Format (.xlsx)',
     icon: 'file_download',
     color: 'primary',
-    action: 'download_student_format'
+    action: 'download_teacher_format'
   }
 ])
 
@@ -166,24 +166,24 @@ const paginate = async ({
             color: 'primary',
             action: 'edit'
           })
-          button.push({
-            label: 'Diploma',
-            icon: 'print',
-            color: 'primary',
-            action: 'print_diploma'
-          })
-          button.push({
-            label: 'Good Moral',
-            icon: 'print',
-            color: 'primary',
-            action: 'print_good_moral'
-          })
-          button.push({
-            label: 'Form 137',
-            icon: 'print',
-            color: 'primary',
-            action: 'print_form_137'
-          })
+          // button.push({
+          //   label: 'Diploma',
+          //   icon: 'print',
+          //   color: 'primary',
+          //   action: 'print_diploma'
+          // })
+          // button.push({
+          //   label: 'Good Moral',
+          //   icon: 'print',
+          //   color: 'primary',
+          //   action: 'print_good_moral'
+          // })
+          // button.push({
+          //   label: 'Form 137',
+          //   icon: 'print',
+          //   color: 'primary',
+          //   action: 'print_form_137'
+          // })
           v.button = button
           return v
         })
@@ -207,12 +207,12 @@ const actionTable = ({ action, data }) => {
     createTeacherRef.value.open()
   } else if (action === 'edit') {
     createTeacherRef.value.view(data)
-  } else if (action === 'import_student') {
+  } else if (action === 'import_teacher') {
     excelPicker()
-  } else if (action === 'export_student') {
-    exportStudent()
-  } else if (action === 'download_student_format') {
-    downloadStudentFormat()
+  } else if (action === 'export_teacher') {
+    exportTeacher()
+  } else if (action === 'download_teacher_format') {
+    downloadTeacherFormat()
   } else if (action === 'print_diploma') {
     // certificateRef.value.view(data)
     certificateRef.value.multiple([data])
@@ -244,12 +244,12 @@ const excelPicker = () => {
   myFiles.value.click()
 }
 
-const importStudent = async (event) => {
+const importTeacher = async (event) => {
     var file = event.target.files[0]
     var s = await importExcel(file, [
-      'student_id',
+      'teacher_id',
       'rfid_no',
-      'lrn_number',
+      'prc_number',
       'first_name',
       'middle_name',
       'last_name',
@@ -257,17 +257,31 @@ const importStudent = async (event) => {
       'birth_date',
       'contact',
       'address',
-      'guardian_name',
-      'guardian_mobile_number'
+      'emergency_contact_name',
+      'emergency_contact_number'
     ])
     // console.log('s', s, s.length)
     if (s.length >= 500) return $q.notify({ type: 'negative', message: 'limit is 500 rows to import.' })
     process({
       rows: s
-    }, 'students/import-students')
+    }, 'teachers/import-teachers')
       .then((res) => {
-        console.log('process', res.data.message)
-        $q.notify({ type: 'positive', message: res.data.message })
+        console.log('process', res.data)
+        $q.notify({
+          progress: true,
+          position: 'bottom-left',
+          type: 'positive',
+          message: res.data.message,
+          timeout: 10500,
+          actions: [
+            {
+              label: 'show details', color: 'primary', handler: () => {
+                handlingErrorRef.value.show(res.data)
+              }
+            }
+          ]
+        })
+        refresh()
         $q.loading.hide()
       })
       .catch((err) => {
@@ -278,14 +292,14 @@ const importStudent = async (event) => {
     
 }
 
-const exportStudent = () => {
+const exportTeacher = () => {
   console.log('data.value', data.value.rows)
   const temp = []
   _.each(data.value.rows, (v) => {
     temp.push({
-      'STUDENT ID': v.student_id,
+      'TEACHER ID': v.teacher_id,
       'RFID NO.': v.rfid_no,
-      'LRN NUMBER': v.lrn_number,
+      'PRC NUMBER': v.prc_number,
       'FIRST NAME': v.first_name,
       'MIDDLE NAME': v.middle_name,
       'LAST NAME': v.last_name,
@@ -293,18 +307,18 @@ const exportStudent = () => {
       'BIRTH DATE FORMAT (MM-DD-YYYY)': v.birth_date,
       CONTACT: v.contact,
       'ADDRESS': v.address,
-      'GUARDIAN NAME': v.guardian_name,
-      'GUARDIAN MOBILE NUMBER': v.guardian_mobile_number
+      'EMERGENCY CONTACT NAME': v.emergency_contact_name,
+      'EMERGENCY CONTACT MOBILE NUMBER': v.emergency_contact_number
     })
   })
-  exportExcel(temp, 'STUDENT')
+  exportExcel(temp, 'TEACHER')
 }
 
-const downloadStudentFormat = () => {
+const downloadTeacherFormat = () => {
   exportExcel([{
-    'STUDENT ID': '',
+    'TEACHER ID': '',
     'RFID NO.': '',
-    'LRN NUMBER': '',
+    'PRC NUMBER': '',
     'FIRST NAME': '',
     'MIDDLE NAME': '',
     'LAST NAME': '',
@@ -312,9 +326,9 @@ const downloadStudentFormat = () => {
     'BIRTH DATE FORMAT (MM-DD-YYYY)': '',
     CONTACT: '',
     'ADDRESS': '',
-    'GUARDIAN NAME': '',
-    'GUARDIAN MOBILE NUMBER': ''
-  }], 'STUDENT-FORMAT')
+    'EMERGENCY CONTACT NAME': '',
+    'EMERGENCY CONTACT MOBILE NUMBER': ''
+  }], 'TEACHER-FORMAT')
 }
 
 defineOptions({
