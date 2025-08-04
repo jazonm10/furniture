@@ -6,11 +6,11 @@ export default {
   // url: 'https://mknportal.kristinenuevasmd.com',
   // main_url: 'https://mknportal.kristinenuevasmd.com',
   // socket: 'https://socket-io-balw.onrender.com',
-  api: 'https://tapsend.test/api/', // development
-  static: 'https://tapsend.test/document/',
-  domain: 'https://tapsend.test',
-  url: 'https://tapsend.test',
-  main_url: 'https://tapsend.test',
+  api: 'http://back-wh.test/api/', // development
+  static: 'http://back-wh.test/document/',
+  domain: 'http://back-wh.test',
+  url: 'http://back-wh.test',
+  main_url: 'http://back-wh.test',
   socket: 'http://localhost:3000',
   // socket: 'https://socket-io-balw.onrender.com',
   weather_api: '264a466e63dc4b15b1651013211707',
