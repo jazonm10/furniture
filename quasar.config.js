@@ -98,7 +98,7 @@ export default defineConfig((ctx) => {
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#devserver
     devServer: {
-      port: 9002,
+      port: 9003,
       server: {
         type: 'http'
       },

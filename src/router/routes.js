@@ -38,7 +38,14 @@ const routes = [
       { path: 'grade', name: 'grade', component: () => import('pages/school/grade/index.vue') },
       { path: 'school-year', name: 'school-year', component: () => import('pages/school/school-year/index.vue') },
       { path: 'sms-monitoring', name: 'sms-monitoring', component: () => import('pages/school/sms-monitoring/index.vue') },
-      { path: 'integration', name: 'integration', component: () => import('pages/school/integration/index.vue') }
+      { path: 'integration', name: 'integration', component: () => import('pages/school/integration/index.vue') },
+      
+      { path: 'supplier', name: 'supplier', component: () => import('pages/warehouse/supplier/index.vue') },
+      { path: 'customer', name: 'customer', component: () => import('pages/warehouse/customer/index.vue') },
+      { path: 'warehouse', name: 'warehouse', component: () => import('pages/warehouse/warehouse/index.vue') },
+      { path: 'show-room', name: 'show-room', component: () => import('pages/warehouse/show-room/index.vue') },
+      { path: 'receiving', name: 'receiving', component: () => import('pages/warehouse/receiving/index.vue') },
+      { path: 'dispatch', name: 'dispatch', component: () => import('pages/warehouse/dispatch/index.vue') }
     ],
     beforeEnter: function (to, from, next) {
       const token = Helper.checkAuth()

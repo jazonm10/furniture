@@ -4,8 +4,8 @@
       <q-toolbar>
         <q-btn flat dense round @click="toggleLeftDrawer" aria-label="Menu" icon="menu" />
 
-        <q-toolbar-title>
-          {{ schoolDetails.name }}
+        <q-toolbar-title class="text-bold">
+          {{ getSettings.name }}
         </q-toolbar-title>
         <q-input v-if="false" style="min-width: 300px; margin-right: 10px;" dense class="bg-white" color="primary"
           label-color="primary" outlined v-model="searchPatient" label="Search Patient" @click="viewPatient()">

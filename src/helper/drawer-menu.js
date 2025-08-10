@@ -108,6 +108,83 @@ export default {
       })
     }
 
+    // start warehouse management system
+
+    if (Helper.has_permission([
+      { name: 'menu supplier' }
+    ])) {
+      d.push({
+        name: 'Supplier',
+        props: {
+          icon: 'people',
+          link: '/supplier'
+        },
+        item: []
+      })
+    }
+
+    if (Helper.has_permission([
+      { name: 'menu receiving' },
+      { name: 'menu inventory' },
+      { name: 'menu warehouse' }
+    ])) {
+      d.push({
+        name: 'Inventory',
+        props: {
+          icon: 'list_alt',
+          link: '/inventory'
+        },
+        item: [
+          {
+            name: 'List',
+            icon: 'list_alt',
+            link: '/inventory',
+            can: Helper.has_permission([{ name: 'menu inventory' }])
+          },
+          {
+            name: 'Receiving',
+            icon: 'archive',
+            link: '/receiving',
+            can: Helper.has_permission([{ name: 'menu receiving' }])
+          },
+          {
+            name: 'Dispatch',
+            icon: 'unarchive',
+            link: '/dispatch',
+            can: Helper.has_permission([{ name: 'menu dispatch' }])
+          }
+        ]
+      })
+    }
+
+    if (Helper.has_permission([
+      { name: 'menu show room' }
+    ])) {
+      d.push({
+        name: 'Show Room',
+        props: {
+          icon: 'bed',
+          link: '/show-room'
+        },
+        item: []
+      })
+    }
+
+    if (Helper.has_permission([
+      { name: 'menu customer' }
+    ])) {
+      d.push({
+        name: 'Customer',
+        props: {
+          icon: 'people',
+          link: '/customer'
+        },
+        item: []
+      })
+    }
+
+    // end warehouse management system
+
     // if (Helper.has_permission([
     //   { name: 'menu appointment' }
     // ])) {
@@ -165,7 +242,8 @@ export default {
       { name: 'menu grade' },
       { name: 'menu school year' },
       { name: 'menu user' },
-      { name: 'menu license key' }
+      { name: 'menu license key' },
+      { name: 'menu warehouse' }
     ])) {
       d.push({
         name: 'Maintenance Panel',
@@ -203,6 +281,12 @@ export default {
             icon: 'person',
             link: '/user',
             can: Helper.has_permission([{ name: 'menu user' }])
+          },
+          {
+            name: 'Warehouse',
+            icon: 'warehouse',
+            link: '/warehouse',
+            can: Helper.has_permission([{ name: 'menu warehouse' }])
           },
           {
             name: 'Integration',

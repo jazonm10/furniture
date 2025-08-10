@@ -1,7 +1,9 @@
 <template>
   <div class="">
     <video autoplay muted loop playsinline class="video-bg">
-      <source src="/school.mp4" type="video/mp4" />
+      <source :src="[
+        'short_wh0.mp4'
+      ][Math.floor(Math.random() * 1)]" type="video/mp4" />
       Your browser does not support the video tag.
     </video>
     <!-- <video autoplay muted loop playsinline class="video-fit">
@@ -33,18 +35,26 @@
           </video>
         </div>
       </div>
+      <div class="col-md-8 col-sm-12 col-xs-12"></div>
       <div class="col-md-4 col-sm-12 col-xs-12 text-center flex flex-center"
         style="padding: 10px; background-color: rgba(255, 255, 255, 0); height: 95vh;">
         <div>
           <div class="row shadow-5"
             style="padding: 30px; margin: 10px; background-color: rgba(255, 255, 255, 0.95); border-radius: 30px; color: #002855;">
-            <div class="col-12 text-h4 text-bold">
-              <q-img
+            <div class="col-12 text-h5 text-bold">
+              <q-img v-if="false"
                 src="/safe.png"
                 alt="Logo"
                 style="width: 250px; height: auto;"
                 spinner-color="primary"
               />
+              <q-img
+                src="/home-removebg-preview.png"
+                alt="Logo"
+                style="width: 250px; height: auto;"
+                spinner-color="primary"
+              />
+              <!-- <div>WAREHOUSE MANAGEMENT SYSTEM</div> -->
             </div>
             <div class="col-12" style="padding-top: 30px;">
               <q-input color="indigo-10" outlined v-model="login.email" label="Email Address"
