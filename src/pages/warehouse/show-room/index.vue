@@ -101,8 +101,8 @@ const {
 })
 
 data.value.columns = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left' },
-  // { name: 'tin_number', label: 'TIN', field: 'tin_number', align: 'left' },
+  { name: 'name', label: 'Show Room', field: 'name', align: 'left' },
+  { name: 'format_warehouse', label: 'Warehouse', field: 'format_warehouse', align: 'left' },
   { name: 'contact_number', label: 'Contact', field: 'contact_number', align: 'left' },
   { name: 'address', label: 'Address', field: 'address', align: 'left' },
   { name: 'email', label: 'Email', field: 'email', align: 'left' },
@@ -168,6 +168,7 @@ const paginate = async ({
         }
         data.value.rows = _data.map((v) => {
           // v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
+          v.format_warehouse = v.warehouse ? v.warehouse.name : 'NOT SET'
           v.format_date = moment(v.date).format('LL')
           v.button_mode = 2
           var button = []
