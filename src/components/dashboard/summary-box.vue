@@ -4,7 +4,7 @@
       horizontal
       style="height: 110px;"
       :bar-style="{}"
-      :thumb-style="{ right: '4px', borderRadius: '5px', background: '#fafafa', height: '7px', opacity: 0.7 }"
+      :thumb-style="{ right: '4px', borderRadius: '5px', background: 'indigo', height: '7px', opacity: 0.7 }"
       :content-style="{}"
     >
       <div class="row no-wrap">
