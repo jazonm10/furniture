@@ -1,7 +1,7 @@
 <template>
   <div>
     <server-table
-      :title="'Grade'"
+      :title="'Product'"
       :data="data"
       @paginate="paginate"
       @action="actionTable"
@@ -20,7 +20,7 @@
       >
         <q-toolbar class="component-header-theme">
           <q-toolbar-title class="text-bold text-h5">
-            Grade
+            Product
           </q-toolbar-title>
           <q-btn dense flat icon="minimize" @click="maximizedToggle = false" :disable="!maximizedToggle">
             <q-tooltip v-if="maximizedToggle" content-class="bg-white text-primary">Minimize</q-tooltip>
@@ -97,11 +97,14 @@ const {
   handleError,
   moment
 } = useFunction({
-  url: 'section'
+  url: 'products'
 })
 
 data.value.columns = [
   { name: 'name', label: 'Name', field: 'name', align: 'left' },
+  { name: 'sku', label: 'SKU', field: 'sku', align: 'left' },
+  { name: 'description', label: 'Description', field: 'description', align: 'left' },
+  { name: 'status', label: 'Status', field: 'status', align: 'left' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
 
@@ -115,7 +118,7 @@ const refresh = () => {
 }
 
 const save = () => {
-  saved(form.value, 'grades')
+  saved(form.value, 'products')
     .then(() => {
       refresh()
       clear()
@@ -134,7 +137,9 @@ const {
 } = useApi()
 
 var fields = ref([
-  { label: 'Name', field: 'name', type: 'text' }
+  { label: 'Name', field: 'name', type: 'text' },
+  { label: 'SKU', field: 'sku', type: 'text' },
+  { label: 'Description', field: 'description', type: 'text' }
 ])
 
 const paginate = async ({
@@ -149,7 +154,7 @@ const paginate = async ({
       filter: _filter,
       filter_date: JSON.stringify(filterDate.value),
       clinic_id: filterClinic.value
-    }, 'grades')
+    }, 'products')
       .then((res) => {
         const { data: _data, current_page, per_page, total } = res.data
         pagination.value = {
@@ -189,7 +194,9 @@ const actionTable = ({ action, data }) => {
   } else if (action === 'edit') {
     form.value = {
       id: data.id,
-      name: data.name
+      name: data.name,
+      sku: data.sku,
+      description: data.description
     }
     dialog.value = true
   }
@@ -203,9 +210,11 @@ onMounted(() => {
   _default({
     form: {
       id: null,
-      name: ''
+      name: '',
+      sku: '',
+      description: ''
     },
-    url: 'grades'
+    url: 'products'
   })
 })
 

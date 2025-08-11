@@ -190,7 +190,8 @@ const actionTable = ({ action, data }) => {
   } else if (action === 'edit') {
     form.value = {
       id: data.id,
-      name: data.name
+      name: data.name,
+      location: data.location
     }
     dialog.value = true
   }

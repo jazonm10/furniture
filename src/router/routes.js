@@ -45,7 +45,9 @@ const routes = [
       { path: 'warehouse', name: 'warehouse', component: () => import('pages/warehouse/warehouse/index.vue') },
       { path: 'show-room', name: 'show-room', component: () => import('pages/warehouse/show-room/index.vue') },
       { path: 'receiving', name: 'receiving', component: () => import('pages/warehouse/receiving/index.vue') },
-      { path: 'dispatch', name: 'dispatch', component: () => import('pages/warehouse/dispatch/index.vue') }
+      { path: 'dispatch', name: 'dispatch', component: () => import('pages/warehouse/dispatch/index.vue') },
+      { path: 'product', name: 'product', component: () => import('pages/warehouse/product/index.vue') },
+      { path: 'product-show-room', name: 'product-show-room', component: () => import('pages/warehouse/product-show-room/index.vue') },
     ],
     beforeEnter: function (to, from, next) {
       const token = Helper.checkAuth()

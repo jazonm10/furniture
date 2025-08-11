@@ -1,0 +1,1 @@
+import 'vue-qrcode-reader/style.css'

@@ -13,9 +13,10 @@
             <q-icon name="search" color="primary" />
           </template>
         </q-input>
-        <q-btn flat round icon="settings" @click="openSetting" />
-        <q-btn flat round icon="notifications" />
-        <q-btn flat round icon="chat" @click="openChat" />
+        <q-btn flat round icon="qr_code" @click="openScanner" />
+        <q-btn v-if="false" flat round icon="settings" @click="openSetting" />
+        <q-btn v-if="false" flat round icon="notifications" />
+        <q-btn v-if="false" flat round icon="chat" @click="openChat" />
         <!-- <q-btn flat round icon="notifications" @click="toggleRightDrawer" /> -->
       </q-toolbar>
     </q-header>
@@ -89,6 +90,7 @@
       <chat-message ref="chat" />
       <school ref="school" />
       <patient-list ref="patientListRef" :isSelected="false" />
+      <qr-code-scanner ref="scannerRef" />
     </div>
   </q-layout>
 </template>
@@ -195,6 +197,9 @@ export default {
     },
     openSetting() {
       this.$refs.school.open()
+    },
+    openScanner() {
+      this.$refs.scannerRef.open()
     }
   },
   components: {

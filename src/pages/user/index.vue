@@ -120,12 +120,21 @@
                 @update:model-value="selectAccessType(accessType)"
                 label="User Type"  :readonly="!editProfile" />
               </div>
+              
               <div class="col-12" style="padding: 3px;">
-                <q-select v-model="clinic"
+                <q-select v-model="warehouse"
                 outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark"
-                :options="clinicList"
-                @update:model-value="selectClinic(clinic)"
-                label="Clinic" />
+                :options="wareHouseList"
+                @update:model-value="selectWarehouse(warehouse)"
+                label="Warehouse" />
+              </div>
+              
+              <div class="col-12" style="padding: 3px;">
+                <q-select v-model="showRoom"
+                outlined :color="dark ? 'grey-4' : 'primary'" :dark="dark"
+                :options="showRoomList"
+                @update:model-value="selectShowRoom(showRoom)"
+                label="Show Room" />
               </div>
             </div>
           </div>
@@ -182,7 +191,7 @@ export default {
     }
   },
   created () {
-    this.getClinic()
+    this.getWarehouse()
     this.getAcessType()
   },
   data () {
@@ -194,7 +203,8 @@ export default {
         columns: API.columns
       },
       form: {
-        clinic_id: '',
+        warehouse_id: '',
+        show_room_id: '',
         user_type: 'secretary',
         user_type_label: 'Secretary',
         email: '',
@@ -223,14 +233,15 @@ export default {
       file: null,
       pictureType: '',
       url: '',
-      clinicId: null,
       accessType: {
         value: 'secretary',
         label: 'secretary'
       },
       accessTypeList: [],
-      clinic: '',
-      clinicList: [],
+      warehouse: '',
+      wareHouseList: [],
+      showRoom: '',
+      showRoomList: [],
       editProfile: true
     }
   },
@@ -280,6 +291,8 @@ export default {
       var profile = params.profile
       this.form.email = params.email
       this.form.name = params.name
+      this.form.warehouse_id = params.warehouse_id
+      this.form.show_room_id = params.show_room_id
       if (profile) {
         this.form.first_name = profile.first_name
         this.form.middle_name = profile.middle_name
@@ -294,10 +307,16 @@ export default {
       if (!_.isEmpty(params.roles)) {
         this.viewRole(params.roles[0])
       }
-      if (!_.isEmpty(params.clinic)) {
-        this.clinic = {
-          value: params.clinic.id,
-          label: params.clinic.name
+      if (!_.isEmpty(params.warehouse)) {
+        this.warehouse = {
+          value: params.warehouse.id,
+          label: params.warehouse.name
+        }
+      }
+      if (!_.isEmpty(params.show_room)) {
+        this.showRoom = {
+          value: params.show_room.id,
+          label: params.show_room.name
         }
       }
       this.form.id = params.id
@@ -327,11 +346,19 @@ export default {
       this.form.user_type = d.value
       this.form.user_type_label = d.label
     },
-    async getClinic () {
-      this.clinicList = await API.getClinic()
+    async getWarehouse () {
+      this.showRoomList = []
+      this.wareHouseList = []
+      this.wareHouseList = await API.getWarehouse()
     },
-    async selectClinic (d) {
-      this.form.clinic_id = d.value
+    async selectWarehouse (d) {
+      this.form.warehouse_id = d.value
+      this.showRoomList = []
+      this.showRoom = ''
+      this.showRoomList = d.show_rooms.map((a) => ({ value: a.id, label: a.name }))
+    },
+    async selectShowRoom (d) {
+      this.form.show_room_id = d.value
     },
     async save () {
       this.loading = true
@@ -386,7 +413,8 @@ export default {
     },
     clear () {
       this.form = {
-        clinic_id: '',
+        warehouse_id: '',
+        show_room_id: '',
         user_type: 'secretary',
         user_type_label: 'secretary',
         email: '',
@@ -405,12 +433,12 @@ export default {
         value: 'secretary',
         label: 'secretary'
       }
-      this.clinic = ''
+      this.showRoom = ''
+      this.warehouse = ''
       this.url = ''
       this.error = {}
       this.file = null
       this.pictureType = ''
-      this.clinicId = null
     },
     clearError (index = '') {
       if (index) {

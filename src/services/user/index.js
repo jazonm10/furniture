@@ -51,7 +51,8 @@ export default {
   update (data, id) {
     const formData = new FormData()
     formData.append('file', data.file)
-    formData.append('clinic_id', data.clinic_id)
+    formData.append('warehouse_id', data.warehouse_id)
+    formData.append('show_room_id', data.show_room_id)
     formData.append('user_type', data.user_type)
     formData.append('first_name', data.first_name)
     formData.append('middle_name', data.middle_name)

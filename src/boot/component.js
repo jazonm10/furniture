@@ -47,12 +47,16 @@ export default defineBoot(async ({ app }) => {
     School: () => import('src/pages/school/index.vue')
   }
 
+  const utilities = {
+    QrCodeScanner: () => import('src/components/scanner/index.vue')
+  }
+
   const other = {
     HandlingError: () => import('src/components/handling-error.vue')
   }
 
   const school = { ...student, ...other}
-  const components = { ...component, ...chart, ...chat, ...patient, ...school }
+  const components = { ...component, ...chart, ...chat, ...patient, ...school, ...utilities }
 
   for (const [name, componentImporter] of Object.entries(components)) {
     const component = await componentImporter()

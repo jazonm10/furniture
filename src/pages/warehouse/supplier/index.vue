@@ -197,7 +197,11 @@ const actionTable = ({ action, data }) => {
   } else if (action === 'edit') {
     form.value = {
       id: data.id,
-      name: data.name
+      name: data.name,
+      tin_number: data.tin_number,
+      contact_number: data.contact_number,
+      address: data.address,
+      email: data.email
     }
     dialog.value = true
   }

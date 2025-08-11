@@ -16,6 +16,16 @@ export default {
     p.laboratory_request = ['menu laboratory request', 'create laboratory request', 'edit laboratory request', 'view laboratory request']
     p.payment_type = ['menu payment type', 'create payment type', 'edit payment type', 'view payment type']
     p.service = ['menu service', 'create service', 'edit service', 'view service']
+
+    p.supplier = ['menu supplier', 'create supplier', 'edit supplier', 'view supplier']
+    p.customer = ['menu customer', 'create customer', 'edit customer', 'view customer']
+    p.warehouse = ['menu warehouse', 'create warehouse', 'edit warehouse', 'view warehouse']
+    p.product = ['menu product', 'create product', 'edit product', 'view product']
+    p.inventory = ['menu inventory', 'create inventory', 'edit inventory', 'view inventory']
+    p.show_room = ['menu show room', 'create show room', 'edit show room', 'view show room']
+    p.dispatch = ['menu dispatch', 'create dispatch', 'edit dispatch', 'view dispatch']
+    p.receiving = ['menu receiving', 'create receiving', 'edit receiving', 'view receiving']
+
     p.setting = ['menu setting', 'create setting', 'edit setting', 'view setting']
     return p
   },
@@ -32,7 +42,12 @@ export default {
     d.Insurance = this.has_permission(p.insurance, permission, b)
     d['Medical Certificate'] = this.has_permission(p.medical_certificate, permission, b)
     d.Prescription = this.has_permission(p.prescription, permission, b)
-    d['Laboratory Request'] = this.has_permission(p.laboratory_request, permission, b)
+    d.Supplier = this.has_permission(p.supplier, permission, b)
+    d.Customer = this.has_permission(p.customer, permission, b)
+    d.Warehouse = this.has_permission(p.warehouse, permission, b)
+    d['Show Room'] = this.has_permission(p.show_room, permission, b)
+    d.Dispatch = this.has_permission(p.dispatch, permission, b)
+    d.Receiving = this.has_permission(p.receiving, permission, b)
     d.Setting = this.has_permission(p.setting, permission, b)
 
     var format = {}

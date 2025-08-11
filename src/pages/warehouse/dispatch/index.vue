@@ -97,12 +97,15 @@ const {
   handleError,
   moment
 } = useFunction({
-  url: 'warehouses'
+  url: 'product-show-room-movements'
 })
 
 data.value.columns = [
-  { name: 'name', label: 'Name', field: 'name', align: 'left' },
-  { name: 'location', label: 'Location', field: 'location', align: 'left' }
+  { name: 'product_name', label: 'Product Name', field: 'product_name', align: 'left' },
+  { name: 'product_sku', label: 'SKU', field: 'product_sku', align: 'center' },
+  { name: 'quantity', label: 'Price', field: 'quantity', align: 'center' },
+  { name: 'price', label: 'Price', field: 'price', align: 'center' },
+  { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
 
 const filterDate = ref({ from: moment().format('YYYY-MM-DD'), to: moment().add(1, 'day').format('YYYY-MM-DD') })
@@ -115,7 +118,7 @@ const refresh = () => {
 }
 
 const save = () => {
-  saved(form.value, 'warehouses')
+  saved(form.value, 'product-show-room-movements')
     .then(() => {
       refresh()
       clear()
@@ -149,8 +152,9 @@ const paginate = async ({
       per_row: page.rowsPerPage,
       filter: _filter,
       filter_date: JSON.stringify(filterDate.value),
-      clinic_id: filterClinic.value
-    }, 'warehouses')
+      clinic_id: filterClinic.value,
+      type: 'outbound'
+    }, 'product-show-room-movements')
       .then((res) => {
         const { data: _data, current_page, per_page, total } = res.data
         pagination.value = {
@@ -161,6 +165,19 @@ const paginate = async ({
           sortBy: null
         }
         data.value.rows = _data.map((v) => {
+          const {
+            name,
+            sku,
+            description
+          } = v.product ? v.product : {
+            name: '',
+            sku: '',
+            description: ''
+          }
+          v.product_name = name
+          v.product_sku = sku
+          v.product_description = description
+          v.format_price = v.price
           // v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
           v.format_date = moment(v.date).format('LL')
           v.button_mode = 2
@@ -206,7 +223,7 @@ onMounted(() => {
       id: null,
       name: ''
     },
-    url: 'warehouses'
+    url: 'product-show-room-movements'
   })
 })
 

@@ -136,9 +136,9 @@ export default {
         },
         item: [
           {
-            name: 'List',
+            name: 'Stocks',
             icon: 'list_alt',
-            link: '/inventory',
+            link: '/product-show-room',
             can: Helper.has_permission([{ name: 'menu inventory' }])
           },
           {
@@ -284,9 +284,15 @@ export default {
           },
           {
             name: 'Warehouse',
-            icon: 'warehouse',
+            icon: 'storefront',
             link: '/warehouse',
             can: Helper.has_permission([{ name: 'menu warehouse' }])
+          },
+          {
+            name: 'Product',
+            icon: 'category',
+            link: '/product',
+            can: Helper.has_permission([{ name: 'menu product' }])
           },
           {
             name: 'Integration',

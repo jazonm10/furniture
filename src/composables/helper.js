@@ -1,7 +1,10 @@
 
 import _ from 'lodash'
 import moment from 'moment'
+import CryptoJS from 'crypto-js'
 export function useHelper() {
+
+  const secret = 'super-secure-key'
 
   const shortNumber = (num, fixed) => {
     if (num === null) { return null } // terminate early
@@ -15,9 +18,22 @@ export function useHelper() {
     return e
   }
 
+  const decrypt = (params) => {
+    var bytes = null
+    bytes = CryptoJS.AES.decrypt(params, secret)
+    return bytes.toString(CryptoJS.enc.Utf8)
+  }
+
+  const encrypt = (params) => {
+    var encrypted = CryptoJS.AES.encrypt(params, secret).toString()
+    return encrypted
+  }
+
   return {
     shortNumber,
     _,
-    moment
+    moment,
+    decrypt,
+    encrypt
   }
 }
