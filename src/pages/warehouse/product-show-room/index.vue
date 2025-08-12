@@ -1,6 +1,6 @@
 <template>
   <div>
-    <server-table
+    <stock-list-table
       :title="'Product'"
       :data="data"
       @paginate="paginate"
@@ -39,7 +39,7 @@
               <q-input :dark="isDark" v-if="value.type === 'text'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" />
 
               <q-input :dark="isDark" v-if="value.type === 'number'" outlined :color="isDark ? 'grey-4' : 'primary'" v-model="form[value.field]" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field)" type="number" />
-              
+
               <q-select v-if="value.type === 'select'" outlined v-model="value.model" :options="value.options" @filter="value.search" :label="value.label" :class="error[value.field] ? 'error-border' : ''" @update:model-value="clearError(value.field), value.selected(value.model)" />
             </div>
           </div>
@@ -67,6 +67,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useFunction } from 'src/composables/useFunction'
+import { useBarcodePdf } from 'src/pages/warehouse/product-show-room/print.js'
 // import { useFormatter } from 'src/composables/formatter'
 // const { formatName } = useFormatter()
 const moreFunction = ref([
@@ -169,15 +170,18 @@ const paginate = async ({
           const {
             name,
             sku,
-            description
+            description,
+            barcode
           } = v.product ? v.product : {
             name: '',
             sku: '',
-            description: ''
+            description: '',
+            barcode: ''
           }
           v.product_name = name
           v.product_sku = sku
           v.product_description = description
+          v.product_barcode = barcode
           v.format_price = v.price
 
           v.format_date = moment(v.date).format('LL')
@@ -199,6 +203,7 @@ const paginate = async ({
       })
 }
 
+const { generatePdf } = useBarcodePdf()
 const actionTable = ({ action, data }) => {
   console.log('action 141', action, data)
   clear()
@@ -213,6 +218,15 @@ const actionTable = ({ action, data }) => {
       description: data.description
     }
     dialog.value = true
+  } else if (action === 'generate_barcode') {
+    generatePdf(data.map(m => {
+      return {
+        product_name: m.product_name,
+        product_sku: m.product_sku,
+        product_description: m.product_description,
+        product_barcode: m.product_barcode
+      }
+    }), { mode: 'label', labelHeight: 30 })
   }
 }
 
