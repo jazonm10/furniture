@@ -111,15 +111,29 @@ export default {
     // start warehouse management system
 
     if (Helper.has_permission([
-      { name: 'menu supplier' }
+      { name: 'menu supplier' },
+      { name: 'menu purchase order' }
     ])) {
       d.push({
-        name: 'Supplier',
+        name: 'Purchase Order',
         props: {
           icon: 'people',
           link: '/supplier'
         },
-        item: []
+        item: [
+          {
+            name: 'List',
+            icon: 'list_alt',
+            link: '/purchase-order',
+            can: Helper.has_permission([{ name: 'menu purchase order' }])
+          },
+          {
+            name: 'Supplier',
+            icon: 'people',
+            link: '/supplier',
+            can: Helper.has_permission([{ name: 'menu supplier' }])
+          }
+        ]
       })
     }
 
@@ -142,15 +156,15 @@ export default {
             can: Helper.has_permission([{ name: 'menu inventory' }])
           },
           {
-            name: 'Receiving',
+            name: 'Inbound',
             icon: 'archive',
-            link: '/receiving',
+            link: '/inbound',
             can: Helper.has_permission([{ name: 'menu receiving' }])
           },
           {
-            name: 'Dispatch',
+            name: 'Outbound',
             icon: 'unarchive',
-            link: '/dispatch',
+            link: '/outbound',
             can: Helper.has_permission([{ name: 'menu dispatch' }])
           }
         ]
@@ -171,15 +185,29 @@ export default {
     }
 
     if (Helper.has_permission([
-      { name: 'menu customer' }
+      { name: 'menu customer' },
+      { name: 'menu sales order' }
     ])) {
       d.push({
-        name: 'Customer',
+        name: 'Sales Order',
         props: {
           icon: 'people',
-          link: '/customer'
+          link: '/sales-order'
         },
-        item: []
+        item: [
+          {
+            name: 'List',
+            icon: 'list_alt',
+            link: '/sales-order',
+            can: Helper.has_permission([{ name: 'menu sales order' }])
+          },
+          {
+            name: 'Customer',
+            icon: 'people',
+            link: '/customer',
+            can: Helper.has_permission([{ name: 'menu customer' }])
+          }
+        ]
       })
     }
 

@@ -57,7 +57,7 @@ export function useBarcodePdf() {
         // Cut line under each label
         doc.setDrawColor(150)
         doc.setLineWidth(0.1)
-        doc.line(horizontalMargin, y + labelHeight, pageWidth - horizontalMargin, y + labelHeight)
+        // doc.line(horizontalMargin, y + labelHeight, pageWidth - horizontalMargin, y + labelHeight)
 
         y += labelHeight + 10
       })
@@ -69,15 +69,15 @@ export function useBarcodePdf() {
 
       let x = horizontalMargin
       let y = topMargin
-      let currentPageRows = 0
+      // let currentPageRows = 0
 
       data.forEach((item, index) => {
         if (y + cellHeight > pageHeight - bottomMargin) {
-          drawCutLines(doc, columns, cellWidth, horizontalMargin, topMargin, pageHeight - bottomMargin, currentPageRows)
+          // drawCutLines(doc, columns, cellWidth, horizontalMargin, topMargin, pageHeight - bottomMargin, currentPageRows)
           doc.addPage()
           x = horizontalMargin
           y = topMargin
-          currentPageRows = 0
+          // currentPageRows = 0
         }
 
         doc.setFontSize(8)
@@ -90,11 +90,11 @@ export function useBarcodePdf() {
         if ((index + 1) % columns === 0) {
           x = horizontalMargin
           y += cellHeight
-          currentPageRows++
+          // currentPageRows++
         }
       })
 
-      drawCutLines(doc, columns, cellWidth, horizontalMargin, topMargin, pageHeight - bottomMargin, currentPageRows)
+      // drawCutLines(doc, columns, cellWidth, horizontalMargin, topMargin, pageHeight - bottomMargin, currentPageRows)
     }
 
     window.open(doc.output('bloburl'))
@@ -105,18 +105,18 @@ export function useBarcodePdf() {
     return text.length > maxChars ? text.slice(0, maxChars - 1) + '…' : text
   }
 
-  const drawCutLines = (doc, columns, cellWidth, marginX, startY, endY, rows) => {
-    doc.setDrawColor(150)
-    doc.setLineWidth(0.1)
-    for (let i = 1; i < columns; i++) {
-      const lineX = marginX + cellWidth * i
-      doc.line(lineX, startY - 2, lineX, endY + 2)
-    }
-    for (let r = 1; r <= rows; r++) {
-      const lineY = startY + ((endY - startY) / rows) * r
-      doc.line(marginX - 2, lineY, marginX + cellWidth * columns + 2, lineY)
-    }
-  }
+  // const drawCutLines = (doc, columns, cellWidth, marginX, startY, endY, rows) => {
+  //   doc.setDrawColor(150)
+  //   doc.setLineWidth(0.1)
+  //   for (let i = 1; i < columns; i++) {
+  //     const lineX = marginX + cellWidth * i
+  //     doc.line(lineX, startY - 2, lineX, endY + 2)
+  //   }
+  //   for (let r = 1; r <= rows; r++) {
+  //     const lineY = startY + ((endY - startY) / rows) * r
+  //     doc.line(marginX - 2, lineY, marginX + cellWidth * columns + 2, lineY)
+  //   }
+  // }
 
   return { generatePdf }
 }

@@ -44,10 +44,12 @@ const routes = [
       { path: 'customer', name: 'customer', component: () => import('pages/warehouse/customer/index.vue') },
       { path: 'warehouse', name: 'warehouse', component: () => import('pages/warehouse/warehouse/index.vue') },
       { path: 'show-room', name: 'show-room', component: () => import('pages/warehouse/show-room/index.vue') },
-      { path: 'receiving', name: 'receiving', component: () => import('pages/warehouse/receiving/index.vue') },
-      { path: 'dispatch', name: 'dispatch', component: () => import('pages/warehouse/dispatch/index.vue') },
+      { path: 'inbound', name: 'inbound', component: () => import('pages/warehouse/inbound/index.vue') },
+      { path: 'outbound', name: 'outbound', component: () => import('pages/warehouse/outbound/index.vue') },
       { path: 'product', name: 'product', component: () => import('pages/warehouse/product/index.vue') },
       { path: 'product-show-room', name: 'product-show-room', component: () => import('pages/warehouse/product-show-room/index.vue') },
+      { path: 'purchase-order', name: 'purchase-order', component: () => import('pages/warehouse/purchase-order/index.vue') },
+      { path: 'sales-order', name: 'sales-order', component: () => import('pages/warehouse/sales-order/index.vue') },
     ],
     beforeEnter: function (to, from, next) {
       const token = Helper.checkAuth()

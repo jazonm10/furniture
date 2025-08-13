@@ -105,6 +105,7 @@ data.value.columns = [
   { name: 'product_sku', label: 'SKU', field: 'product_sku', align: 'center' },
   { name: 'quantity', label: 'Price', field: 'quantity', align: 'center' },
   { name: 'price', label: 'Price', field: 'price', align: 'center' },
+  { name: 'format_date', label: 'Created', field: 'format_date', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
 
@@ -179,7 +180,7 @@ const paginate = async ({
           v.product_description = description
           v.format_price = v.price
           // v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
-          v.format_date = moment(v.date).format('LL')
+          v.format_date = moment(v.created_at).format('LL')
           v.button_mode = 2
           var button = []
           button.push({
