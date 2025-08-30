@@ -128,6 +128,12 @@ export default {
             can: Helper.has_permission([{ name: 'menu purchase order' }])
           },
           {
+            name: 'Received',
+            icon: 'list_alt',
+            link: '/purchase-order-received',
+            can: Helper.has_permission([{ name: 'menu purchase order' }])
+          },
+          {
             name: 'Supplier',
             icon: 'people',
             link: '/supplier',
@@ -206,6 +212,33 @@ export default {
             icon: 'people',
             link: '/customer',
             can: Helper.has_permission([{ name: 'menu customer' }])
+          }
+        ]
+      })
+    }
+
+    if (Helper.has_permission([
+      { name: 'menu branch' },
+      { name: 'menu branch type' }
+    ])) {
+      d.push({
+        name: 'Branch',
+        props: {
+          icon: 'people',
+          link: '/branch'
+        },
+        item: [
+          {
+            name: 'List',
+            icon: 'list_alt',
+            link: '/branch',
+            can: Helper.has_permission([{ name: 'menu branch' }])
+          },
+          {
+            name: 'Type',
+            icon: 'people',
+            link: '/branch-type',
+            can: Helper.has_permission([{ name: 'menu branch type' }])
           }
         ]
       })

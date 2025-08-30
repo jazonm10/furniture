@@ -1,0 +1,8 @@
+{
+  "API_MAIN_URL": "https://homemaker.axisone.cloud/api/",
+  "API_BASE_URL": "https://homemaker.axisone.cloud/api/",
+  "API_ASSET": "https://homemaker.axisone.cloud",
+  "DOMAIN": "https://homemaker.axisone.cloud",
+  "SOCKET": "https://socket-io-balw.onrender.com",
+  "SOCKET_URL": "https://socket-io-balw.onrender.com"
+}
