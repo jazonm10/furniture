@@ -8,6 +8,7 @@
       :loading="loading"
       :pagination="pagination"
       :moreFunction="moreFunction"
+      :create="false"
     />
     <q-dialog
       v-model="dialog"
@@ -97,14 +98,14 @@ const {
   handleError,
   moment
 } = useFunction({
-  url: 'product-show-room-movements'
+  url: 'receiving'
 })
 
 data.value.columns = [
-  { name: 'product_name', label: 'Product Name', field: 'product_name', align: 'left' },
-  { name: 'product_sku', label: 'SKU', field: 'product_sku', align: 'center' },
-  { name: 'quantity', label: 'Price', field: 'quantity', align: 'center' },
-  { name: 'price', label: 'Price', field: 'price', align: 'center' },
+  { name: 'po_number', label: 'PO#', field: 'po_number', align: 'left' },
+  { name: 'supplier_name', label: 'Supplier', field: 'supplier_name', align: 'left' },
+  { name: 'warehouse_name', label: 'Warehouse', field: 'warehouse_name', align: 'left' },
+  { name: 'status_name', label: 'Status', field: 'status_name', align: 'center' },
   { name: 'format_date', label: 'Created', field: 'format_date', align: 'center' },
   { name: 'action', label: 'Action', field: 'action', align: 'center' }
 ]
@@ -119,7 +120,7 @@ const refresh = () => {
 }
 
 const save = () => {
-  saved(form.value, 'product-show-room-movements')
+  saved(form.value, 'receiving')
     .then(() => {
       refresh()
       clear()
@@ -142,6 +143,13 @@ var fields = ref([
   { label: 'Location', field: 'location', type: 'text' }
 ])
 
+const statusColors = {
+  none: '#969696',      // gray
+  partial: '#FF8C00',    // orange
+  complete: '#009933',  // green
+  discrepancy: '#CC0000'   // red
+}
+
 const paginate = async ({
   pagination: _pagination,
   filter: _filter
@@ -155,7 +163,7 @@ const paginate = async ({
       filter_date: JSON.stringify(filterDate.value),
       clinic_id: filterClinic.value,
       type: 'inbound'
-    }, 'product-show-room-movements')
+    }, 'receiving')
       .then((res) => {
         const { data: _data, current_page, per_page, total } = res.data
         pagination.value = {
@@ -167,18 +175,24 @@ const paginate = async ({
         }
         data.value.rows = _data.map((v) => {
           const {
-            name,
-            sku,
-            description
-          } = v.product ? v.product : {
-            name: '',
-            sku: '',
-            description: ''
+            supplier,
+            warehouse,
+            po_number
+          } = v.purchase_order ? v.purchase_order : {
+            supplier: {
+              name: ''
+            },
+            warehouse: {
+              name: ''
+            },
+            po_number
           }
-          v.product_name = name
-          v.product_sku = sku
-          v.product_description = description
+          v.po_number = po_number
+          v.supplier_name = supplier.name
+          v.warehouse_name = warehouse.name
           v.format_price = v.price
+          v.status_name = v.status.toUpperCase()
+          v.status_color = statusColors[v.status]
           // v.full_name = formatName(v.patient, ['last_name', 'first_name', 'middle_name'])
           v.format_date = moment(v.created_at).format('LL')
           v.button_mode = 2
@@ -224,7 +238,7 @@ onMounted(() => {
       id: null,
       name: ''
     },
-    url: 'product-show-room-movements'
+    url: 'receiving'
   })
 })
 

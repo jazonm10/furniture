@@ -48,7 +48,9 @@ export default defineBoot(async ({ app }) => {
   }
 
   const warehouse = {
-    StockListTable: () => import('src/components/table/stock-list-table.vue')
+    StockListTable: () => import('src/components/table/stock-list-table.vue'),
+    OrderTable: () => import('src/components/table/order-table.vue'),
+    PoTable: () => import('src/components/table/po-table.vue')
   }
 
   const utilities = {

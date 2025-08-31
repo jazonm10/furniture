@@ -49,6 +49,7 @@ const routes = [
       { path: 'product', name: 'product', component: () => import('pages/warehouse/product/index.vue') },
       { path: 'product-show-room', name: 'product-show-room', component: () => import('pages/warehouse/product-show-room/index.vue') },
       { path: 'purchase-order', name: 'purchase-order', component: () => import('pages/warehouse/purchase-order/index.vue') },
+      { path: 'receiving', name: 'receiving', component: () => import('pages/warehouse/receiving/index.vue') },
       { path: 'sales-order', name: 'sales-order', component: () => import('pages/warehouse/sales-order/index.vue') },
 
       { path: 'branch', name: 'branch', component: () => import('pages/warehouse/branch/index.vue') },

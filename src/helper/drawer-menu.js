@@ -129,8 +129,8 @@ export default {
           },
           {
             name: 'Received',
-            icon: 'list_alt',
-            link: '/purchase-order-received',
+            icon: 'assignment_turned_in',
+            link: '/receiving',
             can: Helper.has_permission([{ name: 'menu purchase order' }])
           },
           {

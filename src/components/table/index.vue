@@ -22,7 +22,7 @@
           </div>
           <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
           </div>
-          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
+          <div class="col" style="padding: 3px;" >
             <q-input outlined dense debounce="300" :dark="dark" v-model="filter">
               <template v-slot:append>
                 <q-icon name="search" />
@@ -31,7 +31,7 @@
               </template>
             </q-input>
           </div>
-          <div class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
+          <div v-if="create" class="col-md-3 col-sm-12 col-xs-12" style="padding: 3px;" >
             <!-- <q-btn style="padding: 7px; margin: 1px;" icon="add" class="full-width button-theme" :label="title" @click="action('create', [])" /> -->
             <q-btn-dropdown style="padding: 1px; margin: 1px;"
               icon="add"
@@ -181,8 +181,11 @@ const {
   messageHeader,
   tableGridView,
   tableGridViewList,
-  moreFunction
-} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList', 'moreFunction', 'advanceFunction'])
+  moreFunction,
+  create = true
+} = defineProps(['title', 'data', 'loading', 'pagination', 'messageHeader', 'tableGridView', 'tableGridViewList', 'moreFunction', 'advanceFunction', 
+  'create'
+])
 
 const serverPagination = computed({
   get: () => pagination,
